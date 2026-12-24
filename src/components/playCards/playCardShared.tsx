@@ -238,7 +238,7 @@ export const DaySkyBackdrop: React.FC<{ sunSide?: 'left' | 'right' | 'none'; tin
     {/* Drifting puffy paper clouds */}
     <g className="pc-cloud-a" opacity="0.78">
       <path
-        d="M174 26 Q174 19 182 19 Q185 13 193 15 Q200 13 203 19 Q210 19 210 26 Z"
+        d="M150 26 Q150 19 158 19 Q161 13 169 15 Q176 13 179 19 Q186 19 186 26 Z"
         fill="#fffdf8"
         stroke="#c9bfac"
         strokeWidth="1.2"

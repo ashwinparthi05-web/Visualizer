@@ -1,0 +1,297 @@
+/* ==========================================================================
+   OOPs MODULE — DUAL-MODE CARTOON CARD ANIMATIONS
+   LIGHT ("Sunday Comic Sketchbook"): warm dotted cream panel, bouncy ink
+     squash/stretch, comic pops, playful tilt-lift on hover.
+   DARK ("Midnight Blueprint Lab"): deep navy drafting plate, cyan/amber/mint
+     glowing chalk lines, corner registration crosshairs, laser scanline sweep.
+   ========================================================================== */
+
+.oc-stage {
+  position: relative;
+  height: 118px;
+  width: 100%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border-bottom: 2px solid #1c2129;
+  background-color: #f4efe6;
+  background-image:
+    radial-gradient(rgba(28, 33, 41, 0.085) 1.05px, transparent 1.05px),
+    linear-gradient(180deg, #fffdf8 0%, #f1ebdd 100%);
+  background-size: 13px 13px, 100% 100%;
+  transition: background-color 220ms ease, border-color 220ms ease;
+}
+
+.oc-stage--dark {
+  border-bottom: 1.5px solid rgba(127, 216, 255, 0.34);
+  background-color: #071428;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(127, 216, 255, 0.14), transparent 64%),
+    linear-gradient(to right, rgba(45, 106, 159, 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(45, 106, 159, 0.24) 1px, transparent 1px),
+    linear-gradient(180deg, #061224 0%, #0d2240 100%);
+  background-size: 100% 100%, 18px 18px, 18px 18px, 100% 100%;
+  box-shadow: inset 0 -10px 22px rgba(3, 10, 22, 0.55);
+}
+
+/* Hover shimmer (Light comic sheen / Dark blueprint scan sweep) */
+.oc-stage--light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.65) 49%, transparent 65%);
+  transform: translateX(-110%);
+}
+.group:hover .oc-stage--light::after {
+  animation: oc-sheen 720ms ease-out forwards;
+}
+@keyframes oc-sheen {
+  0% { transform: translateX(-110%); opacity: 0.9; }
+  100% { transform: translateX(135%); opacity: 0; }
+}
+
+.oc-stage--dark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(127, 216, 255, 0.18), rgba(92, 225, 198, 0.09), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  opacity: 0;
+}
+.group:hover .oc-stage--dark::after {
+  animation: oc-bp-sweep 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes oc-bp-sweep {
+  0% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: translateX(350%) skewX(-18deg); opacity: 0; }
+}
+
+/* Dedicated slim header strip ABOVE the SVG stage (zero overlap ever!) */
+.oc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1.75px dashed rgba(28, 33, 41, 0.22);
+  flex-shrink: 0;
+}
+
+.oc-head--dark {
+  border-bottom: 1px solid rgba(127, 216, 255, 0.2);
+}
+
+/* Card hover physics (high specificity in Dark mode to beat .oop-hero-card!) */
+.oc-card {
+  position: relative;
+  transition:
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.oc-card--light:hover {
+  transform: translate(-3px, -5px) rotate(-0.75deg) scale(1.015);
+  box-shadow: 7px 7px 0 #1c2129;
+}
+
+.oc-card--light:active {
+  transform: translate(1px, 1px) rotate(0deg) scale(0.99);
+  box-shadow: 2px 2px 0 #1c2129;
+}
+
+html[data-theme='dark'] .oop-hero-card.oc-card--dark:hover {
+  transform: translateY(-5px) scale(1.015);
+  border-color: var(--oc-accent, #7fd8ff);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--oc-accent, #7fd8ff) 42%, transparent) inset,
+    0 0 22px color-mix(in srgb, var(--oc-accent, #7fd8ff) 24%, transparent),
+    0 12px 28px rgba(2, 8, 20, 0.65);
+}
+
+html[data-theme='dark'] .oop-hero-card.oc-card--dark:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+/* Corner ticks (Dark blueprint stage) */
+.oc-bp-tick {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-color: var(--oc-accent, #7fd8ff);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.oc-bp-tick--tl { top: 4px; left: 4px; border-top: 1.5px solid; border-left: 1.5px solid; }
+.oc-bp-tick--tr { top: 4px; right: 4px; border-top: 1.5px solid; border-right: 1.5px solid; }
+.oc-bp-tick--bl { bottom: 4px; left: 4px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+.oc-bp-tick--br { bottom: 4px; right: 4px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+html[data-theme='dark'] .oop-hero-card.oc-card--dark:hover .oc-bp-tick { opacity: 1; }
+html[data-theme='dark'] .oop-hero-card.oc-card--dark:hover .oc-bp-tick--tl { transform: translate(-1px, -1px); }
+html[data-theme='dark'] .oop-hero-card.oc-card--dark:hover .oc-bp-tick--tr { transform: translate(1px, -1px); }
+html[data-theme='dark'] .oop-hero-card.oc-card--dark:hover .oc-bp-tick--bl { transform: translate(-1px, 1px); }
+html[data-theme='dark'] .oop-hero-card.oc-card--dark:hover .oc-bp-tick--br { transform: translate(1px, 1px); }
+
+/* Mode badge inside stage bottom-left on hover */
+.oc-mode-pip {
+  position: absolute;
+  bottom: 5px;
+  left: 6px;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 1.5px 5.5px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transform: translateY(4px) scale(0.9);
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.oc-card:hover .oc-mode-pip {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.oc-mode-pip--light {
+  background: #fffdf8;
+  color: #1c2129;
+  border: 1.5px solid #1c2129;
+  box-shadow: 1.5px 1.5px 0 #1c2129;
+}
+.oc-mode-pip--dark {
+  background: rgba(7, 19, 38, 0.92);
+  color: var(--oc-accent, #7fd8ff);
+  border: 1px solid var(--oc-accent, #7fd8ff);
+  border-radius: 3px;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--oc-accent, #7fd8ff) 42%, transparent);
+}
+
+/* Badge wiggle on card hover */
+.oc-badge {
+  transition: transform 280ms cubic-bezier(0.34, 1.65, 0.64, 1), box-shadow 200ms ease;
+}
+.oc-card--light:hover .oc-badge {
+  transform: scale(1.16) rotate(-10deg) translateY(-1px);
+  box-shadow: 2.5px 2.5px 0 #1c2129;
+}
+html[data-theme='dark'] .oop-hero-card.oc-card--dark:hover .oc-badge {
+  transform: scale(1.14) rotate(8deg) translateY(-1px);
+  border-color: var(--oc-accent, #7fd8ff);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--oc-accent, #7fd8ff) 55%, transparent);
+}
+
+/* Shared SVG rules */
+.oc-svg {
+  display: block;
+  width: 100%;
+  height: 118px;
+  user-select: none;
+  overflow: visible;
+}
+.oc-svg * {
+  transform-box: fill-box;
+}
+.oc-card:hover .oc-hover-fast {
+  animation-duration: 1.15s !important;
+}
+
+/* ==========================================================================
+   OOP-SPECIFIC CARTOON CHOREOGRAPHIES
+   ========================================================================== */
+
+@keyframes oc-stamp-bounce {
+  0%, 16% { transform: translate(-18px, -4px) scale(0.88) rotate(-5deg); opacity: 0.72; }
+  36% { transform: translate(0, 0) scale(1.09, 0.91) rotate(2deg); opacity: 1; }
+  48%, 78% { transform: translate(0, 0) scale(1, 1) rotate(0deg); opacity: 1; }
+  94%, 100% { transform: translate(-16px, -3px) scale(0.9) rotate(-4deg); opacity: 0.72; }
+}
+.oc-stamp-1 { transform-origin: center; animation: oc-stamp-bounce 3s cubic-bezier(0.34, 1.56, 0.64, 1) 0s infinite; }
+.oc-stamp-2 { transform-origin: center; animation: oc-stamp-bounce 3s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s infinite; }
+
+@keyframes oc-gear-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.oc-gear { transform-origin: center; animation: oc-gear-spin 5.5s linear infinite; }
+.oc-gear-rev { transform-origin: center; animation: oc-gear-spin 4.2s linear infinite reverse; }
+
+@keyframes oc-this-zip {
+  0%, 14% { transform: translateX(-18px) scale(0.92); }
+  44%, 74% { transform: translateX(12px) scale(1.06); }
+  92%, 100% { transform: translateX(-18px) scale(0.92); }
+}
+.oc-this-zip { transform-origin: center; animation: oc-this-zip 2.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+
+@keyframes oc-dart-bonk {
+  0%, 12% { transform: translateX(-10px); }
+  38% { transform: translateX(23px) scale(1.12, 0.85); }
+  48% { transform: translateX(-4px) rotate(-8deg) scale(0.94, 1.06); }
+  66%, 100% { transform: translateX(-10px) rotate(0deg) scale(1); }
+}
+.oc-dart-bonk { transform-origin: center; animation: oc-dart-bonk 2.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+
+@keyframes oc-shield-block {
+  0%, 34%, 64%, 100% { transform: scale(1) rotate(0deg); }
+  40% { transform: scale(1.16, 0.92) rotate(6deg) translateX(2px); }
+  50% { transform: scale(0.96, 1.08) rotate(-4deg); }
+}
+.oc-shield-block { transform-origin: center; animation: oc-shield-block 2.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+
+@keyframes oc-cloud-nod {
+  0%, 100% { transform: translateY(0px) scale(1, 1); }
+  45% { transform: translateY(-4px) scale(1.04, 0.97); }
+  70% { transform: translateY(1px) scale(0.98, 1.03); }
+}
+.oc-cloud-nod { transform-origin: center; animation: oc-cloud-nod 2.8s ease-in-out infinite; }
+
+@keyframes oc-part-snap-l {
+  0%, 14% { transform: translateX(-16px) rotate(-6deg); }
+  40%, 76% { transform: translateX(0px) rotate(0deg); }
+  92%, 100% { transform: translateX(-16px) rotate(-6deg); }
+}
+.oc-snap-l { transform-origin: center; animation: oc-part-snap-l 2.9s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+
+@keyframes oc-part-snap-r {
+  0%, 14% { transform: translateX(16px) rotate(6deg); }
+  40%, 76% { transform: translateX(0px) rotate(0deg); }
+  92%, 100% { transform: translateX(16px) rotate(6deg); }
+}
+.oc-snap-r { transform-origin: center; animation: oc-part-snap-r 2.9s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+
+@keyframes oc-conveyor-item {
+  0% { transform: translateX(-44px) scale(0.86); opacity: 0; }
+  18% { opacity: 1; transform: translateX(-22px) scale(1.04); }
+  48% { transform: translateX(12px) scale(1); opacity: 1; }
+  82% { transform: translateX(48px) scale(1); opacity: 1; }
+  100% { transform: translateX(62px) scale(0.8); opacity: 0; }
+}
+.oc-roll-1 { transform-origin: center; animation: oc-conveyor-item 3.2s cubic-bezier(0.22, 1, 0.36, 1) 0s infinite; }
+.oc-roll-2 { transform-origin: center; animation: oc-conveyor-item 3.2s cubic-bezier(0.22, 1, 0.36, 1) 1.6s infinite; }
+
+@keyframes oc-gc-sweep {
+  0%, 100% { transform: translateX(-26px); }
+  50% { transform: translateX(36px); }
+}
+.oc-gc-sweep { animation: oc-gc-sweep 2.8s ease-in-out infinite; }
+
+@keyframes oc-inject-slide {
+  0%, 14% { transform: translateX(-22px) scale(0.92); opacity: 0.55; }
+  42%, 78% { transform: translateX(18px) scale(1.04); opacity: 1; }
+  94%, 100% { transform: translateX(-22px) scale(0.92); opacity: 0.55; }
+}
+.oc-inject { transform-origin: center; animation: oc-inject-slide 2.8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-svg *,
+  .oc-stage::after {
+    animation: none !important;
+  }
+}

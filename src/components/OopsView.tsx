@@ -49,6 +49,7 @@ const DESIGN_CLASSICS = [
 const TAKEAWAY_DOODLES = ['⭐', '✏️', '⚡', '💡', '🎯'];
 const TAKEAWAY_DOODLE_BG = ['#FFF4C2', '#C5E4FF', '#C3F5D5', '#EFEAFF', '#FFD8BE'];
 const SPIRAL_RINGS = Array.from({ length: 12 }, (_, i) => i);
+const OOP_DARK_ACCENTS = ['#7fd8ff', '#f2b84b', '#5ce1c6', '#b9a8ff', '#ff9466', '#ff7b9a'];
 
 const TIER_MAP = new Map(OOP_TIERS.map((t) => [t.id, t]));
 
@@ -998,51 +999,68 @@ export const OopsView: React.FC<OopsViewProps> = ({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-                {tierTopics.map((topic) => {
+                {tierTopics.map((topic, cardIdx) => {
                   const isExplored = exploredSet.has(topic.slug);
                   const previewSubs = topic.subTypes.slice(0, 2);
                   const extraCount = Math.max(0, topic.subTypes.length - previewSubs.length);
+                  const darkAccent = OOP_DARK_ACCENTS[cardIdx % OOP_DARK_ACCENTS.length];
 
                   return (
                     <button
                       key={topic.slug}
                       type="button"
                       onClick={() => onSelectTopic(topic.slug)}
-                      className="oop-hero-card overflow-hidden p-0 text-left flex flex-col justify-between group focus:outline-none"
+                      className={`oop-hero-card oc-card ${isDark ? 'oc-card--dark' : 'oc-card--light'} overflow-hidden p-0 text-left flex flex-col justify-between group focus:outline-none`}
+                      style={isDark ? ({ '--oc-accent': darkAccent } as React.CSSProperties) : undefined}
                     >
-                      {/* Top Animated Mini-Stage */}
+                      {/* Clean Header Strip ABOVE the SVG Stage (zero badge/animation overlap!) */}
                       <div
-                        className="relative h-[96px] border-b-2 border-[#1E1B24] overflow-hidden shrink-0"
-                        style={{
-                          backgroundColor: themeSurface(tier.pillBg, isDark),
-                          backgroundImage: isDark
-                            ? 'linear-gradient(to right, rgba(29,58,99,0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(29,58,99,0.5) 1px, transparent 1px)'
-                            : 'radial-gradient(rgba(30,27,36,0.09) 1px, transparent 1px)',
-                          backgroundSize: isDark ? '16px 16px' : '14px 14px',
-                        }}
+                        className={`oc-head ${isDark ? 'oc-head--dark' : ''}`}
+                        style={{ backgroundColor: themeSurface(tier.pillBg, isDark) }}
                       >
-                        <OopCardAnimationPreview slug={topic.slug} />
-                        <span
-                          className="absolute top-2 left-2 w-8 h-8 rounded-[10px] border-[1.8px] border-[#1E1B24] shadow-[1.5px_1.5px_0_#1E1B24] flex items-center justify-center text-base transition-transform group-hover:scale-110 group-hover:-rotate-6"
-                          style={{ backgroundColor: themeSurface(tier.badgeBg, isDark) }}
-                        >
-                          {topic.badge}
-                        </span>
-                        <div className="absolute top-2 right-2 flex items-center gap-1">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className="oc-badge w-8 h-8 rounded-[10px] border-[1.8px] border-[#1E1B24] shadow-[1.5px_1.5px_0_#1E1B24] flex items-center justify-center text-base shrink-0"
+                            style={{ backgroundColor: themeSurface(tier.badgeBg, isDark) }}
+                          >
+                            {topic.badge}
+                          </span>
+                          <span
+                            className="text-[10.5px] font-mono font-bold tracking-tight text-[#1E1B24] truncate"
+                            title={stripMarkdown(topic.title)}
+                          >
+                            {stripMarkdown(topic.title)}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
                           {isExplored && (
                             <span
-                              className="w-6 h-6 rounded-full bg-[#C3F5D5] border-[1.5px] border-[#1E1B24] flex items-center justify-center shadow-[1px_1px_0_#1E1B24]"
+                              className="w-5 h-5 rounded-full bg-[#C3F5D5] border-[1.5px] border-[#1E1B24] flex items-center justify-center shadow-[1px_1px_0_#1E1B24]"
                               title="Explored"
                             >
-                              <Check className="w-3.5 h-3.5 text-[#0f8a5f]" />
+                              <Check className="w-3 h-3 text-[#0f8a5f]" />
                             </span>
                           )}
-                          <span
-                            className="px-2 py-0.5 rounded-full border-[1.5px] border-[#1E1B24] text-[9.5px] font-mono font-bold text-[#1E1B24] bg-white/95 shadow-[1px_1px_0_#1E1B24]"
-                          >
+                          <span className="px-2 py-0.5 rounded-full border-[1.5px] border-[#1E1B24] text-[9.5px] font-mono font-bold text-[#1E1B24] bg-white/95 shadow-[1px_1px_0_#1E1B24]">
                             {tier.label}
                           </span>
                         </div>
+                      </div>
+
+                      {/* Top Dual-Mode Animated Cartoon Stage */}
+                      <div className={`oc-stage ${isDark ? 'oc-stage--dark' : 'oc-stage--light'}`}>
+                        {isDark && (
+                          <>
+                            <span className="oc-bp-tick oc-bp-tick--tl" aria-hidden="true" />
+                            <span className="oc-bp-tick oc-bp-tick--tr" aria-hidden="true" />
+                            <span className="oc-bp-tick oc-bp-tick--bl" aria-hidden="true" />
+                            <span className="oc-bp-tick oc-bp-tick--br" aria-hidden="true" />
+                          </>
+                        )}
+                        <span className={`oc-mode-pip ${isDark ? 'oc-mode-pip--dark' : 'oc-mode-pip--light'}`} aria-hidden="true">
+                          {isDark ? 'NIGHT LAB' : 'COMIC'}
+                        </span>
+                        <OopCardAnimationPreview slug={topic.slug} />
                       </div>
 
                       {/* Bottom Content Body */}
