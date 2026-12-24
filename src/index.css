@@ -168,7 +168,7 @@ body,
   }
 
   .oop-hero-card:hover {
-    transform: translate(-1px, -1px);
+    transform: translate(-2px, -2px) rotate(-0.3deg);
     box-shadow: 6px 6px 0 #1e1b24;
   }
 
@@ -506,6 +506,139 @@ input[type='range'].algo-scrubber::-moz-range-thumb {
 
 .cat-anim-sweep {
   animation: cat-sweep-line 3.2s ease-in-out infinite;
+}
+
+/* ===== OOP, Play & Hero Card Animations ===== */
+@keyframes oop-stamp-drop {
+  0%, 18% { transform: translateY(-10px) scale(0.92); opacity: 0.45; }
+  36%, 76% { transform: translateY(0) scale(1); opacity: 1; }
+  92%, 100% { transform: translateY(-6px) scale(0.95); opacity: 0.5; }
+}
+
+.oop-anim-stamp {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: oop-stamp-drop 3s var(--ease-spring) infinite;
+}
+
+@keyframes oop-gear-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.oop-anim-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: oop-gear-spin 9s linear infinite;
+}
+
+@keyframes oop-shield-bounce {
+  0%, 100% { transform: scale(1) translateY(0); }
+  35% { transform: scale(1.09) translateY(-2px); }
+  55% { transform: scale(0.98) translateY(1px); }
+}
+
+.oop-anim-shield {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: oop-shield-bounce 2.4s var(--ease-spring) infinite;
+}
+
+@keyframes oop-slide-snap {
+  0%, 15% { transform: translateX(-14px); }
+  38%, 74% { transform: translateX(0); }
+  90%, 100% { transform: translateX(-14px); }
+}
+
+.oop-anim-snap {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: oop-slide-snap 2.8s var(--ease-spring) infinite;
+}
+
+@keyframes play-coin-drop {
+  0% { transform: translateY(-26px) scale(0.9); opacity: 0; }
+  25% { opacity: 1; }
+  50% { transform: translateY(0) scale(1.06, 0.92); opacity: 1; }
+  64% { transform: translateY(-8px) scale(0.96, 1.04); opacity: 1; }
+  78%, 90% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(0) scale(0.85); opacity: 0; }
+}
+
+.play-anim-coin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: play-coin-drop 2.5s var(--ease-spring) infinite;
+}
+
+@keyframes play-disk-hop {
+  0%, 15% { transform: translate(0, 0); }
+  35% { transform: translate(0, -28px); }
+  58% { transform: translate(62px, -28px); }
+  76%, 90% { transform: translate(62px, 0); }
+  100% { transform: translate(0, 0); }
+}
+
+.play-anim-disk {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: play-disk-hop 3.4s var(--ease-spring) infinite;
+}
+
+@keyframes play-train-roll {
+  0% { transform: translateX(-28px); }
+  50% { transform: translateX(18px); }
+  100% { transform: translateX(-28px); }
+}
+
+.play-anim-train {
+  animation: play-train-roll 4s ease-in-out infinite;
+}
+
+@keyframes play-needle-tick {
+  0%, 100% { transform: rotate(-42deg); }
+  50% { transform: rotate(48deg); }
+}
+
+.play-anim-needle {
+  transform-box: fill-box;
+  transform-origin: 50% 88%;
+  animation: play-needle-tick 2.2s ease-in-out infinite;
+}
+
+@keyframes hero-bar-sheen {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.hero-bar-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bar-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.55) 48%,
+    rgba(255, 255, 255, 0.15) 60%,
+    transparent 78%
+  );
+  background-size: 200% 100%;
+  animation: hero-bar-sheen 3.2s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes hero-sparkle-pop {
+  0%, 100% { transform: scale(0.8) rotate(-8deg); opacity: 0.65; }
+  50% { transform: scale(1.18) rotate(8deg); opacity: 1; }
+}
+
+.hero-sparkle {
+  animation: hero-sparkle-pop 2.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

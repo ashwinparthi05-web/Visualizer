@@ -3,8 +3,8 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  Code2,
   Copy,
-  Cpu,
   Globe,
   Layers,
   ListChecks,
@@ -22,12 +22,17 @@ import {
   LanguageKey,
 } from '../types/trace';
 import { TOKEN_COLOR_CLASSES, tokenizeLine } from '../utils/syntaxHighlight';
+import { AdvCodingPanel } from './AdvCodingPanel';
 import { AlgorithmOverviewSection } from './AlgorithmOverviewSection';
 
 interface CodeFollowerPanelProps {
   engine: AlgorithmEngine;
   frame: ExecutionFrame;
   prevFrame?: ExecutionFrame;
+  frames?: ExecutionFrame[];
+  runId?: number;
+  isPlaying?: boolean;
+  onSelectStep?: (stepIndex: number) => void;
   language: LanguageKey;
   onLanguageChange: (lang: LanguageKey) => void;
   onApplyInput?: (next: AlgorithmInputValues) => void;
@@ -36,7 +41,7 @@ interface CodeFollowerPanelProps {
   onCloseMobile?: () => void;
 }
 
-type InspectorTab = 'variables' | 'stack' | 'complexity' | 'overview';
+type InspectorTab = 'variables' | 'stack' | 'adv-coding' | 'overview';
 
 const LANG_EXT: Record<LanguageKey, string> = {
   python: 'py',
@@ -50,6 +55,10 @@ export const CodeFollowerPanel: React.FC<CodeFollowerPanelProps> = ({
   engine,
   frame,
   prevFrame,
+  frames,
+  runId = 0,
+  isPlaying = false,
+  onSelectStep,
   language,
   onLanguageChange,
   onApplyInput,
@@ -61,13 +70,40 @@ export const CodeFollowerPanel: React.FC<CodeFollowerPanelProps> = ({
   const [copied, setCopied] = useState(false);
   const [tab, setTab] = useState<InspectorTab>('variables');
   const [inspectorExpanded, setInspectorExpanded] = useState(false);
+  const [recordedStepIndices, setRecordedStepIndices] = useState<number[]>(() => [frame.stepIndex]);
+  const resetKeyRef = useRef({ engineId: engine.meta.id, frames, runId });
   const draggingRef = useRef(false);
   const activeLineRef = useRef<HTMLDivElement | null>(null);
 
   const handleSelectTab = (nextTab: InspectorTab) => {
     setTab(nextTab);
-    setInspectorExpanded(nextTab === 'overview');
+    setInspectorExpanded(nextTab === 'overview' || nextTab === 'adv-coding');
   };
+
+  useEffect(() => {
+    const prevKey = resetKeyRef.current;
+    const shouldReset =
+      prevKey.engineId !== engine.meta.id ||
+      prevKey.frames !== frames ||
+      prevKey.runId !== runId;
+
+    if (shouldReset) {
+      resetKeyRef.current = { engineId: engine.meta.id, frames, runId };
+      setRecordedStepIndices([frame.stepIndex]);
+      return;
+    }
+
+    setRecordedStepIndices((prev) => {
+      if (prev.length === 0) return [frame.stepIndex];
+      const maxRecorded = prev[prev.length - 1];
+      if (frame.stepIndex <= maxRecorded) return prev;
+      const next = [...prev];
+      for (let i = maxRecorded + 1; i <= frame.stepIndex; i++) {
+        next.push(i);
+      }
+      return next;
+    });
+  }, [engine.meta.id, frames, runId, frame.stepIndex]);
 
   const codeText = engine.code[language];
   const lines = codeText.split('\n');
@@ -236,7 +272,7 @@ export const CodeFollowerPanel: React.FC<CodeFollowerPanelProps> = ({
               [
                 { id: 'variables', label: 'Variables', icon: ListChecks },
                 { id: 'stack', label: `Stack (${callStack.length})`, icon: Layers },
-                { id: 'complexity', label: 'Big-O', icon: Cpu },
+                { id: 'adv-coding', label: 'Adv Coding', icon: Code2 },
                 { id: 'overview', label: 'Overview', icon: BookOpen },
               ] as Array<{
                 id: InspectorTab;
@@ -321,28 +357,16 @@ export const CodeFollowerPanel: React.FC<CodeFollowerPanelProps> = ({
             </div>
           )}
 
-          {tab === 'complexity' && (
-            <div className="space-y-3 font-mono text-xs">
-              <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-[10px] bg-[#dcf8e5] border-2 border-[#1f1d2b] p-2">
-                  <div className="text-[10px] text-[#4a4760] uppercase">Best</div>
-                  <div className="font-bold mt-0.5">{engine.meta.timeComplexity.best}</div>
-                </div>
-                <div className="rounded-[10px] bg-[#ddf0ff] border-2 border-[#1f1d2b] p-2">
-                  <div className="text-[10px] text-[#4a4760] uppercase">Average</div>
-                  <div className="font-bold mt-0.5">{engine.meta.timeComplexity.average}</div>
-                </div>
-                <div className="rounded-[10px] bg-[#ffe8d6] border-2 border-[#1f1d2b] p-2">
-                  <div className="text-[10px] text-[#4a4760] uppercase">Worst</div>
-                  <div className="font-bold mt-0.5">{engine.meta.timeComplexity.worst}</div>
-                </div>
-                <div className="rounded-[10px] bg-[#ece6ff] border-2 border-[#1f1d2b] p-2">
-                  <div className="text-[10px] text-[#4a4760] uppercase">Space</div>
-                  <div className="font-bold mt-0.5">{engine.meta.spaceComplexity}</div>
-                </div>
-              </div>
-              <p className="text-xs font-sans text-[#4a4760] leading-relaxed">{engine.meta.summary}</p>
-            </div>
+          {tab === 'adv-coding' && (
+            <AdvCodingPanel
+              engine={engine}
+              frames={frames ?? [frame]}
+              recordedStepIndices={frames ? recordedStepIndices : [0]}
+              currentStepIndex={frames ? frame.stepIndex : 0}
+              language={language}
+              isPlaying={isPlaying}
+              onSelectStep={onSelectStep}
+            />
           )}
 
           {tab === 'overview' && (
