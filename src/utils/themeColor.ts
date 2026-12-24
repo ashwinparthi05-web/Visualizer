@@ -28,6 +28,12 @@ const LIGHT_SURFACE_MAP: Record<string, string> = {
   '#ffe1ee': '#F2DCD5',
   '#ff9ec4': '#DF9689',
   '#ffb37a': '#D98E5C',
+  '#d6c7ff': '#E6DFF5',
+  '#fff0e4': '#F3DFD0',
+  '#ffd1d6': '#F5D5D8',
+  '#ffe4e6': '#F5D5D8',
+  '#ffebb0': '#F7E5BC',
+  '#f7f5ee': '#EBE2D0',
 };
 
 const DARK_SURFACE_MAP: Record<string, string> = {
@@ -56,6 +62,12 @@ const DARK_SURFACE_MAP: Record<string, string> = {
   '#ffe1ee': 'rgba(255, 148, 102, 0.13)',
   '#ff9ec4': 'rgba(255, 148, 102, 0.24)',
   '#ffb37a': 'rgba(242, 184, 75, 0.24)',
+  '#d6c7ff': 'rgba(159, 185, 232, 0.22)',
+  '#fff0e4': 'rgba(242, 184, 75, 0.14)',
+  '#ffd1d6': 'rgba(255, 123, 123, 0.2)',
+  '#ffe4e6': 'rgba(255, 123, 123, 0.18)',
+  '#ffebb0': 'rgba(242, 184, 75, 0.16)',
+  '#f7f5ee': '#102442',
 };
 
 export function themeSurface(hex: string | undefined, isDark: boolean): string {

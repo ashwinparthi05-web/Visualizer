@@ -34,6 +34,7 @@ function applyThemeToDocument(theme: AppTheme): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   root.setAttribute('data-theme', theme);
+  root.setAttribute('data-mascot-theme', theme === 'dark' ? 'blueprint' : 'comic');
   root.classList.toggle('dark', theme === 'dark');
 }
 

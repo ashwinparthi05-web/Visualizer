@@ -77,13 +77,13 @@ function computeEdgeGeometry(fromNode: OopWireNode, toNode: OopWireNode) {
   return { d, midX, midY };
 }
 
-function edgeVisualProps(edge: OopWireEdge) {
+function edgeVisualProps(edge: OopWireEdge, isDark: boolean) {
   if (edge.style === 'blocked') {
-    return { stroke: '#dc2626', dash: '6 5', width: 2.8, marker: 'url(#oop-arrow-blocked)', animated: false };
+    return { stroke: isDark ? '#ff7b7b' : '#dc2626', dash: '6 5', width: 2.8, marker: 'url(#oop-arrow-blocked)', animated: false };
   }
   if (edge.style === 'inherits' || edge.style === 'implements') {
     return {
-      stroke: edge.active ? '#2251c7' : '#4a4760',
+      stroke: edge.active ? (isDark ? '#7fd8ff' : '#2251c7') : (isDark ? '#9fb9d3' : '#4a4760'),
       dash: edge.style === 'implements' ? '6 4' : undefined,
       width: edge.active ? 2.8 : 2.2,
       marker: edge.active ? 'url(#oop-arrow-hollow-active)' : 'url(#oop-arrow-hollow)',
@@ -91,10 +91,10 @@ function edgeVisualProps(edge: OopWireEdge) {
     };
   }
   if (edge.active) {
-    return { stroke: '#0f8a5f', dash: undefined, width: 3, marker: 'url(#oop-arrow-active)', animated: true };
+    return { stroke: isDark ? '#5ce1c6' : '#0f8a5f', dash: undefined, width: 3, marker: 'url(#oop-arrow-active)', animated: true };
   }
   return {
-    stroke: '#1E1B24',
+    stroke: isDark ? '#7fa8c9' : '#1E1B24',
     dash: edge.style === 'dashed' ? '5 4' : undefined,
     width: 2.1,
     marker: 'url(#oop-arrow-ink)',
@@ -275,31 +275,37 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
         >
           <defs>
             <marker id="oop-arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E1B24" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill={isDark ? '#7fa8c9' : '#1E1B24'} />
             </marker>
             <marker id="oop-arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f8a5f" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill={isDark ? '#5ce1c6' : '#0f8a5f'} />
             </marker>
             <marker id="oop-arrow-blocked" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill={isDark ? '#ff7b7b' : '#dc2626'} />
             </marker>
             <marker id="oop-arrow-hollow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
-              <path d="M 1 1 L 11 6 L 1 11 z" fill="#FFFFFF" stroke="#4a4760" strokeWidth="1.8" />
+              <path d="M 1 1 L 11 6 L 1 11 z" fill={isDark ? '#0b172a' : '#FFFFFF'} stroke={isDark ? '#9fb9d3' : '#4a4760'} strokeWidth="1.8" />
             </marker>
             <marker id="oop-arrow-hollow-active" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
-              <path d="M 1 1 L 11 6 L 1 11 z" fill="#FFFFFF" stroke="#2251c7" strokeWidth="1.8" />
+              <path d="M 1 1 L 11 6 L 1 11 z" fill={isDark ? '#0b172a' : '#FFFFFF'} stroke={isDark ? '#7fd8ff' : '#2251c7'} strokeWidth="1.8" />
             </marker>
           </defs>
 
           {/* Subtle Handwritten Margin Note */}
-          <g transform="translate(14, 24) rotate(-2)" opacity={0.82}>
+          <g transform="translate(14, 24) rotate(-2)" opacity={isDark ? 0.92 : 0.82}>
             <text
               x={0}
               y={0}
               fontSize="16"
               fontWeight="700"
               fontFamily="'Patrick Hand', 'Caveat', cursive"
-              fill={step.soundHint === 'blocked' ? '#b91c1c' : step.soundHint === 'success' ? '#0f8a5f' : '#6d28d9'}
+              fill={
+                step.soundHint === 'blocked'
+                  ? isDark ? '#ff9494' : '#b91c1c'
+                  : step.soundHint === 'success'
+                  ? isDark ? '#5ce1c6' : '#0f8a5f'
+                  : isDark ? '#7fd8ff' : '#6d28d9'
+              }
             >
               {cornerAnnotation}
             </text>
@@ -311,7 +317,7 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
             const toNode = nodeMap.get(edge.to);
             if (!fromNode || !toNode) return null;
             const geom = computeEdgeGeometry(fromNode, toNode);
-            const style = edgeVisualProps(edge);
+            const style = edgeVisualProps(edge, isDark);
             const badgeText = edge.style === 'blocked' ? `✕ ${edge.label || 'BLOCKED'}` : edge.label;
             const cleanBadge = badgeText ? stripMarkdown(badgeText) : undefined;
             const badgeWidth = cleanBadge ? Math.max(54, cleanBadge.length * 6.6 + 16) : 0;
@@ -336,8 +342,20 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
                       width={badgeWidth}
                       height={21}
                       rx={10}
-                      fill={edge.style === 'blocked' ? '#FFE0E0' : edge.active ? '#E4FBE9' : '#FFFFFF'}
-                      stroke={edge.style === 'blocked' ? '#dc2626' : '#1E1B24'}
+                      fill={
+                        edge.style === 'blocked'
+                          ? isDark ? '#3a1820' : '#FFE0E0'
+                          : edge.active
+                          ? isDark ? '#0f3330' : '#E4FBE9'
+                          : isDark ? '#0e1f38' : '#FFFFFF'
+                      }
+                      stroke={
+                        edge.style === 'blocked'
+                          ? isDark ? '#ff7b7b' : '#dc2626'
+                          : edge.active && isDark
+                          ? '#5ce1c6'
+                          : isDark ? '#5a87a8' : '#1E1B24'
+                      }
                       strokeWidth="1.6"
                     />
                     <text
@@ -347,7 +365,13 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
                       fontSize="10"
                       fontWeight="700"
                       fontFamily="JetBrains Mono, monospace"
-                      fill={edge.style === 'blocked' ? '#b91c1c' : edge.active ? '#0f8a5f' : '#1E1B24'}
+                      fill={
+                        edge.style === 'blocked'
+                          ? isDark ? '#ff9494' : '#b91c1c'
+                          : edge.active
+                          ? isDark ? '#5ce1c6' : '#0f8a5f'
+                          : isDark ? '#eaf4ff' : '#1E1B24'
+                      }
                     >
                       {cleanBadge}
                     </text>
@@ -380,7 +404,13 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
                     height={rect.h + 10}
                     rx={18}
                     fill="none"
-                    stroke={node.blocked ? '#dc2626' : isSelected ? '#6d28d9' : '#0f8a5f'}
+                    stroke={
+                      node.blocked
+                        ? isDark ? '#ff7b7b' : '#dc2626'
+                        : isSelected
+                        ? isDark ? '#7fd8ff' : '#6d28d9'
+                        : isDark ? '#5ce1c6' : '#0f8a5f'
+                    }
                     strokeWidth="2.5"
                     strokeDasharray={node.active && !node.blocked ? '7 4' : undefined}
                     opacity={0.9}
@@ -394,7 +424,8 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
                   width={rect.w}
                   height={rect.h}
                   rx={14}
-                  fill="#1E1B24"
+                  fill={isDark ? '#040a14' : '#1E1B24'}
+                  opacity={isDark ? 0.65 : 1}
                 />
 
                 {/* Main White Card Body */}
@@ -404,8 +435,12 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
                   width={rect.w}
                   height={rect.h}
                   rx={14}
-                  fill="#FFFFFF"
-                  stroke={node.blocked ? '#dc2626' : '#1E1B24'}
+                  fill={isDark ? '#102442' : '#FFFFFF'}
+                  stroke={
+                    node.blocked
+                      ? isDark ? '#ff7b7b' : '#dc2626'
+                      : isDark ? '#5a87a8' : '#1E1B24'
+                  }
                   strokeWidth="2.4"
                 />
 
@@ -419,7 +454,7 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
                     y={rect.y}
                     width={rect.w}
                     height={34}
-                    fill={node.color}
+                    fill={isDark ? themeSurface(node.color, true) : node.color}
                   />
                 </g>
                 <line
@@ -427,7 +462,7 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
                   y1={rect.y + 34}
                   x2={rect.x + rect.w}
                   y2={rect.y + 34}
-                  stroke="#1E1B24"
+                  stroke={isDark ? '#5a87a8' : '#1E1B24'}
                   strokeWidth="2"
                 />
 
@@ -438,7 +473,7 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
                   fontSize="12.5"
                   fontWeight="700"
                   fontFamily="Fredoka, system-ui, sans-serif"
-                  fill="#1E1B24"
+                  fill={isDark ? '#eaf4ff' : '#1E1B24'}
                 >
                   {safeNodeTitle.length > 18 ? `${safeNodeTitle.slice(0, 17)}…` : safeNodeTitle}
                 </text>
@@ -450,8 +485,8 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
                   width={badgeW}
                   height={17}
                   rx={8}
-                  fill="#FFFFFF"
-                  stroke="#1E1B24"
+                  fill={isDark ? '#0b172a' : '#FFFFFF'}
+                  stroke={isDark ? '#5a87a8' : '#1E1B24'}
                   strokeWidth="1.4"
                 />
                 <text
@@ -461,7 +496,7 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
                   fontSize="8.2"
                   fontWeight="700"
                   fontFamily="JetBrains Mono, monospace"
-                  fill="#1E1B24"
+                  fill={isDark ? '#7fd8ff' : '#1E1B24'}
                 >
                   {badgeText.length > 10 ? badgeText.slice(0, 10) : badgeText}
                 </text>
@@ -477,7 +512,13 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
                       fontSize="11.2"
                       fontWeight="500"
                       fontFamily="JetBrains Mono, monospace"
-                      fill={cleanField.includes('❌') ? '#b91c1c' : cleanField.includes('✓') || cleanField.includes('✅') ? '#0f8a5f' : '#312e42'}
+                      fill={
+                        cleanField.includes('❌')
+                          ? isDark ? '#ff9494' : '#b91c1c'
+                          : cleanField.includes('✓') || cleanField.includes('✅')
+                          ? isDark ? '#5ce1c6' : '#0f8a5f'
+                          : isDark ? '#d8ebfa' : '#312e42'
+                      }
                     >
                       {cleanField.length > 26 ? `${cleanField.slice(0, 25)}…` : cleanField}
                     </text>
@@ -494,8 +535,8 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span
-                  className="px-2 py-0.5 rounded-full border border-[#1E1B24] font-mono font-bold text-[10px]"
-                  style={{ backgroundColor: selectedNode.color }}
+                  className="px-2 py-0.5 rounded-full border border-[#1E1B24] font-mono font-bold text-[10px] text-[#1E1B24]"
+                  style={{ backgroundColor: isDark ? themeSurface(selectedNode.color, true) : selectedNode.color }}
                 >
                   {stripMarkdown(selectedNode.badge ?? KIND_LABELS[selectedNode.kind])}
                 </span>

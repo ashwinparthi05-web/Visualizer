@@ -636,14 +636,22 @@ export const OopsView: React.FC<OopsViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setOopLang(lang.id)}
-                                className="w-full px-3 py-2.5 text-left flex items-center justify-between gap-1 text-xs font-bold text-[#1E1B24] hover:bg-[#FFF4C2] transition-colors"
+                                className={`w-full px-3 py-2.5 text-left flex items-center justify-between gap-1 text-xs font-bold text-[#1E1B24] transition-colors ${
+                                  isSelected ? '' : 'hover:bg-[#FFF4C2]'
+                                }`}
                               >
                                 <span className="flex items-center gap-1.5">
                                   <span>{lang.icon}</span>
                                   <span>{lang.label}</span>
                                 </span>
                                 {isSelected && (
-                                  <span className="text-[9px] font-mono bg-white border border-[#1E1B24] rounded-full px-1.5 py-0.5">
+                                  <span
+                                    className={`text-[9px] font-mono border rounded-full px-1.5 py-0.5 ${
+                                      isDark
+                                        ? 'bg-[#0b172a] text-[#f2b84b] border-[#0b172a]'
+                                        : 'bg-white text-[#1E1B24] border-[#1E1B24]'
+                                    }`}
+                                  >
                                     ACTIVE
                                   </span>
                                 )}

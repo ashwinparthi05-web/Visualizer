@@ -14,6 +14,8 @@ import { CatalogSidebar } from './components/CatalogSidebar';
 import { CheatsheetView } from './components/CheatsheetView';
 import { CodeFollowerPanel } from './components/CodeFollowerPanel';
 import { EditorialHomeView } from './components/EditorialHomeView';
+import { MarginMascotLayer } from './components/mascots/MarginMascotLayer';
+import { emitMascotTrigger } from './components/mascots/mascotEvents';
 import { OopsView } from './components/OopsView';
 import { PatternFinderView } from './components/PatternFinderView';
 import { PlayHubView, PlaySubTab } from './components/PlayHubView';
@@ -263,6 +265,7 @@ export const App: React.FC = () => {
     setStepIndex(0);
     setMode('studio');
     pushRoute({ mode: 'studio', algorithmId: id });
+    emitMascotTrigger('algo-select');
   }, []);
 
   const handleSelectTopic = useCallback((slug: string | null) => {
@@ -279,8 +282,10 @@ export const App: React.FC = () => {
 
   const handleToggleTopicComplete = useCallback((slug: string) => {
     setCompletedTopics((prev) => {
-      const next = prev.includes(slug) ? prev.filter((x) => x !== slug) : [...prev, slug];
+      const completing = !prev.includes(slug);
+      const next = completing ? [...prev, slug] : prev.filter((x) => x !== slug);
       saveCompletedTopics(next);
+      if (completing) emitMascotTrigger('algo-complete');
       return next;
     });
   }, []);
@@ -319,6 +324,7 @@ export const App: React.FC = () => {
 
   const handleSolveProblem = useCallback((slug: string, xpReward: number) => {
     setPlaygroundSave((prev) => recordPlaygroundSolve(prev, slug, xpReward));
+    emitMascotTrigger('algo-complete');
   }, []);
 
   const handleSaveCodeDraft = useCallback((draftKey: string, code: string) => {
@@ -353,6 +359,7 @@ export const App: React.FC = () => {
 
   const handleMiniGameWin = useCallback((slug: MiniGameSlug, score: number, optimal = true) => {
     setMiniGameSave((prev) => recordMiniGameWin(prev, slug, score, optimal));
+    emitMascotTrigger('algo-complete');
   }, []);
 
   const handleApplyInput = useCallback(
@@ -450,8 +457,10 @@ export const App: React.FC = () => {
     const delay = Math.max(120, Math.round(620 / speed));
     const timer = window.setTimeout(() => {
       const nextIdx = safeStepIndex + 1;
+      const isFinal = nextIdx === frames.length - 1;
       setStepIndex(nextIdx);
-      triggerFrameAudio(frames[nextIdx], nextIdx === frames.length - 1);
+      triggerFrameAudio(frames[nextIdx], isFinal);
+      emitMascotTrigger(isFinal ? 'algo-complete' : 'algo-step');
     }, delay);
     return () => window.clearTimeout(timer);
   }, [mode, isPlaying, safeStepIndex, frames, speed]);
@@ -461,7 +470,9 @@ export const App: React.FC = () => {
     setStepIndex((prev) => {
       if (prev >= frames.length - 1) return prev;
       const nextIdx = prev + 1;
-      triggerFrameAudio(frames[nextIdx], nextIdx === frames.length - 1);
+      const isFinal = nextIdx === frames.length - 1;
+      triggerFrameAudio(frames[nextIdx], isFinal);
+      emitMascotTrigger(isFinal ? 'algo-complete' : 'algo-step');
       return nextIdx;
     });
   }, [frames]);
@@ -532,6 +543,8 @@ export const App: React.FC = () => {
     adventureSave.adventureXp +
     miniGameSave.totalXp +
     playgroundSave.playgroundXp;
+
+  const pageKey = `${mode}:${activeTopicSlug ?? ''}:${activeLabSlug ?? ''}:${activeGameSlug ?? ''}:${activeProblemSlug ?? ''}:${activeOopSlug ?? ''}:${activeWorldId ?? ''}:${playSubTab}`;
 
   return (
     <div className="h-screen w-screen flex flex-col text-[var(--ink)] overflow-hidden">
@@ -693,6 +706,13 @@ export const App: React.FC = () => {
         </main>
       ) : null}
 
+      <MarginMascotLayer
+        mode={mode}
+        pageKey={pageKey}
+        isActivityRunning={isPlaying}
+        paused={shortcutsOpen}
+        stepNumber={safeStepIndex + 1}
+      />
       <ShortcutsModal isOpen={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   );
