@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { BigOOwl } from './CartoonCharacters';
+import { OopCardAnimationPreview } from './OopCardMiniAnimations';
 import { OopExecutionWireDiagram } from './OopExecutionWireDiagram';
 import { OopWireVisualizer } from './OopWireVisualizer';
 import { RichText, stripMarkdown } from './RichText';
@@ -846,7 +847,7 @@ export const OopsView: React.FC<OopsViewProps> = ({
     <div ref={scrollContainerRef} className="flex-1 overflow-y-auto oop-graph-paper px-4 sm:px-8 py-8">
       <div className="max-w-6xl mx-auto space-y-10 animate-fade-in">
         {/* Hero Banner */}
-        <section className="relative rounded-[24px] border-2 border-[#1E1B24] shadow-[4px_4px_0_#1E1B24] bg-[#FFF8CC] p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <section className="relative overflow-hidden rounded-[24px] border-2 border-[#1E1B24] shadow-[4px_4px_0_#1E1B24] bg-[#FFF8CC] p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <span
             aria-hidden="true"
             className="oop-masking-tape hidden sm:block absolute -top-2.5 left-10 w-24 h-5 rounded-[3px] bg-[#C5E4FF]/90 -rotate-6 pointer-events-none"
@@ -855,8 +856,29 @@ export const OopsView: React.FC<OopsViewProps> = ({
             aria-hidden="true"
             className="oop-masking-tape hidden sm:block absolute -top-2.5 right-12 w-24 h-5 rounded-[3px] bg-[#FFD1D6]/90 rotate-6 pointer-events-none"
           />
+          {/* Floating Sparkle Doodles */}
+          <span
+            aria-hidden="true"
+            className="hero-sparkle pointer-events-none absolute top-4 right-[38%] text-lg select-none hidden lg:inline-block"
+          >
+            ✨
+          </span>
+          <span
+            aria-hidden="true"
+            className="hero-sparkle pointer-events-none absolute bottom-3 left-[44%] text-base select-none hidden lg:inline-block"
+            style={{ animationDelay: '0.9s' }}
+          >
+            ⭐
+          </span>
+          <span
+            aria-hidden="true"
+            className="animate-gentle-float pointer-events-none absolute top-6 left-[58%] text-sm select-none hidden sm:inline-block opacity-80"
+            style={{ animationDelay: '0.5s' }}
+          >
+            🧩
+          </span>
 
-          <div className="space-y-3 max-w-2xl">
+          <div className="space-y-3 max-w-2xl relative z-10">
             <span className="pill bg-white px-3 py-1 text-xs font-mono font-bold inline-block text-[#1E1B24]">
               📓 BEGINNER → MASTER · {OOP_TOPICS.length} TOPICS · {TOTAL_OOP_SUBTYPES} SUB-TYPES
             </span>
@@ -870,8 +892,10 @@ export const OopsView: React.FC<OopsViewProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-4 rounded-[18px] border-2 border-[#1E1B24] shadow-[3px_3px_0_#1E1B24] bg-white px-4 py-3.5 shrink-0">
-            <BigOOwl size={66} />
+          <div className="relative z-10 flex items-center gap-4 rounded-[18px] border-2 border-[#1E1B24] shadow-[3px_3px_0_#1E1B24] bg-white px-4 py-3.5 shrink-0 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_#1E1B24] transition-all group">
+            <div className="group-hover:scale-105 group-hover:-rotate-3 transition-transform">
+              <BigOOwl size={66} />
+            </div>
             <div className="space-y-1.5 min-w-[165px]">
               <div className="text-[11px] font-mono font-bold uppercase text-[#6d28d9]">
                 Study Progress
@@ -881,7 +905,7 @@ export const OopsView: React.FC<OopsViewProps> = ({
               </div>
               <div className="w-full h-3 rounded-full bg-[#EFEAFF] border-[1.5px] border-[#1E1B24] overflow-hidden">
                 <div
-                  className="h-full bg-[#8fe3a8] transition-all duration-300"
+                  className="h-full bg-[#8fe3a8] hero-bar-sheen transition-all duration-300"
                   style={{ width: `${exploredPct}%` }}
                 />
               </div>
@@ -973,71 +997,80 @@ export const OopsView: React.FC<OopsViewProps> = ({
                       key={topic.slug}
                       type="button"
                       onClick={() => onSelectTopic(topic.slug)}
-                      className="oop-hero-card p-5 text-left flex flex-col justify-between gap-4 group focus:outline-none"
+                      className="oop-hero-card overflow-hidden p-0 text-left flex flex-col justify-between group focus:outline-none"
                     >
-                      <div className="space-y-3">
-                        {/* Card Top Row: Badge + Tier Pill */}
-                        <div className="flex items-start justify-between gap-2">
-                          <span
-                            className="w-[42px] h-[42px] rounded-[12px] border-2 border-[#1E1B24] flex items-center justify-center text-xl shrink-0"
-                            style={{ backgroundColor: tier.badgeBg }}
-                          >
-                            {topic.badge}
-                          </span>
-                          <div className="flex items-center gap-1.5">
-                            {isExplored && (
-                              <span
-                                className="w-6 h-6 rounded-full bg-[#C3F5D5] border-[1.5px] border-[#1E1B24] flex items-center justify-center"
-                                title="Explored"
-                              >
-                                <Check className="w-3.5 h-3.5 text-[#0f8a5f]" />
-                              </span>
-                            )}
+                      {/* Top Animated Mini-Stage */}
+                      <div
+                        className="relative h-[96px] border-b-2 border-[#1E1B24] overflow-hidden shrink-0"
+                        style={{
+                          backgroundColor: tier.pillBg,
+                          backgroundImage: 'radial-gradient(rgba(30,27,36,0.09) 1px, transparent 1px)',
+                          backgroundSize: '14px 14px',
+                        }}
+                      >
+                        <OopCardAnimationPreview slug={topic.slug} />
+                        <span
+                          className="absolute top-2 left-2 w-8 h-8 rounded-[10px] border-[1.8px] border-[#1E1B24] shadow-[1.5px_1.5px_0_#1E1B24] flex items-center justify-center text-base transition-transform group-hover:scale-110 group-hover:-rotate-6"
+                          style={{ backgroundColor: tier.badgeBg }}
+                        >
+                          {topic.badge}
+                        </span>
+                        <div className="absolute top-2 right-2 flex items-center gap-1">
+                          {isExplored && (
                             <span
-                              className="px-2.5 py-0.5 rounded-full border-[1.5px] border-[#1E1B24] text-[10px] font-mono font-bold text-[#1E1B24]"
-                              style={{ backgroundColor: tier.pillBg }}
+                              className="w-6 h-6 rounded-full bg-[#C3F5D5] border-[1.5px] border-[#1E1B24] flex items-center justify-center shadow-[1px_1px_0_#1E1B24]"
+                              title="Explored"
                             >
-                              {tier.label}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Title & Description */}
-                        <div className="space-y-1.5">
-                          <h3 className="text-lg font-extrabold text-[#1E1B24] leading-snug group-hover:text-[#6d28d9] transition-colors">
-                            <RichText text={topic.title} />
-                          </h3>
-                          <p className="text-xs sm:text-[13px] text-[#4a4760] leading-relaxed line-clamp-3">
-                            <RichText text={topic.shortDesc} />
-                          </p>
-                        </div>
-
-                        {/* Sub-type Preview Pills */}
-                        <div className="flex flex-wrap gap-1">
-                          {previewSubs.map((st) => (
-                            <span
-                              key={st.id}
-                              className="px-2 py-0.5 rounded-md bg-[#F3F1EC] border border-[#D5D0C5] text-[10px] font-mono font-semibold text-[#1E1B24] max-w-full truncate"
-                            >
-                              {stripMarkdown(st.shortLabel.replace(/^\d+\.\s*/, ''))}
-                            </span>
-                          ))}
-                          {extraCount > 0 && (
-                            <span className="px-1.5 py-0.5 rounded-md bg-[#FFF8CC] border border-[#1E1B24]/25 text-[10px] font-mono font-bold text-[#4a4760]">
-                              +{extraCount} more
+                              <Check className="w-3.5 h-3.5 text-[#0f8a5f]" />
                             </span>
                           )}
+                          <span
+                            className="px-2 py-0.5 rounded-full border-[1.5px] border-[#1E1B24] text-[9.5px] font-mono font-bold text-[#1E1B24] bg-white/95 shadow-[1px_1px_0_#1E1B24]"
+                          >
+                            {tier.label}
+                          </span>
                         </div>
                       </div>
 
-                      {/* Subtle Bottom Cue */}
-                      <div className="pt-2 border-t border-dashed border-[#d8d4e6] flex items-center justify-between gap-2 text-[11px] font-mono font-bold">
-                        <span className="text-[#2251c7] group-hover:translate-x-0.5 transition-transform">
-                          Open Visualizer &amp; Notes →
-                        </span>
-                        <span className="text-[#77738c] tabular-nums">
-                          {topic.subTypes.length} sub-types
-                        </span>
+                      {/* Bottom Content Body */}
+                      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
+                        <div className="space-y-2.5">
+                          <div className="space-y-1.5">
+                            <h3 className="text-lg font-extrabold text-[#1E1B24] leading-snug group-hover:text-[#6d28d9] transition-colors">
+                              <RichText text={topic.title} />
+                            </h3>
+                            <p className="text-xs sm:text-[13px] text-[#4a4760] leading-relaxed line-clamp-3">
+                              <RichText text={topic.shortDesc} />
+                            </p>
+                          </div>
+
+                          {/* Sub-type Preview Pills */}
+                          <div className="flex flex-wrap gap-1">
+                            {previewSubs.map((st) => (
+                              <span
+                                key={st.id}
+                                className="px-2 py-0.5 rounded-md bg-[#F3F1EC] border border-[#D5D0C5] text-[10px] font-mono font-semibold text-[#1E1B24] max-w-full truncate"
+                              >
+                                {stripMarkdown(st.shortLabel.replace(/^\d+\.\s*/, ''))}
+                              </span>
+                            ))}
+                            {extraCount > 0 && (
+                              <span className="px-1.5 py-0.5 rounded-md bg-[#FFF8CC] border border-[#1E1B24]/25 text-[10px] font-mono font-bold text-[#4a4760]">
+                                +{extraCount} more
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Subtle Bottom Cue */}
+                        <div className="pt-2 border-t border-dashed border-[#d8d4e6] flex items-center justify-between gap-2 text-[11px] font-mono font-bold">
+                          <span className="text-[#2251c7] inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                            Open Visualizer &amp; Notes →
+                          </span>
+                          <span className="text-[#77738c] tabular-nums shrink-0">
+                            {topic.subTypes.length} sub-types
+                          </span>
+                        </div>
                       </div>
                     </button>
                   );
@@ -1104,14 +1137,14 @@ export const OopsView: React.FC<OopsViewProps> = ({
                 key={d.algoId}
                 type="button"
                 onClick={() => onOpenStudio(d.algoId)}
-                className="oop-hero-card p-4 text-left flex flex-col justify-between gap-3"
+                className="oop-hero-card p-4 text-left flex flex-col justify-between gap-3 group"
               >
                 <div>
-                  <div className="text-3xl mb-2">{d.icon}</div>
+                  <div className="text-3xl mb-2 inline-block transition-transform group-hover:scale-110 group-hover:-rotate-6">{d.icon}</div>
                   <div className="font-bold text-[#1E1B24]">{d.name}</div>
                   <p className="text-xs text-[#4a4760] mt-1"><RichText text={d.desc} /></p>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-[#2251c7]">
+                <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-[#2251c7] group-hover:translate-x-0.5 transition-transform">
                   <FlaskConical className="w-3.5 h-3.5" /> Inspect →
                 </span>
               </button>

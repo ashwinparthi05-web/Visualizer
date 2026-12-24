@@ -96,6 +96,7 @@ export const GameArenaView: React.FC<GameArenaViewProps> = ({
 
   // Classic 200-challenge interactive session state
   const [stepIndex, setStepIndex] = useState(0);
+  const [challengeRunId, setChallengeRunId] = useState(0);
   const [lives, setLives] = useState(3);
   const [streak, setStreak] = useState(0);
   const [maxStreak, setMaxStreak] = useState(0);
@@ -128,6 +129,7 @@ export const GameArenaView: React.FC<GameArenaViewProps> = ({
     setActiveWorldId(null);
     setActiveEngineId(engineId);
     setStepIndex(0);
+    setChallengeRunId((r) => r + 1);
     setLives(3);
     setStreak(0);
     setMaxStreak(0);
@@ -339,7 +341,7 @@ export const GameArenaView: React.FC<GameArenaViewProps> = ({
           </div>
         </div>
 
-        <CodeFollowerPanel engine={activeEngine} frame={currentFrame} prevFrame={prevFrame} language={language} onLanguageChange={onLanguageChange} arenaMode isOpenMobile={isCodeDrawerOpenMobile} onCloseMobile={onCloseCodeDrawerMobile} />
+        <CodeFollowerPanel engine={activeEngine} frame={currentFrame} prevFrame={prevFrame} frames={frames} runId={challengeRunId} language={language} onLanguageChange={onLanguageChange} arenaMode isOpenMobile={isCodeDrawerOpenMobile} onCloseMobile={onCloseCodeDrawerMobile} />
 
         {status !== 'playing' && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">

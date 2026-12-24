@@ -9,6 +9,7 @@ import { WorldActionFeedback } from '../arena/worlds/WorldCanvasEngine';
 import { CATEGORIES } from '../engines/registry';
 import { AdventureWorldPlayer } from './AdventureWorldPlayer';
 import { MascotSpeech } from './CartoonCharacters';
+import { PlayCardAnimationPreview } from './PlayCardMiniAnimations';
 import {
   AvlArchitectGame,
   LruCacheBouncerGame,
@@ -291,50 +292,68 @@ export const GamesHubView: React.FC<GamesHubViewProps> = ({
               key={g.slug}
               type="button"
               onClick={() => onSelectGame(g.slug)}
-              className="card card-hover text-left p-5 flex flex-col justify-between gap-4"
-              style={{ backgroundColor: CARD_BG[i % CARD_BG.length] }}
+              className="card card-hover overflow-hidden p-0 text-left flex flex-col justify-between group"
             >
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    <span className="w-11 h-11 rounded-[12px] bg-white border-2 border-[#1f1d2b] flex items-center justify-center text-2xl shrink-0">
-                      {g.icon}
-                    </span>
-                    <div>
-                      <span className="text-[10px] font-mono font-bold uppercase text-[#4a4760]">
-                        🎯 {g.skill}
-                      </span>
-                      <h2 className="text-xl font-bold text-[#1f1d2b] leading-tight">{g.title}</h2>
-                    </div>
-                  </div>
-                  {isCleared && (
-                    <CheckCircle2 className="w-5 h-5 text-[#0f8a5f] shrink-0 mt-1" />
-                  )}
-                </div>
-                <p className="text-sm text-[#4a4760] leading-relaxed">{g.tagline}</p>
+              {/* Top Animated Comic Stage */}
+              <div
+                className="relative h-[88px] w-full border-b-2 border-[#1f1d2b] bg-[#fffdf7] overflow-hidden shrink-0"
+                style={{
+                  backgroundImage: 'radial-gradient(rgba(31,29,43,0.09) 1px, transparent 1px)',
+                  backgroundSize: '14px 14px',
+                }}
+              >
+                <PlayCardAnimationPreview slug={g.slug} category={g.category} />
+                {isCleared && (
+                  <span className="absolute top-2 right-2 pill bg-[#8fe3a8] px-2 py-0.5 text-[9.5px] font-mono font-bold text-[#1f1d2b] inline-flex items-center gap-1 shadow-[1.5px_1.5px_0_#1f1d2b]">
+                    <CheckCircle2 className="w-3 h-3 text-[#0f8a5f]" /> Cleared
+                  </span>
+                )}
               </div>
 
-              <div className="pt-2.5 border-t-2 border-dashed border-[#1f1d2b]/25 flex items-center justify-between gap-2 text-xs font-mono font-bold">
-                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                  <span className="text-[#4a4760] truncate">
-                    {worldMeta
-                      ? `${g.origin} · ${worldDone}/${worldMeta.missions.length} quests`
-                      : g.origin}
-                  </span>
-                  {g.worldId && worldXpEarned > 0 && (
-                    <span className="pill bg-[#fff4c2] px-2 py-0.5 text-[10px] text-[#c2410c] tabular-nums">
-                      +{worldXpEarned} XP
-                    </span>
-                  )}
-                  {!g.worldId && rec && rec.wins > 0 && (
-                    <span className="pill bg-[#fff4c2] px-2 py-0.5 text-[10px] text-[#c2410c] tabular-nums">
-                      +{miniXpEarned} XP · {rec.wins}W
-                    </span>
-                  )}
+              {/* Bottom Pastel Content Body */}
+              <div
+                className="p-4 sm:p-5 flex-1 w-full flex flex-col justify-between gap-3.5"
+                style={{ backgroundColor: CARD_BG[i % CARD_BG.length] }}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <span className="w-11 h-11 rounded-[12px] bg-white border-2 border-[#1f1d2b] shadow-[1.5px_1.5px_0_#1f1d2b] flex items-center justify-center text-2xl shrink-0 transition-transform group-hover:scale-110 group-hover:-rotate-6">
+                        {g.icon}
+                      </span>
+                      <div>
+                        <span className="text-[10px] font-mono font-bold uppercase text-[#4a4760]">
+                          🎯 {g.skill}
+                        </span>
+                        <h2 className="text-xl font-bold text-[#1f1d2b] leading-tight">{g.title}</h2>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-sm text-[#4a4760] leading-relaxed">{g.tagline}</p>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[#1f1d2b] shrink-0">
-                  Play <ArrowRight className="w-3.5 h-3.5" />
-                </span>
+
+                <div className="pt-2.5 border-t-2 border-dashed border-[#1f1d2b]/25 flex items-center justify-between gap-2 text-xs font-mono font-bold">
+                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span className="text-[#4a4760] truncate">
+                      {worldMeta
+                        ? `${g.origin} · ${worldDone}/${worldMeta.missions.length} quests`
+                        : g.origin}
+                    </span>
+                    {g.worldId && worldXpEarned > 0 && (
+                      <span className="pill bg-[#fff4c2] px-2 py-0.5 text-[10px] text-[#c2410c] tabular-nums">
+                        +{worldXpEarned} XP
+                      </span>
+                    )}
+                    {!g.worldId && rec && rec.wins > 0 && (
+                      <span className="pill bg-[#fff4c2] px-2 py-0.5 text-[10px] text-[#c2410c] tabular-nums">
+                        +{miniXpEarned} XP · {rec.wins}W
+                      </span>
+                    )}
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[#1f1d2b] shrink-0 group-hover:translate-x-1 transition-transform">
+                    Play <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
               </div>
             </button>
           );

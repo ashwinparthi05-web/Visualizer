@@ -207,13 +207,35 @@ export const PlayHubView: React.FC<PlayHubViewProps> = ({
     <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 sm:py-8">
       <div className="max-w-6xl mx-auto space-y-6 animate-fade-in">
         {/* ===== UNIFIED CARTOON HERO & LIVE XP TRACKER ===== */}
-        <section className="card p-5 sm:p-7 bg-[#fffdf7] flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+        <section className="card relative overflow-hidden p-5 sm:p-7 bg-[#fffdf7] flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+          {/* Decorative Floating Sparkle / Pixel Badges */}
+          <span
+            aria-hidden="true"
+            className="hero-sparkle pointer-events-none absolute top-3 right-[39%] text-base select-none hidden xl:inline-block"
+          >
+            ✨
+          </span>
+          <span
+            aria-hidden="true"
+            className="hero-sparkle pointer-events-none absolute bottom-3 left-[32%] text-sm select-none hidden md:inline-block"
+            style={{ animationDelay: '0.8s' }}
+          >
+            ⭐
+          </span>
+          <span
+            aria-hidden="true"
+            className="animate-gentle-float pointer-events-none absolute top-4 left-[46%] text-sm select-none hidden lg:inline-block opacity-75"
+            style={{ animationDelay: '0.4s' }}
+          >
+            🕹️
+          </span>
+
           {/* Left: ByteBot Mascot + Rank & Level Progress */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0 flex-1">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0 flex-1 relative z-10">
             <div className="flex items-center gap-3 shrink-0">
               <div className="relative">
                 <ByteBot size={78} crowned={levelInfo.level >= 2} />
-                <span className="absolute -bottom-1 -right-1 pill bg-[#ffd84d] px-2 py-0.5 text-[10px] font-mono font-bold text-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b]">
+                <span className="absolute -bottom-1 -right-1 pill bg-[#ffd84d] px-2 py-0.5 text-[10px] font-mono font-bold text-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b] animate-gentle-float">
                   LVL {levelInfo.level}
                 </span>
               </div>
@@ -242,7 +264,7 @@ export const PlayHubView: React.FC<PlayHubViewProps> = ({
               <div className="flex items-center gap-3 max-w-md pt-0.5">
                 <div className="flex-1 h-3.5 rounded-full bg-[#ece6ff] border-2 border-[#1f1d2b] overflow-hidden">
                   <div
-                    className="h-full bg-[#8fe3a8] transition-all duration-500"
+                    className="h-full bg-[#8fe3a8] hero-bar-sheen transition-all duration-500"
                     style={{ width: `${levelInfo.pct}%` }}
                   />
                 </div>
@@ -254,7 +276,7 @@ export const PlayHubView: React.FC<PlayHubViewProps> = ({
           </div>
 
           {/* Right: 4-Source Clickable XP Breakdown */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 gap-2.5 shrink-0 xl:w-[340px]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 gap-2.5 shrink-0 xl:w-[340px] relative z-10">
             {xpCards.map((card) => {
               const selected = activeTab === card.tab;
               return (
@@ -262,13 +284,16 @@ export const PlayHubView: React.FC<PlayHubViewProps> = ({
                   key={card.tab}
                   type="button"
                   onClick={() => onSelectTab(card.tab)}
-                  className={`card-flat px-3 py-2.5 text-left transition-all hover:-translate-y-0.5 ${
+                  className={`card-flat px-3 py-2.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#1f1d2b] group ${
                     selected ? 'shadow-[3px_3px_0_#1f1d2b] ring-2 ring-[#1f1d2b]' : 'opacity-90 hover:opacity-100'
                   }`}
                   style={{ backgroundColor: card.bg }}
                 >
-                  <div className="text-[10px] font-mono font-bold uppercase text-[#4a4760] truncate">
-                    {card.icon} {card.label}
+                  <div className="text-[10px] font-mono font-bold uppercase text-[#4a4760] truncate flex items-center gap-1">
+                    <span className="inline-block transition-transform group-hover:scale-125 group-hover:-rotate-12">
+                      {card.icon}
+                    </span>
+                    <span className="truncate">{card.label}</span>
                   </div>
                   <div className="text-lg font-bold text-[#1f1d2b] tabular-nums leading-tight mt-0.5">
                     {card.xp}
@@ -301,10 +326,18 @@ export const PlayHubView: React.FC<PlayHubViewProps> = ({
 
           {/* Cute Mini Mascot Squad Strip */}
           <div className="hidden md:flex items-center -space-x-1.5" aria-hidden="true">
-            <NodeFox size={30} float={false} />
-            <StackCat size={30} float={false} />
-            <BigOOwl size={30} float={false} />
-            <ByteBot size={30} float={false} crowned={levelInfo.level >= 2} />
+            <span className="inline-block animate-gentle-float" style={{ animationDelay: '0s' }}>
+              <NodeFox size={30} float={false} />
+            </span>
+            <span className="inline-block animate-gentle-float" style={{ animationDelay: '0.25s' }}>
+              <StackCat size={30} float={false} />
+            </span>
+            <span className="inline-block animate-gentle-float" style={{ animationDelay: '0.5s' }}>
+              <BigOOwl size={30} float={false} />
+            </span>
+            <span className="inline-block animate-gentle-float" style={{ animationDelay: '0.75s' }}>
+              <ByteBot size={30} float={false} crowned={levelInfo.level >= 2} />
+            </span>
           </div>
         </div>
 

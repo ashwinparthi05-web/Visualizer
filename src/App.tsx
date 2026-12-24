@@ -132,6 +132,7 @@ export const App: React.FC = () => {
   const [language, setLanguage] = useState<LanguageKey>(() => loadPreferredLanguage());
   const [customInputs, setCustomInputs] = useState<Record<string, AlgorithmInputValues>>({});
   const [stepIndex, setStepIndex] = useState<number>(0);
+  const [runId, setRunId] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [speed, setSpeed] = useState<number>(1);
   const [muted, setMuted] = useState<boolean>(() => readInitialMuted());
@@ -144,6 +145,7 @@ export const App: React.FC = () => {
   const [codeOpenMobile, setCodeOpenMobile] = useState<boolean>(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const hasProgressedInRunRef = useRef<boolean>(false);
 
   const selectedMeta = getAlgorithmMetaById(selectedAlgorithmId);
   const selectedEngine = getEngineById(selectedAlgorithmId);
@@ -162,6 +164,10 @@ export const App: React.FC = () => {
   const currentFrame = frames[safeStepIndex];
   const prevFrame = safeStepIndex > 0 ? frames[safeStepIndex - 1] : undefined;
   const durationMs = clampDuration(speed);
+
+  useEffect(() => {
+    if (safeStepIndex > 0) hasProgressedInRunRef.current = true;
+  }, [safeStepIndex]);
 
   useEffect(() => {
     const unsub = subscribeMute(setMuted);
@@ -252,6 +258,7 @@ export const App: React.FC = () => {
 
   const handleSelectAlgorithm = useCallback((id: string) => {
     setIsPlaying(false);
+    hasProgressedInRunRef.current = false;
     setSelectedAlgorithmId(id);
     setStepIndex(0);
     setMode('studio');
@@ -352,6 +359,7 @@ export const App: React.FC = () => {
     (next: AlgorithmInputValues) => {
       if (!selectedEngine) return;
       setIsPlaying(false);
+      hasProgressedInRunRef.current = false;
       setCustomInputs((prev) => ({ ...prev, [selectedEngine.meta.id]: next }));
       setStepIndex(0);
     },
@@ -476,12 +484,20 @@ export const App: React.FC = () => {
   const handlePlayPause = useCallback(() => {
     if (frames.length <= 1) return;
     if (safeStepIndex >= frames.length - 1) {
+      hasProgressedInRunRef.current = false;
+      setRunId((r) => r + 1);
       setStepIndex(0);
       setIsPlaying(true);
       return;
     }
+    if (!isPlaying && safeStepIndex === 0 && hasProgressedInRunRef.current) {
+      hasProgressedInRunRef.current = false;
+      setRunId((r) => r + 1);
+      setIsPlaying(true);
+      return;
+    }
     setIsPlaying((prev) => !prev);
-  }, [frames.length, safeStepIndex]);
+  }, [frames.length, safeStepIndex, isPlaying]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -655,6 +671,13 @@ export const App: React.FC = () => {
                 engine={selectedEngine}
                 frame={currentFrame}
                 prevFrame={prevFrame}
+                frames={frames}
+                runId={runId}
+                isPlaying={isPlaying}
+                onSelectStep={(idx) => {
+                  setIsPlaying(false);
+                  setStepIndex(idx);
+                }}
                 language={language}
                 onLanguageChange={handleLanguageChange}
                 onApplyInput={handleApplyInput}
