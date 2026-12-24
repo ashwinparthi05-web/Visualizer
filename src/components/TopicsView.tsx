@@ -4,17 +4,21 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  Compass,
   Copy,
   FlaskConical,
   Gamepad2,
   Search,
 } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import {
   DSA_TOPICS,
   DSA_TOPIC_MAP,
   TOPIC_WEEKS,
 } from '../data/dsaQuestContent';
 import { TOKEN_COLOR_CLASSES, tokenizeLine } from '../utils/syntaxHighlight';
+import { themeSurface } from '../utils/themeColor';
+import { BlueprintCrosshair, BlueprintTapeCorners } from './ThemeDecorations';
 
 interface TopicsViewProps {
   activeTopicSlug: string | null;
@@ -35,6 +39,7 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
   onOpenLab,
   onOpenGame,
 }) => {
+  const { isDark } = useTheme();
   const [query, setQuery] = useState('');
   const [codeLang, setCodeLang] = useState<'java' | 'cpp' | 'python'>('java');
   const [copied, setCopied] = useState(false);
@@ -94,7 +99,12 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
           </div>
 
           {/* Header Card */}
-          <div className="card p-6 sm:p-8" style={{ backgroundColor: activeTopic.accentBg }}>
+          <div
+            className="card relative p-6 sm:p-8"
+            style={{ backgroundColor: themeSurface(activeTopic.accentBg, isDark) }}
+          >
+            <BlueprintTapeCorners />
+            <BlueprintCrosshair className="top-3 right-3" size={28} />
             <div className="flex flex-wrap items-center gap-2 mb-3">
               <span className="pill bg-white px-2.5 py-0.5 text-[11px] font-mono">
                 #{activeTopic.num}
@@ -251,28 +261,64 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
   return (
     <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-8">
       <div className="max-w-6xl mx-auto space-y-8 animate-fade-in">
-        {/* Header */}
-        <div className="card p-6 sm:p-8 bg-[#fff4c2] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <span className="pill bg-white px-3 py-1 text-xs font-mono inline-block">
-              📚 6-WEEK ROADMAP
+        {/* Hero Roadmap Banner */}
+        <div
+          className={`card relative p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 ${
+            isDark ? 'bp-hatch-fill' : 'comic-watercolor-card'
+          }`}
+        >
+          <BlueprintTapeCorners />
+          <BlueprintCrosshair className="top-3 right-3" size={30} />
+          <div className="space-y-2.5 max-w-2xl relative z-[2]">
+            <span
+              className={`pill px-3 py-1 text-xs font-mono inline-flex items-center gap-1.5 ${
+                isDark
+                  ? 'bg-[#133154] border-[#5A87A8] text-[#7FD8FF]'
+                  : 'bg-[#FFFDF8] border-[#1C2129] text-[#1C2129]'
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" />
+              6-WEEK ROADMAP
             </span>
-            <h1 className="text-3xl sm:text-5xl font-bold text-[#1f1d2b] leading-tight">
-              All 22 DSA topics, one cartoon at a time
+            <h1
+              className={`text-3xl sm:text-5xl font-bold leading-tight ${
+                isDark ? 'text-[#EAF4FF] font-hand tracking-wide' : 'text-[#1C2129]'
+              }`}
+            >
+              {isDark
+                ? 'All 22 DSA topics, one blueprint at a time'
+                : 'All 22 DSA topics, one cartoon at a time'}
             </h1>
-            <p className="text-base text-[#4a4760]">
+            <p className={`text-base ${isDark ? 'text-[#9FB9D3]' : 'text-[#434A54]'}`}>
               Every topic has a real-life analogy, thought process, when-to-use signals, and
               Java / C++ / Python code — linked straight to our 200 visualizers &amp; 24 games.
             </p>
           </div>
 
-          <div className="card-flat p-4 bg-white min-w-[210px] space-y-2 shrink-0">
+          <div
+            className={`card-flat relative z-[2] p-4 min-w-[220px] space-y-2 shrink-0 ${
+              isDark ? 'bg-[#0E1F38]/95 border-[#5A87A8]' : 'bg-[#FFFDF8] shadow-[2.5px_2.5px_0_#1C2129]'
+            }`}
+          >
             <div className="flex items-center justify-between text-xs font-mono font-bold">
-              <span>Progress</span>
-              <span>{doneSet.size} / {DSA_TOPICS.length}</span>
+              <span>Progress:</span>
+              <span className={isDark ? 'text-[#7FD8FF]' : 'text-[#1C2129]'}>
+                {doneSet.size} / {DSA_TOPICS.length}
+              </span>
             </div>
-            <div className="h-3.5 rounded-full bg-[#ece6ff] border-2 border-[#1f1d2b] overflow-hidden">
-              <div className="h-full bg-[#8fe3a8] transition-all duration-300" style={{ width: `${pct}%` }} />
+            <div
+              className={`h-3.5 overflow-hidden ${
+                isDark
+                  ? 'rounded-[3px] bg-[#0B172A] border border-[#5A87A8]'
+                  : 'rounded-full bg-[#EFE8D9] border-2 border-[#1C2129]'
+              }`}
+            >
+              <div
+                className={`h-full transition-all duration-300 ${
+                  isDark ? 'bg-[#5CE1C6]' : 'bg-[#5B8A8C]'
+                }`}
+                style={{ width: `${pct}%` }}
+              />
             </div>
           </div>
         </div>
@@ -305,18 +351,54 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
                   return (
                     <div
                       key={t.slug}
-                      className="card card-hover p-5 flex flex-col justify-between gap-4 cursor-pointer"
-                      style={{ backgroundColor: done ? '#dcf8e5' : t.accentBg }}
+                      className="card card-hover p-5 flex flex-col justify-between gap-4 cursor-pointer overflow-hidden"
+                      style={{
+                        backgroundColor: isDark
+                          ? done
+                            ? 'rgba(19, 59, 59, 0.78)'
+                            : 'rgba(14, 31, 56, 0.88)'
+                          : done
+                          ? '#D3E3E3'
+                          : '#FFFDF8',
+                      }}
                       onClick={() => onSelectTopic(t.slug)}
                       role="button"
                       tabIndex={0}
                       onKeyDown={(e) => e.key === 'Enter' && onSelectTopic(t.slug)}
                     >
-                      <div className="space-y-2.5">
+                      {/* Subtle blueprint corner hatching */}
+                      {isDark && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute bottom-0 right-0 w-16 h-16 opacity-25"
+                          style={{
+                            backgroundImage:
+                              'repeating-linear-gradient(-45deg, transparent, transparent 4px, #7FD8FF 4px, #7FD8FF 5px)',
+                            clipPath: 'polygon(100% 0, 100% 100%, 0 100%)',
+                          }}
+                        />
+                      )}
+                      <div className="space-y-2.5 relative z-[1]">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <span className="text-2xl leading-none">{t.icon}</span>
-                            <span className="pill bg-white px-2 py-0.5 text-[10px] font-mono">
+                            <span
+                              className={`w-9 h-9 rounded-[9px] flex items-center justify-center text-xl leading-none shrink-0 ${
+                                isDark
+                                  ? 'bg-[#133154] border border-[#5A87A8]'
+                                  : 'bg-[#F7E5BC] border-[1.75px] border-[#1C2129]'
+                              }`}
+                            >
+                              {t.icon}
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 text-[10px] font-mono font-bold ${
+                                isDark
+                                  ? 'rounded-[3px] bg-[#132A4A] border border-[#5A87A8] text-[#7FD8FF]'
+                                  : t.priority === 'MUST'
+                                  ? 'rounded-[6px] bg-[#E6A832] border-[1.5px] border-[#1C2129] text-[#1C2129]'
+                                  : 'rounded-[6px] bg-[#EFE8D9] border-[1.5px] border-[#1C2129] text-[#1C2129]'
+                              }`}
+                            >
                               #{t.num} {t.priority}
                             </span>
                           </div>
@@ -327,23 +409,35 @@ export const TopicsView: React.FC<TopicsViewProps> = ({
                               onToggleComplete(t.slug);
                             }}
                             title={done ? 'Mark incomplete' : 'Mark complete'}
-                            className={`w-7 h-7 rounded-lg border-2 border-[#1f1d2b] flex items-center justify-center shrink-0 transition-colors ${
-                              done ? 'bg-[#8fe3a8]' : 'bg-white hover:bg-[#fff4c2]'
+                            className={`w-7 h-7 flex items-center justify-center shrink-0 transition-colors ${
+                              isDark
+                                ? done
+                                  ? 'rounded-[4px] bg-[#5CE1C6]/25 border border-[#5CE1C6] text-[#5CE1C6]'
+                                  : 'rounded-[4px] bg-[#0B172A] border border-[#5A87A8] hover:border-[#7FD8FF]'
+                                : done
+                                ? 'rounded-[7px] bg-[#5B8A8C] border-2 border-[#1C2129] text-[#FFFDF8]'
+                                : 'rounded-[7px] bg-[#FFFDF8] border-2 border-[#1C2129] hover:bg-[#F7E5BC]'
                             }`}
                           >
                             {done && <Check className="w-4 h-4 stroke-[3]" />}
                           </button>
                         </div>
 
-                        <h3 className="text-lg font-bold text-[#1f1d2b] leading-snug">{t.title}</h3>
-                        <p className="text-sm text-[#4a4760]">{t.summary}</p>
+                        <h3 className={`text-lg font-bold leading-snug ${isDark ? 'text-[#EAF4FF]' : 'text-[#1C2129]'}`}>
+                          {t.title}
+                        </h3>
+                        <p className={`text-sm ${isDark ? 'text-[#9FB9D3]' : 'text-[#434A54]'}`}>{t.summary}</p>
                       </div>
 
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-1.5 relative z-[1]">
                         {t.signals.slice(0, 3).map((sig) => (
                           <span
                             key={sig}
-                            className="px-2 py-0.5 rounded-full bg-white/90 border border-[#1f1d2b] text-[10px] font-mono font-semibold text-[#1f1d2b]"
+                            className={`px-2 py-0.5 text-[10px] font-mono font-semibold ${
+                              isDark
+                                ? 'rounded-[3px] bg-[#0B172A]/80 border border-[#5A87A8]/80 text-[#9FB9D3]'
+                                : 'rounded-[6px] bg-[#EFE8D9] border border-[#1C2129]/75 text-[#1C2129]'
+                            }`}
                           >
                             {sig}
                           </span>

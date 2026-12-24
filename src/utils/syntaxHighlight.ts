@@ -160,11 +160,11 @@ export function tokenizeLine(line: string, lang: SyntaxLang): CodeToken[] {
 }
 
 export const TOKEN_COLOR_CLASSES: Record<TokenType, string> = {
-  keyword: 'text-[#8b3fd9] font-semibold',
-  type: 'text-[#0b7fb3]',
-  number: 'text-[#0f8a5f]',
-  string: 'text-[#c2410c]',
-  comment: 'text-[#8f8aa3] italic',
-  func: 'text-[#2251c7] font-semibold',
-  plain: 'text-[#1f1d2b]',
+  keyword: 'tok-keyword font-semibold',
+  type: 'tok-type',
+  number: 'tok-number',
+  string: 'tok-string',
+  comment: 'tok-comment italic',
+  func: 'tok-func font-semibold',
+  plain: 'tok-plain',
 };

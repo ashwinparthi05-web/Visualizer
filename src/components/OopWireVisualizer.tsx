@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
 import { OopSubType, OopWireEdge, OopWireNode } from '../data/oopTopics';
+import { useTheme } from '../context/ThemeContext';
+import { themeSurface } from '../utils/themeColor';
 import { playErrorBuzz, playPointerTick, playSuccessFanfare } from '../utils/audio';
 import { RichText, stripMarkdown } from './RichText';
 
@@ -118,6 +120,7 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
   stepIndex,
   onStepChange,
 }) => {
+  const { isDark } = useTheme();
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const hasMountedRef = useRef(false);
@@ -253,7 +256,7 @@ export const OopWireVisualizer: React.FC<OopWireVisualizerProps> = ({
             <span
               key={k}
               className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border-[1.5px] border-[#1E1B24] shadow-[1.5px_1.5px_0_#1E1B24] text-[11px] font-mono tabular-nums"
-              style={{ backgroundColor: WATCH_PILL_COLORS[i % WATCH_PILL_COLORS.length] }}
+              style={{ backgroundColor: themeSurface(WATCH_PILL_COLORS[i % WATCH_PILL_COLORS.length], isDark) }}
             >
               <span className="text-[#4a4760] font-semibold">{k}:</span>
               <span className="text-[#1E1B24] font-bold">{v}</span>

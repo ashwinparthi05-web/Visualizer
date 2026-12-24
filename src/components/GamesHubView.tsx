@@ -7,6 +7,8 @@ import {
 } from '../arena/adventureData';
 import { WorldActionFeedback } from '../arena/worlds/WorldCanvasEngine';
 import { CATEGORIES } from '../engines/registry';
+import { useTheme } from '../context/ThemeContext';
+import { themeSurface } from '../utils/themeColor';
 import { AdventureWorldPlayer } from './AdventureWorldPlayer';
 import { MascotSpeech } from './CartoonCharacters';
 import { PlayCardAnimationPreview } from './PlayCardMiniAnimations';
@@ -108,6 +110,7 @@ export const GamesHubView: React.FC<GamesHubViewProps> = ({
   onLearnInStudio,
   onOpenArena,
 }) => {
+  const { isDark } = useTheme();
   const [query, setQuery] = useState('');
   const [originFilter, setOriginFilter] = useState<OriginFilter>('All');
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
@@ -313,7 +316,7 @@ export const GamesHubView: React.FC<GamesHubViewProps> = ({
               {/* Bottom Pastel Content Body */}
               <div
                 className="p-4 sm:p-5 flex-1 w-full flex flex-col justify-between gap-3.5"
-                style={{ backgroundColor: CARD_BG[i % CARD_BG.length] }}
+                style={{ backgroundColor: themeSurface(CARD_BG[i % CARD_BG.length], isDark) }}
               >
                 <div className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">

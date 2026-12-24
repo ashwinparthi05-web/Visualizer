@@ -1,5 +1,7 @@
 import React from 'react';
 import { Printer } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { BlueprintTapeCorners } from './ThemeDecorations';
 
 const COLLECTIONS = [
   ['Dynamic Array', 'ArrayList<Integer>', 'vector<int>', 'list', 'Vec<i32>'],
@@ -23,10 +25,13 @@ const SORTING_FACTS = [
 ];
 
 export const CheatsheetView: React.FC = () => {
+  const { isDark } = useTheme();
+  const axisColor = isDark ? '#7FD8FF' : '#1C2129';
   return (
     <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-8">
       <div className="max-w-6xl mx-auto space-y-8 animate-fade-in">
-        <div className="card p-6 sm:p-8 bg-[#dcf8e5] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="card relative p-6 sm:p-8 bg-[#dcf8e5] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <BlueprintTapeCorners />
           <div className="space-y-2">
             <span className="pill bg-white px-3 py-1 text-xs font-mono inline-block">
               📝 FRIDGE-DOOR CHEATSHEET
@@ -71,18 +76,18 @@ export const CheatsheetView: React.FC = () => {
         <div className="card p-6 bg-[#fffdf7]">
           <h2 className="text-xl font-bold text-[#1f1d2b] mb-3">📈 How fast things grow</h2>
           <svg viewBox="0 0 640 200" className="w-full h-auto">
-            <line x1="40" y1="170" x2="620" y2="170" stroke="#1f1d2b" strokeWidth="2.5" />
-            <line x1="40" y1="170" x2="40" y2="16" stroke="#1f1d2b" strokeWidth="2.5" />
-            <path d="M40 162 L610 162" fill="none" stroke="#0f8a5f" strokeWidth="3" />
-            <path d="M40 162 Q180 140 610 132" fill="none" stroke="#0b7fb3" strokeWidth="3" />
-            <path d="M40 162 L610 92" fill="none" stroke="#8b3fd9" strokeWidth="3" />
-            <path d="M40 162 Q350 110 610 38" fill="none" stroke="#d97706" strokeWidth="3" />
-            <path d="M40 162 Q220 155 340 20" fill="none" stroke="#dc2626" strokeWidth="3" />
-            <text x="560" y="156" className="font-mono text-[11px] font-bold" fill="#0f8a5f">O(1)</text>
-            <text x="545" y="126" className="font-mono text-[11px] font-bold" fill="#0b7fb3">O(log n)</text>
-            <text x="560" y="86" className="font-mono text-[11px] font-bold" fill="#8b3fd9">O(n)</text>
-            <text x="520" y="34" className="font-mono text-[11px] font-bold" fill="#d97706">O(n log n)</text>
-            <text x="348" y="26" className="font-mono text-[11px] font-bold" fill="#dc2626">O(n²) / O(2ⁿ)</text>
+            <line x1="40" y1="170" x2="620" y2="170" stroke={axisColor} strokeWidth="2" />
+            <line x1="40" y1="170" x2="40" y2="16" stroke={axisColor} strokeWidth="2" />
+            <path d="M40 162 L610 162" fill="none" stroke={isDark ? '#5CE1C6' : '#5B8A8C'} strokeWidth="2.8" />
+            <path d="M40 162 Q180 140 610 132" fill="none" stroke={isDark ? '#7FD8FF' : '#2C6473'} strokeWidth="2.8" />
+            <path d="M40 162 L610 92" fill="none" stroke={isDark ? '#9FB9E8' : '#8C3F2E'} strokeWidth="2.8" />
+            <path d="M40 162 Q350 110 610 38" fill="none" stroke={isDark ? '#F2B84B' : '#E6A832'} strokeWidth="2.8" />
+            <path d="M40 162 Q220 155 340 20" fill="none" stroke={isDark ? '#FF9466' : '#D9533F'} strokeWidth="2.8" />
+            <text x="560" y="156" className="font-mono text-[11px] font-bold" fill={isDark ? '#5CE1C6' : '#5B8A8C'}>O(1)</text>
+            <text x="545" y="126" className="font-mono text-[11px] font-bold" fill={isDark ? '#7FD8FF' : '#2C6473'}>O(log n)</text>
+            <text x="560" y="86" className="font-mono text-[11px] font-bold" fill={isDark ? '#9FB9E8' : '#8C3F2E'}>O(n)</text>
+            <text x="520" y="34" className="font-mono text-[11px] font-bold" fill={isDark ? '#F2B84B' : '#B87E1A'}>O(n log n)</text>
+            <text x="348" y="26" className="font-mono text-[11px] font-bold" fill={isDark ? '#FF9466' : '#D9533F'}>O(n²) / O(2ⁿ)</text>
           </svg>
         </div>
 

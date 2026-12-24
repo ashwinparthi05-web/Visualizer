@@ -1,17 +1,8 @@
 import React from 'react';
+import { useTheme } from '../../context/ThemeContext';
 import { HighlightRole } from '../../types/trace';
 import { VisualizerProps } from './ArrayVisualizer';
-
-const POINT_COLOR: Record<HighlightRole, { fill: string; stroke: string }> = {
-  active: { fill: '#8ecbff', stroke: '#1f1d2b' },
-  pivot: { fill: '#8ecbff', stroke: '#1f1d2b' },
-  compare: { fill: '#ffd84d', stroke: '#1f1d2b' },
-  swap: { fill: '#ff8c8c', stroke: '#1f1d2b' },
-  sorted: { fill: '#8fe3a8', stroke: '#1f1d2b' },
-  visited: { fill: '#c3b1ff', stroke: '#1f1d2b' },
-  frontier: { fill: '#ffb37a', stroke: '#1f1d2b' },
-  error: { fill: '#ff7a7a', stroke: '#b91c1c' },
-};
+import { getRolePalette } from './visualizerTheme';
 
 export const GeometryVisualizer: React.FC<VisualizerProps> = ({
   frame,
@@ -19,6 +10,7 @@ export const GeometryVisualizer: React.FC<VisualizerProps> = ({
   interactive = false,
   onTargetClick,
 }) => {
+  const { isDark } = useTheme();
   const graph = frame.graphState;
   if (!graph) return null;
 
@@ -28,33 +20,43 @@ export const GeometryVisualizer: React.FC<VisualizerProps> = ({
     highlightMap.set(String(h.id), h.role);
   }
 
-  const sweepX =
-    typeof frame.activePointers.sweepX === 'number' ? frame.activePointers.sweepX : null;
+  const sweepX = typeof frame.activePointers.sweepX === 'number' ? frame.activePointers.sweepX : null;
 
   return (
     <div className="w-full h-full flex items-center justify-center p-4 select-none">
-      <div className="w-full max-w-4xl rounded-xl border-2 border-[#1f1d2b] bg-white shadow-[3px_3px_0_#1f1d2b] p-2">
+      <div
+        className={`w-full max-w-4xl p-2 ${
+          isDark
+            ? 'rounded-[6px] border-[1.5px] border-[#5A87A8] bg-[#0B172A]'
+            : 'rounded-[12px] border-2 border-[#1C2129] bg-[#FFFDF8] shadow-[3px_3px_0_#1C2129]'
+        }`}
+      >
         <svg viewBox="0 0 1000 540" className="w-full h-full max-h-[380px]">
           <defs>
             <pattern id="geo-grid" width="50" height="50" patternUnits="userSpaceOnUse">
-              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(31,29,43,0.08)" strokeWidth="1" />
+              <path
+                d="M 50 0 L 0 0 0 50"
+                fill="none"
+                stroke={isDark ? 'rgba(90,135,168,0.22)' : 'rgba(28,33,41,0.09)'}
+                strokeWidth="1"
+              />
             </pattern>
           </defs>
-          <rect width="1000" height="540" fill="url(#geo-grid)" rx="8" />
+          <rect width="1000" height="540" fill="url(#geo-grid)" rx={isDark ? '4' : '8'} />
 
           {/* Axes */}
-          <line x1="50" y1="490" x2="960" y2="490" stroke="#4a4760" strokeWidth="2" />
-          <line x1="50" y1="30" x2="50" y2="490" stroke="#4a4760" strokeWidth="2" />
+          <line x1="50" y1="490" x2="960" y2="490" stroke={isDark ? '#7FD8FF' : '#1C2129'} strokeWidth="1.8" />
+          <line x1="50" y1="30" x2="50" y2="490" stroke={isDark ? '#7FD8FF' : '#1C2129'} strokeWidth="1.8" />
 
-          {/* Optional Sweep Line */}
+          {/* Sweep Line */}
           {sweepX !== null && (
             <line
               x1={sweepX}
               y1={30}
               x2={sweepX}
               y2={490}
-              stroke="#2563eb"
-              strokeWidth={2.5}
+              stroke={isDark ? '#7FD8FF' : '#D16A4C'}
+              strokeWidth={2.2}
               strokeDasharray="6 4"
               style={{ transition: `all ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)` }}
             />
@@ -65,7 +67,17 @@ export const GeometryVisualizer: React.FC<VisualizerProps> = ({
             const from = nodeMap.get(edge.from);
             const to = nodeMap.get(edge.to);
             if (!from || !to) return null;
-            const stroke = edge.active ? '#d97706' : edge.selected ? '#0f8a5f' : '#94a3b8';
+            const stroke = edge.active
+              ? isDark
+                ? '#F2B84B'
+                : '#D16A4C'
+              : edge.selected
+              ? isDark
+                ? '#5CE1C6'
+                : '#5B8A8C'
+              : isDark
+              ? '#5A87A8'
+              : '#727780';
             return (
               <line
                 key={idx}
@@ -74,7 +86,8 @@ export const GeometryVisualizer: React.FC<VisualizerProps> = ({
                 x2={to.x}
                 y2={to.y}
                 stroke={stroke}
-                strokeWidth={edge.selected ? 3.5 : edge.active ? 3 : 2}
+                strokeWidth={edge.selected ? 3.2 : edge.active ? 2.6 : 1.8}
+                strokeDasharray={isDark && edge.active ? '5 3' : undefined}
                 strokeLinecap="round"
                 style={{ transition: `all ${durationMs}ms ease` }}
               />
@@ -84,7 +97,8 @@ export const GeometryVisualizer: React.FC<VisualizerProps> = ({
           {/* Points */}
           {graph.nodes.map((node) => {
             const role = highlightMap.get(node.id);
-            const palette = role ? POINT_COLOR[role] : { fill: '#ece6ff', stroke: '#1f1d2b' };
+            const palette = getRolePalette(role, isDark);
+            const active = role === 'active' || role === 'pivot' || role === 'error';
             return (
               <g
                 key={node.id}
@@ -92,11 +106,14 @@ export const GeometryVisualizer: React.FC<VisualizerProps> = ({
                 onClick={() => interactive && onTargetClick?.(node.id)}
                 className={interactive ? 'cursor-pointer' : 'cursor-default'}
               >
+                {isDark && active && (
+                  <circle r={17} fill="none" stroke={palette.stroke} strokeWidth={1} strokeDasharray="3 2" />
+                )}
                 <circle
-                  r={role === 'active' || role === 'pivot' || role === 'error' ? 12 : 9}
+                  r={active ? 11 : 8.5}
                   fill={palette.fill}
                   stroke={palette.stroke}
-                  strokeWidth={2.5}
+                  strokeWidth={2}
                   style={{ transition: `all ${durationMs}ms ease` }}
                 />
                 <text
@@ -105,7 +122,7 @@ export const GeometryVisualizer: React.FC<VisualizerProps> = ({
                   fontSize={12}
                   fontWeight={700}
                   fontFamily="JetBrains Mono, monospace"
-                  fill="#1f1d2b"
+                  fill={isDark ? '#EAF4FF' : '#1C2129'}
                 >
                   {node.label}
                 </text>

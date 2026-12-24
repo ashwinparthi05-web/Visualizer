@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Search, X } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import { ALL_ALGORITHMS, CATEGORIES } from '../engines/registry';
 import { AlgorithmMeta, ArenaProgress, Difficulty } from '../types/trace';
 import { CATEGORY_CARD_META, CategoryAnimationPreview } from './CategoryMiniAnimations';
@@ -16,10 +17,10 @@ interface CatalogSidebarProps {
 type DiffFilter = 'All' | Difficulty;
 
 const DIFF_DOT: Record<Difficulty, string> = {
-  Beginner: 'bg-[#8fe3a8]',
-  Intermediate: 'bg-[#8ecbff]',
-  Advanced: 'bg-[#ffd84d]',
-  Expert: 'bg-[#ff7a7a]',
+  Beginner: 'bg-[#5B8A8C]',
+  Intermediate: 'bg-[#7FD8FF]',
+  Advanced: 'bg-[#E6A832]',
+  Expert: 'bg-[#D9533F]',
 };
 
 export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
@@ -30,6 +31,7 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
   isOpenMobile,
   onCloseMobile,
 }) => {
+  const { isDark } = useTheme();
   const [query, setQuery] = useState('');
   const [diffFilter, setDiffFilter] = useState<DiffFilter>('All');
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -75,8 +77,20 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
   };
 
   const content = (
-    <aside className="w-[290px] h-full bg-[#fffdf7] border-r-[2.5px] border-[#1f1d2b] flex flex-col shrink-0">
-      <div className="p-3.5 border-b-2 border-[#1f1d2b] space-y-2.5 bg-[#ece6ff]/40">
+    <aside
+      className={`w-[290px] h-full flex flex-col shrink-0 ${
+        isDark
+          ? 'bg-[#0D1C33]/95 border-r border-[#5A87A8]/70'
+          : 'bg-[#FFFDF8] border-r-2 border-[#1C2129]'
+      }`}
+    >
+      <div
+        className={`p-3.5 space-y-2.5 ${
+          isDark
+            ? 'border-b border-[#214069] bg-[#102442]/80'
+            : 'border-b-2 border-[#1C2129] bg-[#EFE8D9]/70'
+        }`}
+      >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#1f1d2b]">
             Catalog · {totalVisible}/{ALL_ALGORITHMS.length}
@@ -176,23 +190,31 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
                   >
                     {/* Animated Cartoon Category Stage */}
                     <div
-                      className="relative border-b-2 border-[#1f1d2b]"
+                      className={`relative border-b-2 ${isDark ? 'border-[#214069]' : 'border-[#1C2129]'}`}
                       style={{
-                        backgroundColor: meta?.stageBg ?? '#fffdf7',
-                        backgroundImage: 'radial-gradient(rgba(31,29,43,0.09) 1px, transparent 1px)',
-                        backgroundSize: '14px 14px',
+                        backgroundColor: isDark ? '#0B172A' : '#F7F1E5',
+                        backgroundImage: isDark
+                          ? 'linear-gradient(to right, rgba(29,58,99,0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(29,58,99,0.5) 1px, transparent 1px)'
+                          : 'radial-gradient(rgba(28,33,41,0.09) 1px, transparent 1px)',
+                        backgroundSize: isDark ? '18px 18px' : '14px 14px',
                       }}
                     >
                       <CategoryAnimationPreview category={category} />
                       {hasSelected && (
-                        <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#ffd84d] border border-[#1f1d2b] text-[9px] font-mono font-bold text-[#1f1d2b] shadow-[1px_1px_0_#1f1d2b]">
+                        <span
+                          className={`absolute top-2 right-2 px-2 py-0.5 text-[9px] font-mono font-bold ${
+                            isDark
+                              ? 'rounded-[3px] bg-[#133154] border border-[#7FD8FF] text-[#7FD8FF]'
+                              : 'rounded-full bg-[#E6A832] border border-[#1C2129] text-[#1C2129] shadow-[1px_1px_0_#1C2129]'
+                          }`}
+                        >
                           Active
                         </span>
                       )}
                     </div>
 
-                    {/* Card Caption (AlgoMaster style in light comic!) */}
-                    <div className="p-2.5 bg-white">
+                    {/* Card Caption */}
+                    <div className={`p-2.5 ${isDark ? 'bg-[#0E1F38]' : 'bg-[#FFFDF8]'}`}>
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 min-w-0">
                           <span className="text-[11px] font-mono font-bold text-[#0f8a5f] tabular-nums shrink-0">
@@ -204,8 +226,11 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
                           <span
-                            className="px-1.5 py-0.5 rounded-full border border-[#1f1d2b] text-[10px] font-mono font-bold text-[#1f1d2b] tabular-nums"
-                            style={{ backgroundColor: meta?.bg ?? '#ece6ff' }}
+                            className={`px-1.5 py-0.5 text-[10px] font-mono font-bold tabular-nums ${
+                              isDark
+                                ? 'rounded-[3px] bg-[#132A4A] border border-[#5A87A8] text-[#7FD8FF]'
+                                : 'rounded-full border border-[#1C2129] text-[#1C2129] bg-[#EFE8D9]'
+                            }`}
                           >
                             {items.length}
                           </span>
@@ -249,10 +274,14 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
                           onSelectAlgorithm(algo.id);
                           onCloseMobile();
                         }}
-                        className={`w-full text-left px-2.5 py-2 rounded-[10px] border-2 transition-all flex items-start justify-between gap-2 ${
+                        className={`w-full text-left px-2.5 py-2 transition-all flex items-start justify-between gap-2 ${
                           active
-                            ? 'bg-[#ffd84d] border-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b]'
-                            : 'bg-transparent border-transparent hover:bg-white hover:border-[#1f1d2b]'
+                            ? isDark
+                              ? 'rounded-[5px] bg-[#133154] border border-[#7FD8FF] shadow-[0_0_10px_rgba(127,216,255,0.2)]'
+                              : 'rounded-[9px] watercolor-wash-active border-2 border-[#1C2129] shadow-[2px_2px_0_#1C2129]'
+                            : isDark
+                            ? 'rounded-[5px] bg-transparent border border-transparent hover:bg-[#132A4A] hover:border-[#5A87A8]/60'
+                            : 'rounded-[9px] bg-transparent border-2 border-transparent hover:bg-[#FFFDF8] hover:border-[#1C2129]/45'
                         }`}
                       >
                         <div className="min-w-0 flex-1">

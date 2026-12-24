@@ -534,7 +534,7 @@ export const App: React.FC = () => {
     playgroundSave.playgroundXp;
 
   return (
-    <div className="h-screen w-screen flex flex-col text-[#1f1d2b] overflow-hidden">
+    <div className="h-screen w-screen flex flex-col text-[var(--ink)] overflow-hidden">
       <TopNav
         mode={mode}
         onModeChange={handleModeChange}

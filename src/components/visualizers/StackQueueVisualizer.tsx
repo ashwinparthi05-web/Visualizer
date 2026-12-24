@@ -1,19 +1,11 @@
 import React from 'react';
+import { useTheme } from '../../context/ThemeContext';
 import { HighlightRole } from '../../types/trace';
 import { VisualizerProps } from './ArrayVisualizer';
-
-const TOKEN_STYLE: Record<HighlightRole, string> = {
-  active: 'bg-[#8ecbff] border-[#1f1d2b] text-[#1f1d2b] -translate-y-1.5 shadow-[3px_3px_0_#1f1d2b]',
-  pivot: 'bg-[#8ecbff] border-[#1f1d2b] text-[#1f1d2b] shadow-[3px_3px_0_#1f1d2b]',
-  compare: 'bg-[#ffd84d] border-[#1f1d2b] text-[#1f1d2b] shadow-[3px_3px_0_#1f1d2b]',
-  swap: 'bg-[#ff8c8c] border-[#1f1d2b] text-[#1f1d2b] shadow-[3px_3px_0_#1f1d2b]',
-  sorted: 'bg-[#8fe3a8] border-[#1f1d2b] text-[#1f1d2b]',
-  visited: 'bg-[#c3b1ff] border-[#1f1d2b] text-[#1f1d2b]',
-  frontier: 'bg-[#ffb37a] border-[#1f1d2b] text-[#1f1d2b]',
-  error: 'bg-[#ff7a7a] border-[#b91c1c] text-[#1f1d2b] animate-shake-error',
-};
+import { getRolePalette } from './visualizerTheme';
 
 export const StackQueueVisualizer: React.FC<VisualizerProps> = ({ frame, durationMs }) => {
+  const { isDark } = useTheme();
   const stream = String(frame.variables.stream ?? '');
   const stack = frame.graphState?.queueOrStack ?? [];
   const activeIdx = typeof frame.activePointers.i === 'number' ? frame.activePointers.i : -1;
@@ -27,28 +19,47 @@ export const StackQueueVisualizer: React.FC<VisualizerProps> = ({ frame, duratio
     <div className="w-full h-full flex flex-col items-center justify-center gap-8 px-4 py-6 select-none">
       {/* Input Token Tape */}
       <div className="w-full max-w-2xl flex flex-col items-center gap-2">
-        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#4a4760]">
+        <span
+          className={`text-[11px] font-mono font-bold uppercase tracking-wider ${
+            isDark ? 'text-[#9FB9D3]' : 'text-[#434A54]'
+          }`}
+        >
           Expression Stream
         </span>
         <div className="flex flex-wrap items-center justify-center gap-2">
           {stream.split('').map((ch, idx) => {
             const role = highlightMap.get(idx);
             const isPast = activeIdx >= 0 && idx < activeIdx;
-            const cls = role
-              ? TOKEN_STYLE[role]
-              : isPast
-              ? 'bg-[#dcf8e5] border-[#1f1d2b] text-[#0f8a5f]'
-              : 'bg-white border-[#1f1d2b] text-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b]';
+            const palette = getRolePalette(role ?? (isPast ? 'sorted' : 'idle'), isDark);
 
             return (
               <div key={idx} className="flex flex-col items-center gap-1">
                 <div
-                  style={{ transition: `all ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)` }}
-                  className={`w-12 h-12 rounded-xl border-2 font-mono text-xl font-bold flex items-center justify-center ${cls}`}
+                  style={{
+                    backgroundColor: palette.fill,
+                    borderColor: palette.stroke,
+                    color: palette.text,
+                    boxShadow: palette.shadow,
+                    transform: palette.lift ? 'translateY(-6px)' : 'none',
+                    transition: `all ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+                  }}
+                  className={`w-12 h-12 border-2 font-mono text-xl font-bold flex items-center justify-center ${
+                    isDark ? 'rounded-[4px] bp-hatch-fill' : 'rounded-[10px]'
+                  }`}
                 >
                   {ch}
                 </div>
-                <span className="text-[10px] font-mono font-bold text-[#4a4760] tabular-nums">
+                <span
+                  className={`text-[10px] font-mono font-bold tabular-nums ${
+                    idx === activeIdx
+                      ? isDark
+                        ? 'text-[#7FD8FF]'
+                        : 'text-[#D16A4C]'
+                      : isDark
+                      ? 'text-[#6C89A8]'
+                      : 'text-[#434A54]'
+                  }`}
+                >
                   {idx === activeIdx ? '▲' : idx}
                 </span>
               </div>
@@ -59,26 +70,64 @@ export const StackQueueVisualizer: React.FC<VisualizerProps> = ({ frame, duratio
 
       {/* Vertical LIFO Stack Chamber */}
       <div className="flex flex-col items-center gap-2">
-        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2563eb]">
+        <span
+          className={`text-[11px] font-mono font-bold uppercase tracking-wider ${
+            isDark ? 'text-[#7FD8FF]' : 'text-[#5B8A8C]'
+          }`}
+        >
           LIFO Stack Chamber (depth: {stack.length})
         </span>
-        <div className="w-44 min-h-[210px] rounded-b-2xl border-x-[2.5px] border-b-[2.5px] border-[#1f1d2b] bg-[#fff4c2]/55 shadow-[4px_4px_0_#1f1d2b] p-3 flex flex-col-reverse items-center gap-2 relative">
+        <div
+          className={`w-48 min-h-[210px] p-3 flex flex-col-reverse items-center gap-2 relative ${
+            isDark
+              ? 'rounded-b-[6px] border-x-[1.5px] border-b-[1.5px] border-[#7FD8FF] bg-[#0E1F38]/85 shadow-[0_0_20px_rgba(127,216,255,0.1)]'
+              : 'rounded-b-[16px] border-x-[2.5px] border-b-[2.5px] border-[#1C2129] bg-[#F7E5BC]/55 shadow-[3.5px_3.5px_0_#1C2129]'
+          }`}
+        >
+          {/* Ruler ticks in dark blueprint mode */}
+          {isDark && (
+            <div className="absolute -left-3 inset-y-2 flex flex-col justify-between pointer-events-none">
+              {[0, 1, 2, 3, 4].map((t) => (
+                <span key={t} className="w-2.5 h-[1px] bg-[#5A87A8]" />
+              ))}
+            </div>
+          )}
+
           {stack.length === 0 ? (
-            <div className="my-auto text-xs font-mono font-bold text-[#77738c]">EMPTY</div>
+            <div
+              className={`my-auto text-xs font-mono font-bold ${
+                isDark ? 'text-[#6C89A8]' : 'text-[#727780]'
+              }`}
+            >
+              EMPTY
+            </div>
           ) : (
             stack.map((item, idx) => {
               const isTop = idx === stack.length - 1;
+              const palette = getRolePalette(isTop ? 'active' : 'visited', isDark);
               return (
                 <div
                   key={`${item}-${idx}`}
-                  style={{ transition: `all ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)` }}
-                  className={`w-full py-2.5 rounded-lg border-2 border-[#1f1d2b] font-mono text-lg font-bold text-center text-[#1f1d2b] relative animate-fade-in shadow-[2px_2px_0_#1f1d2b] ${
-                    isTop ? 'bg-[#8ecbff]' : 'bg-[#ece6ff]'
+                  style={{
+                    backgroundColor: palette.fill,
+                    borderColor: palette.stroke,
+                    color: palette.text,
+                    boxShadow: palette.shadow,
+                    transition: `all ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+                  }}
+                  className={`w-full py-2.5 border-2 font-mono text-lg font-bold text-center relative animate-fade-in ${
+                    isDark ? 'rounded-[4px] bp-hatch-fill' : 'rounded-[9px]'
                   }`}
                 >
                   {item}
                   {isTop && (
-                    <span className="absolute -right-14 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#ffd84d] text-[#1f1d2b] border-2 border-[#1f1d2b] shadow-[1.5px_1.5px_0_#1f1d2b]">
+                    <span
+                      className={`absolute -right-14 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono font-bold ${
+                        isDark
+                          ? 'rounded-[3px] bg-[#0E1F38] text-[#7FD8FF] border border-[#7FD8FF]'
+                          : 'rounded-[6px] bg-[#E6A832] text-[#1C2129] border-[1.75px] border-[#1C2129] shadow-[1.5px_1.5px_0_#1C2129]'
+                      }`}
+                    >
                       TOP
                     </span>
                   )}
