@@ -10,6 +10,7 @@ import {
 } from './arena/adventureData';
 import { WorldActionFeedback } from './arena/worlds/WorldCanvasEngine';
 import { AlgoLabView } from './components/AlgoLabView';
+import { InteractiveBackdrop } from './components/background/InteractiveBackdrop';
 import { CatalogSidebar } from './components/CatalogSidebar';
 import { CheatsheetView } from './components/CheatsheetView';
 import { CodeFollowerPanel } from './components/CodeFollowerPanel';
@@ -545,19 +546,26 @@ export const App: React.FC = () => {
     playgroundSave.playgroundXp;
 
   const pageKey = `${mode}:${activeTopicSlug ?? ''}:${activeLabSlug ?? ''}:${activeGameSlug ?? ''}:${activeProblemSlug ?? ''}:${activeOopSlug ?? ''}:${activeWorldId ?? ''}:${playSubTab}`;
+  const showBgProps =
+    mode !== 'studio' && !activeGameSlug && !activeProblemSlug && !activeWorldId;
 
   return (
-    <div className="h-screen w-screen flex flex-col text-[var(--ink)] overflow-hidden">
-      <TopNav
-        mode={mode}
-        onModeChange={handleModeChange}
-        totalXp={totalCombinedXp}
-        isMuted={muted}
-        onToggleMute={() => toggleMute()}
-        onOpenShortcuts={() => setShortcutsOpen(true)}
-        onToggleCatalogDrawer={() => setCatalogOpenMobile((prev) => !prev)}
-        onToggleCodeDrawer={() => setCodeOpenMobile((prev) => !prev)}
-      />
+    <div className="relative h-screen w-screen flex flex-col text-[var(--ink)] overflow-hidden">
+      <InteractiveBackdrop showInteractiveProps={showBgProps} />
+      <div className="relative z-30 shrink-0">
+        <TopNav
+          mode={mode}
+          onModeChange={handleModeChange}
+          totalXp={totalCombinedXp}
+          isMuted={muted}
+          onToggleMute={() => toggleMute()}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
+          onToggleCatalogDrawer={() => setCatalogOpenMobile((prev) => !prev)}
+          onToggleCodeDrawer={() => setCodeOpenMobile((prev) => !prev)}
+        />
+      </div>
+
+      <div className="relative z-10 flex-1 flex flex-col overflow-hidden min-h-0">
 
       {mode === 'home' ? (
         <EditorialHomeView
@@ -705,6 +713,7 @@ export const App: React.FC = () => {
           ) : null}
         </main>
       ) : null}
+      </div>
 
       <MarginMascotLayer
         mode={mode}

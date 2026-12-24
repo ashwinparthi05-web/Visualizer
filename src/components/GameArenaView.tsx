@@ -739,7 +739,7 @@ export const GameArenaView: React.FC<GameArenaViewProps> = ({
   }
 
   return (
-    <div className="flex-1 overflow-y-auto bg-white p-5 sm:p-8 lg:p-10">
+    <div className="flex-1 overflow-y-auto p-5 sm:p-8 lg:p-10">
       <div className="max-w-6xl mx-auto space-y-8 animate-fade-in">{innerSections}</div>
     </div>
   );
