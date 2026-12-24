@@ -1,16 +1,18 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
+  Check,
   Code2,
   Keyboard,
   Menu,
   Moon,
   Sun,
+  Trees,
   Trophy,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
+import { AppTheme, useTheme } from '../context/ThemeContext';
 import { AppMode } from '../types/trace';
 import { AlgoQuestLogo } from './AlgoQuestLogo';
 import { NavTabIcon } from './NavTabIcon';
@@ -42,6 +44,7 @@ const NAV_ITEMS: Array<{
   { id: 'patterns', label: 'Patterns', lightHoverBg: '#DFE9EE', lightDot: '#4E7D96', darkAccent: '#7FD8FF', tiltDeg: '-1.5deg' },
   { id: 'oops', label: 'OOPs', lightHoverBg: '#F5DFCD', lightDot: '#D98E5C', darkAccent: '#F2B84B', tiltDeg: '1.6deg' },
   { id: 'cheatsheet', label: 'Sheet', lightHoverBg: '#F8ECD0', lightDot: '#B08938', darkAccent: '#A8E6CF', tiltDeg: '-1.3deg' },
+  { id: 'map', label: 'Map', lightHoverBg: '#EAE7DF', lightDot: '#5A5851', darkAccent: '#7FD8FF', tiltDeg: '1.4deg' },
 ];
 
 /** Dual-mode cartoon SVG marks live in AlgoQuestLogo.tsx */
@@ -56,8 +59,28 @@ export const TopNav: React.FC<TopNavProps> = ({
   onToggleCatalogDrawer,
   onToggleCodeDrawer,
 }) => {
-  const { isDark, toggleTheme } = useTheme();
+  const { theme, isDark, isMapMode, setTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const themeMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!themeMenuOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+        setThemeMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setThemeMenuOpen(false);
+    };
+    window.addEventListener('pointerdown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [themeMenuOpen]);
   const prevXpRef = useRef(totalXp);
   const [xpPop, setXpPop] = useState<string | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
@@ -356,33 +379,98 @@ export const TopNav: React.FC<TopNavProps> = ({
           </button>
         )}
 
-        {/* SINGLE COMPACT ROUNDED-SQUARE THEME TOGGLE (NO TEXT LABEL) */}
-        <button
-          type="button"
-          onClick={toggleTheme}
-          title={isDark ? 'Switch to Sunday Comic Light Mode' : 'Switch to Vintage Blueprint Dark Mode'}
-          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-pressed={isDark}
-          className={`group w-10 h-10 rounded-[10px] flex items-center justify-center transition-all shrink-0 focus:outline-none hover:-translate-y-0.5 active:translate-y-0.5 ${
-            isDark
-              ? 'bg-[#102642] border-2 border-[#7FD8FF] text-[#FFF4CC] shadow-[0_0_14px_rgba(127,216,255,0.34)] hover:shadow-[0_0_18px_rgba(242,184,75,0.5)] hover:border-[#F2B84B]'
-              : 'bg-[#FFFDF8] border-2 border-[#1C2129] text-[#1C2129] shadow-[2.5px_2.5px_0_#1C2129] hover:bg-[#F7E5BC] active:translate-x-[1px] active:shadow-[1px_1px_0_#1C2129]'
-          }`}
-        >
-          <span
-            key={isDark ? 'sun' : 'moon'}
-            className="nav-theme-spin transition-transform duration-150 group-hover:rotate-12 group-hover:scale-110"
+        {/* 3-MODE THEME TOGGLE: Light (classic main), Dark (blueprint), Forest (savanna map) */}
+        <div ref={themeMenuRef} className="relative shrink-0">
+          <button
+            type="button"
+            onClick={() => setThemeMenuOpen((o) => !o)}
+            title="Switch visual mode (Light / Dark / Forest Map)"
+            aria-label="Switch visual mode"
+            aria-haspopup="menu"
+            aria-expanded={themeMenuOpen}
+            className={`group w-10 h-10 rounded-[10px] flex items-center justify-center transition-all shrink-0 focus:outline-none hover:-translate-y-0.5 active:translate-y-0.5 ${
+              isDark
+                ? 'bg-[#102642] border-2 border-[#7FD8FF] text-[#FFF4CC] shadow-[0_0_14px_rgba(127,216,255,0.34)] hover:shadow-[0_0_18px_rgba(242,184,75,0.5)] hover:border-[#F2B84B]'
+                : isMapMode
+                ? 'bg-[#e6eedb] border-2 border-[#2e4826] text-[#2e4826] shadow-[2.5px_2.5px_0_#2e4826] hover:bg-[#d8e5c8]'
+                : 'bg-[#FFFDF8] border-2 border-[#1C2129] text-[#1C2129] shadow-[2.5px_2.5px_0_#1C2129] hover:bg-[#F7E5BC] active:translate-x-[1px] active:shadow-[1px_1px_0_#1C2129]'
+            }`}
           >
-            {isDark ? (
-              <Sun
-                className="w-[19px] h-[19px] text-[#F7DC94]"
-                style={{ filter: 'drop-shadow(0 0 6px rgba(247, 220, 148, 0.78))' }}
-              />
-            ) : (
-              <Moon className="w-[18px] h-[18px] text-[#1C2129] fill-[#1C2129]/15" />
-            )}
-          </span>
-        </button>
+            <span
+              key={theme}
+              className="nav-theme-spin transition-transform duration-150 group-hover:rotate-12 group-hover:scale-110"
+            >
+              {isDark ? (
+                <Moon
+                  className="w-[18px] h-[18px] text-[#7FD8FF]"
+                  style={{ filter: 'drop-shadow(0 0 6px rgba(127, 216, 255, 0.65))' }}
+                />
+              ) : isMapMode ? (
+                <Trees className="w-[19px] h-[19px] text-[#2e4826]" />
+              ) : (
+                <Sun className="w-[19px] h-[19px] text-[#c77d1c]" />
+              )}
+            </span>
+          </button>
+
+          {themeMenuOpen && (
+            <div
+              role="menu"
+              aria-label="Theme mode"
+              className={`absolute right-0 top-[calc(100%+8px)] w-[196px] p-1.5 rounded-[12px] z-50 ${
+                isDark
+                  ? 'bg-[#081930]/95 border border-[#7FD8FF]/65 text-[#EAF4FF] shadow-[0_12px_28px_rgba(2,8,20,0.72)] backdrop-blur-md'
+                  : 'bg-[#FFFDF6] border-2 border-[#1C2129] text-[#1C2129] shadow-[3px_3px_0_#1C2129]'
+              }`}
+            >
+              {(
+                [
+                  { id: 'light' as AppTheme, label: 'Light', desc: 'Classic parchment', icon: Sun, dot: '#e6a832' },
+                  { id: 'dark' as AppTheme, label: 'Dark', desc: 'Blueprint lab', icon: Moon, dot: '#7fd8ff' },
+                  { id: 'map' as AppTheme, label: 'Forest / Map', desc: 'Savanna atlas', icon: Trees, dot: '#5d8c4d' },
+                ]
+              ).map(({ id, label, desc, icon: Icon, dot }) => {
+                const active = theme === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={active}
+                    onClick={() => {
+                      setTheme(id);
+                      setThemeMenuOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[8px] text-left transition-colors ${
+                      isDark
+                        ? active
+                          ? 'bg-[#133154] text-[#7FD8FF]'
+                          : 'hover:bg-[#102642] text-[#CFE2F5]'
+                        : active
+                        ? 'bg-[#f4ead2] text-[#1C2129]'
+                        : 'hover:bg-[#f7f2e6] text-[#1C2129]'
+                    }`}
+                  >
+                    <span
+                      className="w-6 h-6 rounded-[6px] flex items-center justify-center shrink-0"
+                      style={{
+                        background: isDark ? 'rgba(127,216,255,0.12)' : `${dot}26`,
+                        color: isDark && active ? '#7FD8FF' : dot,
+                      }}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="flex-1 min-w-0 leading-tight">
+                      <span className="block text-[12.5px] font-bold">{label}</span>
+                      <span className="block text-[10px] opacity-70">{desc}</span>
+                    </span>
+                    {active && <Check className="w-3.5 h-3.5 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
         <button
           type="button"

@@ -2012,6 +2012,39 @@ html[data-theme='dark'] textarea::placeholder {
   animation: nt-sheet-scan-bp 1.3s ease-in-out infinite;
 }
 
+/* ---------------- 8. MAP (Expedition Sketch / Blueprint Map) ---------------- */
+@keyframes nt-map-unfold-cm {
+  0%, 100% { transform: scaleX(1) rotate(0deg); }
+  35% { transform: scaleX(0.86) rotate(-4deg); }
+  70% { transform: scaleX(1.06) rotate(2deg); }
+}
+@keyframes nt-map-pin-hop {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-2.4px); }
+}
+@keyframes nt-map-route-draw {
+  from { stroke-dashoffset: 12; }
+  to { stroke-dashoffset: 0; }
+}
+.nt-map-fold { transform-origin: center; }
+.nt-map-pin { transform-origin: center; }
+.nav-tab-btn--light:hover .nt-map-fold,
+.nav-tab-btn--light[data-active='true'] .nt-map-fold {
+  animation: nt-map-unfold-cm 620ms var(--ease-spring);
+}
+.nav-tab-btn--light:hover .nt-map-pin,
+.nav-tab-btn--light[data-active='true'] .nt-map-pin {
+  animation: nt-map-pin-hop 700ms ease-in-out infinite;
+}
+.nav-tab-btn--dark:hover .nt-map-route,
+.nav-tab-btn--dark[data-active='true'] .nt-map-route {
+  animation: nt-map-route-draw 1.1s linear infinite;
+}
+.nav-tab-btn--dark:hover .nt-map-pin,
+.nav-tab-btn--dark[data-active='true'] .nt-map-pin {
+  animation: nt-map-pin-hop 1.1s ease-in-out infinite;
+}
+
 @keyframes nav-xp-bump {
   0% { transform: scale(1); }
   35% { transform: scale(1.12); }

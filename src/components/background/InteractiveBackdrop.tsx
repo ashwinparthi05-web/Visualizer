@@ -1,25 +1,33 @@
 import React, { useEffect, useRef } from 'react';
 import { useTheme } from '../../context/ThemeContext';
+import { ClassicDayMapCanvas, ClassicDayMapProps } from './BackdropClassicDayMap';
 import { DayMapCanvas, DayMapProps } from './BackdropDayMap';
 import { NightLabCanvas, NightLabProps } from './BackdropNightLab';
+import { MapControlState } from './savanna/SavannaLivingLayer';
 import './interactiveBackdrop.css';
 
 interface InteractiveBackdropProps {
-  /** Render clickable cartoon props along the margins (off inside Studio / active games). */
+  /** Render clickable cartoon props along the margins (off inside Studio / active games / Map module). */
   showInteractiveProps?: boolean;
+  /** Full-bleed interactive Expedition Map module mode (/map tab). */
+  isMapModule?: boolean;
+  paperTint?: 'sketch' | 'sepia';
+  mapControls?: MapControlState;
 }
 
 /**
- * Dual-mode living global backdrop:
- * - Light Mode: Cartoon Traveler's Map on a Sunlit Wooden Desk
- * - Dark Mode:  Mad Scientist Vintage Blueprint Drafting Board
- *
- * Uses zero-rerender requestAnimationFrame cursor parallax on CSS variables (--bg-mx, --bg-my).
+ * Tri-mode living global backdrop:
+ * - Light  ('light'): Classic Sunday Comic / Traveler's Map parchment from main branch
+ * - Dark   ('dark'):  Mad Scientist Vintage Blueprint Drafting Board
+ * - Forest ('map'):   Painted Natural-History Savanna / Forest Wildlife Preserve Atlas
  */
 export const InteractiveBackdrop: React.FC<InteractiveBackdropProps> = ({
   showInteractiveProps = true,
+  isMapModule = false,
+  paperTint = 'sketch',
+  mapControls,
 }) => {
-  const { isDark } = useTheme();
+  const { isDark, isMapMode } = useTheme();
   const rootRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -58,9 +66,31 @@ export const InteractiveBackdrop: React.FC<InteractiveBackdropProps> = ({
   return (
     <>
       <div ref={rootRef} className="ib-root" aria-hidden="true">
-        {isDark ? <NightLabCanvas /> : <DayMapCanvas />}
+        {isMapModule ? (
+          <DayMapCanvas
+            interactive
+            hideVeil
+            paperTint={paperTint}
+            blueprintMode={isDark}
+            controls={mapControls}
+          />
+        ) : isDark ? (
+          <NightLabCanvas />
+        ) : isMapMode ? (
+          <DayMapCanvas interactive={showInteractiveProps} paperTint="sketch" />
+        ) : (
+          <ClassicDayMapCanvas />
+        )}
       </div>
-      {showInteractiveProps && (isDark ? <NightLabProps /> : <DayMapProps />)}
+      {showInteractiveProps && !isMapModule && (
+        isDark ? (
+          <NightLabProps />
+        ) : isMapMode ? (
+          <DayMapProps />
+        ) : (
+          <ClassicDayMapProps />
+        )
+      )}
     </>
   );
 };

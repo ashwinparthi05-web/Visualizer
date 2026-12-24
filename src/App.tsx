@@ -11,6 +11,8 @@ import {
 import { WorldActionFeedback } from './arena/worlds/WorldCanvasEngine';
 import { AlgoLabView } from './components/AlgoLabView';
 import { InteractiveBackdrop } from './components/background/InteractiveBackdrop';
+import { MapControlState, MapDriveMode, MapTelemetry } from './components/background/savanna/SavannaLivingLayer';
+import { MapExplorerView, MapPaperTint } from './components/MapExplorerView';
 import { CatalogSidebar } from './components/CatalogSidebar';
 import { CheatsheetView } from './components/CheatsheetView';
 import { CodeFollowerPanel } from './components/CodeFollowerPanel';
@@ -143,6 +145,34 @@ export const App: React.FC = () => {
   const [adventureSave, setAdventureSave] = useState<AdventureSaveState>(() => loadAdventureSave());
   const [miniGameSave, setMiniGameSave] = useState<MiniGameSaveState>(() => loadMiniGameSave());
   const [playgroundSave, setPlaygroundSave] = useState<PlaygroundSaveState>(() => loadPlaygroundSave());
+  const [mapDriveMode, setMapDriveMode] = useState<MapDriveMode>('follow');
+  const [mapShowTrail, setMapShowTrail] = useState<boolean>(true);
+  const [mapShowPhysics, setMapShowPhysics] = useState<boolean>(false);
+  const [mapPaperTint, setMapPaperTint] = useState<MapPaperTint>('sketch');
+  const [mapDispatch, setMapDispatch] = useState<{ x: number; y: number; nonce: number } | null>(null);
+  const [mapHonkNonce, setMapHonkNonce] = useState<number>(0);
+  const [mapResetNonce, setMapResetNonce] = useState<number>(0);
+  const [mapTelemetry, setMapTelemetry] = useState<MapTelemetry>({
+    zone: 'River Bend Camp (HQ)',
+    terrain: 'DRY TRAIL',
+    speedKmh: 0,
+    x: 684,
+    y: 668,
+    depthPct: 0,
+  });
+
+  const mapControls = useMemo<MapControlState>(
+    () => ({
+      driveMode: mapDriveMode,
+      showTrail: mapShowTrail,
+      showPhysics: mapShowPhysics,
+      dispatchSignal: mapDispatch,
+      honkNonce: mapHonkNonce,
+      resetNonce: mapResetNonce,
+      onTelemetry: setMapTelemetry,
+    }),
+    [mapDriveMode, mapShowTrail, mapShowPhysics, mapDispatch, mapHonkNonce, mapResetNonce]
+  );
   const [shortcutsOpen, setShortcutsOpen] = useState<boolean>(false);
   const [catalogOpenMobile, setCatalogOpenMobile] = useState<boolean>(false);
   const [codeOpenMobile, setCodeOpenMobile] = useState<boolean>(false);
@@ -551,7 +581,12 @@ export const App: React.FC = () => {
 
   return (
     <div className="relative h-screen w-screen flex flex-col text-[var(--ink)] overflow-hidden">
-      <InteractiveBackdrop showInteractiveProps={showBgProps} />
+      <InteractiveBackdrop
+        showInteractiveProps={showBgProps}
+        isMapModule={mode === 'map'}
+        paperTint={mapPaperTint}
+        mapControls={mode === 'map' ? mapControls : undefined}
+      />
       <div className="relative z-30 shrink-0">
         <TopNav
           mode={mode}
@@ -644,6 +679,24 @@ export const App: React.FC = () => {
         />
       ) : mode === 'cheatsheet' ? (
         <CheatsheetView />
+      ) : mode === 'map' ? (
+        <MapExplorerView
+          driveMode={mapDriveMode}
+          onDriveModeChange={setMapDriveMode}
+          showTrail={mapShowTrail}
+          onToggleTrail={() => setMapShowTrail((v) => !v)}
+          showPhysics={mapShowPhysics}
+          onTogglePhysics={() => setMapShowPhysics((v) => !v)}
+          paperTint={mapPaperTint}
+          onPaperTintChange={setMapPaperTint}
+          onDispatch={(wp) => {
+            setMapDriveMode((prev) => (prev === 'manual' ? 'follow' : prev));
+            setMapDispatch((prev) => ({ x: wp.x, y: wp.y, nonce: (prev?.nonce ?? 0) + 1 }));
+          }}
+          onHonk={() => setMapHonkNonce((n) => n + 1)}
+          onReset={() => setMapResetNonce((n) => n + 1)}
+          telemetry={mapTelemetry}
+        />
       ) : mode === 'studio' ? (
         <main className="flex-1 flex overflow-hidden min-h-0">
           <CatalogSidebar
@@ -715,13 +768,15 @@ export const App: React.FC = () => {
       ) : null}
       </div>
 
-      <MarginMascotLayer
-        mode={mode}
-        pageKey={pageKey}
-        isActivityRunning={isPlaying}
-        paused={shortcutsOpen}
-        stepNumber={safeStepIndex + 1}
-      />
+      {mode !== 'map' && (
+        <MarginMascotLayer
+          mode={mode}
+          pageKey={pageKey}
+          isActivityRunning={isPlaying}
+          paused={shortcutsOpen}
+          stepNumber={safeStepIndex + 1}
+        />
+      )}
       <ShortcutsModal isOpen={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   );

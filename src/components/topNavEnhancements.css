@@ -99,17 +99,18 @@
     0 3px 16px rgba(2, 8, 20, 0.5);
 }
 
-/* Bigger, bolder module pills with playful hover bounce */
+/* Bigger, bolder module pills with playful hover bounce (tuned for 8 tabs) */
 .tn-tab {
   min-height: 40px;
-  padding: 0 13px;
-  font-size: 13.5px;
+  padding: 0 9.5px;
+  font-size: 12.5px;
   letter-spacing: -0.01em;
 }
 
 @media (min-width: 1280px) {
   .tn-tab {
-    padding: 0 16px;
+    padding: 0 13.5px;
+    font-size: 13.5px;
   }
 }
 
@@ -382,26 +383,26 @@
   58% { transform: translate(0, 2px) rotate(-0.8deg); }
 }
 
-/* Traveler leans searching, jumps in shock, then keels over sideways unconscious! */
+/* Traveler leans searching, jumps in shock, then keels over behind the Algo.Quest pill! */
 .tn-tr-body {
   transform-box: view-box;
-  transform-origin: 25px 60px;
+  transform-origin: 50px 56px;
   animation: tn-tr-sequence 4.4s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
 }
 @keyframes tn-tr-sequence {
   0% { transform: translate(0, 0) rotate(0deg); }
-  10% { transform: translate(3px, 1px) rotate(6deg); }
-  20% { transform: translate(-2px, 1px) rotate(-5deg); }
-  30% { transform: translate(4px, 0) rotate(8deg); }
+  10% { transform: translate(3px, -2px) rotate(6deg); }
+  20% { transform: translate(-3px, -2px) rotate(-5deg); }
+  30% { transform: translate(5px, -3px) rotate(8deg); }
   /* Tiger pops in! Shock hop! */
-  37% { transform: translate(-3px, -4px) rotate(-10deg) scale(1.05, 0.95); }
-  45% { transform: translate(-2px, -1px) rotate(-6deg); }
-  /* Comical wobble → THUD flat onto back (shifted right so head stays inside viewport)! */
-  54% { transform: translate(2px, 1px) rotate(-26deg); }
-  61% { transform: translate(18px, 3px) rotate(-78deg); }
-  65% { transform: translate(18px, 0px) rotate(-70deg); }
-  70%, 84% { transform: translate(18px, 3px) rotate(-76deg); }
-  /* Hop awake! */
+  37% { transform: translate(-4px, -6px) rotate(-10deg) scale(1.05, 0.95); }
+  45% { transform: translate(-3px, -2px) rotate(-6deg); }
+  /* Comical wobble → THUD flat onto back along left side of pill! */
+  54% { transform: translate(-4px, 1px) rotate(-26deg); }
+  61% { transform: translate(-2px, 8px) rotate(-68deg); }
+  65% { transform: translate(-2px, 5px) rotate(-62deg); }
+  70%, 84% { transform: translate(-2px, 8px) rotate(-66deg); }
+  /* Hop awake back onto the pill rim! */
   93% { transform: translate(0, -4px) rotate(6deg); }
   100% { transform: translate(0, 0) rotate(0deg); }
 }
@@ -409,29 +410,29 @@
 /* Magnifying glass sweeps left-right while searching, then drops in shock */
 .tn-tr-lens {
   transform-box: view-box;
-  transform-origin: 41px 53px;
+  transform-origin: 68px 46px;
   animation: tn-tr-lens-seq 4.4s ease-in-out forwards;
 }
 @keyframes tn-tr-lens-seq {
   0% { transform: translate(0, 0) rotate(0deg); }
-  10% { transform: translate(-4px, -3px) rotate(-16deg) scale(1.08); }
-  22% { transform: translate(5px, -2px) rotate(12deg) scale(1.12); }
-  30% { transform: translate(6px, -3px) rotate(8deg) scale(1.14); }
-  38%, 82% { transform: translate(-4px, 6px) rotate(-52deg) scale(0.95); }
+  10% { transform: translate(-4px, -4px) rotate(-18deg) scale(1.08); }
+  22% { transform: translate(6px, -3px) rotate(12deg) scale(1.12); }
+  30% { transform: translate(7px, -4px) rotate(8deg) scale(1.14); }
+  38%, 82% { transform: translate(-6px, 6px) rotate(-54deg) scale(0.95); }
   92%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
 }
 
-/* Fedora hat leaps straight off traveler's head on seeing the tiger! */
+/* Deerstalker hat leaps off detective's head on seeing the tiger! */
 .tn-tr-hat {
   transform-box: view-box;
-  transform-origin: 25px 17px;
+  transform-origin: 50px 18px;
   animation: tn-tr-hat-pop 4.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes tn-tr-hat-pop {
   0%, 31% { transform: translate(0, 0) rotate(0deg); }
-  39% { transform: translate(-3px, -7px) rotate(-22deg); }
-  50% { transform: translate(-6px, -4px) rotate(-38deg); }
-  62%, 82% { transform: translate(-10px, 2px) rotate(-52deg); }
+  39% { transform: translate(-3px, -4px) rotate(-22deg); }
+  50% { transform: translate(-6px, -2px) rotate(-38deg); }
+  62%, 82% { transform: translate(-10px, 4px) rotate(-52deg); }
   92%, 100% { transform: translate(0, 0) rotate(0deg); }
 }
 
@@ -495,7 +496,7 @@
 }
 .tn-tr-stars-orbit {
   transform-box: view-box;
-  transform-origin: 12px 37px;
+  transform-origin: 22px 27px;
   animation: tn-logo-spin 1.4s linear infinite;
 }
 

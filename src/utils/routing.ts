@@ -59,6 +59,7 @@ export function readRoute(): AppRoute {
     return parts[1] ? { mode: 'oops', oopTopicSlug: parts[1].toLowerCase() } : { mode: 'oops' };
   }
   if (head === 'cheatsheet') return { mode: 'cheatsheet' };
+  if (head === 'map') return { mode: 'map' };
   if (head === 'arena') {
     if (parts[1]?.toLowerCase() === 'worlds' && parts[2]) {
       return { mode: 'arena', worldId: parts[2].toLowerCase() };
@@ -87,6 +88,8 @@ export function buildRoutePath(route: AppRoute): string {
       return route.oopTopicSlug ? `/oops/${encodeURIComponent(route.oopTopicSlug)}` : '/oops';
     case 'cheatsheet':
       return '/cheatsheet';
+    case 'map':
+      return '/map';
     case 'arena':
       return route.worldId ? `/arena/worlds/${encodeURIComponent(route.worldId)}` : '/arena';
     case 'home':

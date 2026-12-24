@@ -17,8 +17,10 @@
       (function () {
         try {
           var saved = localStorage.getItem('algovista_theme_v1');
-          var t = saved === 'dark' ? 'dark' : 'light';
+          var bgMode = saved === 'dark' || saved === 'map' ? saved : 'light';
+          var t = bgMode === 'dark' ? 'dark' : 'light';
           document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.setAttribute('data-bg-mode', bgMode);
           if (t === 'dark') {
             document.documentElement.classList.add('dark');
           } else {
@@ -26,6 +28,7 @@
           }
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.setAttribute('data-bg-mode', 'light');
         }
       })();
     </script>

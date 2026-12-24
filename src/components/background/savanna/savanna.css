@@ -1,0 +1,358 @@
+/* ==========================================================================
+   SAVANNA WILDLIFE PRESERVE — Detailed Vintage Comic Atlas & Tabletop
+   Ligne-claire hand-inked watercolor map on weathered oak desk, textured paper
+   grain, rich contour hatching, subtle comical Easter eggs, live 4x4 physics,
+   plus Sepia tint & Dark-mode Blueprint support for the Map module.
+   ========================================================================== */
+
+.sv-table-bg {
+  position: absolute;
+  inset: 0;
+  background-color: #6b4829;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(36, 20, 8, 0.28) 0px,
+      rgba(36, 20, 8, 0.28) 2px,
+      transparent 2px,
+      transparent 168px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(48, 28, 12, 0.14) 0px,
+      rgba(128, 86, 48, 0.08) 5px,
+      rgba(64, 38, 18, 0.12) 11px,
+      rgba(156, 112, 68, 0.06) 17px,
+      transparent 24px
+    ),
+    radial-gradient(ellipse at 48% 42%, #9e7246 0%, #734e2e 65%, #4a3019 100%);
+}
+
+/* Dark-mode Blueprint Map Table override */
+.sv-table-bg--blueprint {
+  background-color: #061224;
+  background-image:
+    radial-gradient(ellipse at 25% 20%, rgba(42, 128, 192, 0.24), transparent 55%),
+    radial-gradient(ellipse at 80% 78%, rgba(92, 225, 198, 0.14), transparent 50%),
+    linear-gradient(to right, rgba(64, 132, 196, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(64, 132, 196, 0.16) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+}
+
+/* Subtle secondary skewed parchment sheet underneath */
+.sv-paper-under {
+  position: absolute;
+  inset: 11px 13px 13px 11px;
+  border-radius: 3px;
+  background: linear-gradient(160deg, #eadab4 0%, #dbc698 100%);
+  transform: rotate(-0.55deg);
+  box-shadow: 0 10px 26px rgba(24, 12, 4, 0.45);
+  pointer-events: none;
+}
+
+/* Folded parchment sheet resting slightly inset on the weathered oak table */
+.sv-map-wrap {
+  position: absolute;
+  inset: 9px 11px 11px 11px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #f0e2be;
+  box-shadow:
+    0 0 0 1.5px #2c1e11,
+    0 0 0 3.5px rgba(214, 192, 148, 0.45),
+    0 14px 36px rgba(28, 15, 5, 0.56),
+    inset 0 0 80px rgba(126, 86, 38, 0.34),
+    inset 0 0 18px rgba(72, 46, 18, 0.2);
+  transition: filter 320ms ease, background-color 320ms ease;
+}
+
+.sv-map-wrap--sepia {
+  filter: sepia(0.45) contrast(1.04) brightness(0.96);
+}
+
+.sv-map-wrap--blueprint {
+  background: #081930;
+  box-shadow:
+    0 0 0 1.5px rgba(127, 216, 255, 0.52),
+    0 14px 38px rgba(2, 8, 20, 0.72),
+    inset 0 0 85px rgba(12, 42, 82, 0.7);
+}
+
+/* Subtle 4-panel horizontal + vertical paper folds + aged foxing edge patina */
+.sv-folds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 14%, rgba(138, 92, 38, 0.14), transparent 28%),
+    radial-gradient(ellipse at 88% 82%, rgba(122, 78, 30, 0.18), transparent 32%),
+    linear-gradient(
+      90deg,
+      transparent 24.85%,
+      rgba(74, 48, 22, 0.15) 25%,
+      rgba(255, 248, 226, 0.38) 25.16%,
+      transparent 25.4%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 49.85%,
+      rgba(74, 48, 22, 0.18) 50%,
+      rgba(255, 248, 226, 0.4) 50.16%,
+      transparent 50.42%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 74.85%,
+      rgba(74, 48, 22, 0.14) 75%,
+      rgba(255, 248, 226, 0.35) 75.16%,
+      transparent 75.4%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 49.82%,
+      rgba(74, 48, 22, 0.15) 50%,
+      rgba(255, 248, 226, 0.36) 50.22%,
+      transparent 50.52%
+    );
+}
+
+.sv-folds--blueprint {
+  background:
+    linear-gradient(90deg, transparent 49.9%, rgba(127, 216, 255, 0.08) 50%, transparent 50.15%),
+    linear-gradient(180deg, transparent 49.9%, rgba(127, 216, 255, 0.08) 50%, transparent 50.15%);
+}
+
+/* Gentle warm window sunlight wash drifting diagonally across the map */
+.sv-sunwash {
+  position: absolute;
+  inset: -15% -10%;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(255, 244, 198, 0.19) 39%,
+    rgba(255, 252, 232, 0.05) 47%,
+    transparent 59%,
+    rgba(255, 232, 162, 0.13) 71%,
+    transparent 82%
+  );
+  animation: sv-sun-drift 22s ease-in-out infinite;
+}
+
+@keyframes sv-sun-drift {
+  0%, 100% { transform: translateX(-2.2%) translateY(-0.8%); opacity: 0.72; }
+  50% { transform: translateX(2.6%) translateY(1%); opacity: 0.92; }
+}
+
+/* Delicate parchment mist halo keeping center headlines readable without hiding ink art */
+.sv-readability-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(246, 236, 210, 0.36) 0%,
+    rgba(246, 236, 210, 0.18) 46%,
+    rgba(246, 236, 210, 0.01) 82%
+  );
+}
+
+/* River flow shimmer animation */
+.sv-river-flow {
+  stroke-dasharray: 28 34 12 24;
+  animation: sv-river-dash 10s linear infinite;
+}
+.sv-river-flow-slow {
+  stroke-dasharray: 18 42 8 28;
+  animation: sv-river-dash 15s linear infinite;
+}
+@keyframes sv-river-dash {
+  from { stroke-dashoffset: 200; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Campfire flicker + rising smoke curls */
+.sv-fire-flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: sv-flame 0.8s ease-in-out infinite alternate;
+}
+@keyframes sv-flame {
+  from { transform: scale(0.92, 0.88) rotate(-3.5deg); }
+  to { transform: scale(1.08, 1.16) rotate(4deg); }
+}
+
+.sv-smoke-1 { transform-box: fill-box; transform-origin: center; animation: sv-smoke-rise 4.8s ease-out 0s infinite; }
+.sv-smoke-2 { transform-box: fill-box; transform-origin: center; animation: sv-smoke-rise 4.8s ease-out 1.6s infinite; }
+.sv-smoke-3 { transform-box: fill-box; transform-origin: center; animation: sv-smoke-rise 4.8s ease-out 3.2s infinite; }
+@keyframes sv-smoke-rise {
+  0% { transform: translate(0, 0) scale(0.55); opacity: 0; }
+  22% { opacity: 0.48; }
+  100% { transform: translate(14px, -40px) scale(1.85); opacity: 0; }
+}
+
+/* Waving expedition pennant flag & fluttering camp bunting */
+.sv-flag-wave {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: sv-flag 1.9s ease-in-out infinite;
+}
+@keyframes sv-flag {
+  0%, 100% { transform: skewY(-5deg) scaleX(0.96); }
+  50% { transform: skewY(6deg) scaleX(1.04); }
+}
+
+/* Gentle breeze sway on wetland reeds */
+.sv-reed-sway { transform-box: fill-box; transform-origin: center bottom; animation: sv-sway 4.4s ease-in-out infinite; }
+.sv-reed-sway-b { transform-box: fill-box; transform-origin: center bottom; animation: sv-sway 5.2s ease-in-out 1.2s infinite; }
+@keyframes sv-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3.4deg); }
+}
+
+/* Hippo pool ripple rings */
+.sv-ripple { transform-box: fill-box; transform-origin: center; animation: sv-ripple-out 3.8s ease-out infinite; }
+.sv-ripple-b { transform-box: fill-box; transform-origin: center; animation: sv-ripple-out 3.8s ease-out 1.9s infinite; }
+@keyframes sv-ripple-out {
+  0% { transform: scale(0.58); opacity: 0.62; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* Compass needle subtle magnetic settle */
+.sv-compass-needle { transform-box: fill-box; transform-origin: center; animation: sv-needle-idle 7s ease-in-out infinite; }
+@keyframes sv-needle-idle {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(4.2deg); }
+}
+
+/* Soaring wetland bird wings */
+.sv-wing-flap { transform-box: fill-box; transform-origin: center; animation: sv-flap 0.56s ease-in-out infinite alternate; }
+@keyframes sv-flap {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(-0.32); }
+}
+
+/* Elephant ear flap & giraffe neck browse nod */
+.sv-ear-flap { transform-box: fill-box; transform-origin: right center; animation: sv-ear 3.5s ease-in-out infinite; }
+@keyframes sv-ear {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  83% { transform: rotate(15deg); }
+}
+
+.sv-giraffe-neck { transform-box: fill-box; transform-origin: center bottom; animation: sv-neck-nod 5.8s ease-in-out infinite; }
+@keyframes sv-neck-nod {
+  0%, 36%, 100% { transform: rotate(0deg); }
+  56%, 70% { transform: rotate(22deg); }
+}
+
+/* Comical subtle lookout meerkat peeking head & snoozing lion zzz drift */
+.sv-meerkat-peek {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: sv-peek 6.4s ease-in-out infinite;
+}
+@keyframes sv-peek {
+  0%, 55%, 100% { transform: translateY(0) rotate(0deg); }
+  62% { transform: translateY(-2.5px) rotate(-8deg); }
+  75% { transform: translateY(-2.5px) rotate(10deg); }
+  86% { transform: translateY(3px) rotate(0deg); }
+}
+
+.sv-zzz-float { animation: sv-zzz 3.6s ease-out infinite; }
+@keyframes sv-zzz {
+  0% { transform: translate(0, 0) scale(0.75); opacity: 0; }
+  25% { opacity: 0.72; }
+  100% { transform: translate(10px, -18px) scale(1.15); opacity: 0; }
+}
+
+/* Determined dung beetle gently rocking along trail */
+.sv-beetle-roll { animation: sv-beetle-path 14s ease-in-out infinite alternate; }
+@keyframes sv-beetle-path {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(42px, 14px); }
+}
+
+/* Safari truck wheel spin, antenna whip & comical waterline wobble */
+.sv-wheel-spin { transform-box: fill-box; transform-origin: center; animation: sv-spin 0.62s linear infinite; }
+@keyframes sv-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.sv-antenna-whip {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: sv-ant 1.1s ease-in-out infinite alternate;
+}
+@keyframes sv-ant {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(12deg); }
+}
+
+.sv-truck-water-wave { animation: sv-water-wobble 0.85s ease-in-out infinite alternate; }
+@keyframes sv-water-wobble {
+  from { transform: translateX(-2px); }
+  to { transform: translateX(2px); }
+}
+
+/* Solar panel sun glint */
+.sv-solar-glint { animation: sv-glint 4.4s ease-in-out infinite; }
+@keyframes sv-glint {
+  0%, 74%, 100% { opacity: 0.14; }
+  88% { opacity: 0.86; }
+}
+
+/* Subtle drifting savanna cloud shadows across plains for natural depth */
+.sv-cloud-shadow {
+  animation: sv-cloud-drift 42s linear infinite;
+  pointer-events: none;
+}
+@keyframes sv-cloud-drift {
+  0% { transform: translateX(-180px); }
+  100% { transform: translateX(220px); }
+}
+
+/* Termite mound rising tiny puffs */
+.sv-dust-mote { animation: sv-mote 5s ease-out infinite; }
+@keyframes sv-mote {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 0.52; }
+  100% { transform: translateY(-20px); opacity: 0; }
+}
+
+.sv-comic-tag { transition: opacity 220ms ease; }
+
+/* Blueprint dark-mode stroke filter over map when viewing /map in Dark Mode */
+.sv-blueprint-svg {
+  filter: saturate(0.2) invert(0.92) sepia(0.45) hue-rotate(174deg) saturate(2.4) contrast(1.08);
+  opacity: 0.82;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-sunwash,
+  .sv-river-flow,
+  .sv-river-flow-slow,
+  .sv-fire-flame,
+  .sv-smoke-1,
+  .sv-smoke-2,
+  .sv-smoke-3,
+  .sv-flag-wave,
+  .sv-reed-sway,
+  .sv-reed-sway-b,
+  .sv-ripple,
+  .sv-ripple-b,
+  .sv-compass-needle,
+  .sv-wing-flap,
+  .sv-ear-flap,
+  .sv-giraffe-neck,
+  .sv-meerkat-peek,
+  .sv-zzz-float,
+  .sv-beetle-roll,
+  .sv-wheel-spin,
+  .sv-antenna-whip,
+  .sv-truck-water-wave,
+  .sv-solar-glint,
+  .sv-dust-mote {
+    animation: none !important;
+  }
+}

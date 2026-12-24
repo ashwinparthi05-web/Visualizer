@@ -187,6 +187,32 @@ export const NavTabIcon: React.FC<NavTabIconProps> = ({ id, className = 'w-4 h-4
         </svg>
       );
 
+    case 'map':
+      return (
+        <svg
+          viewBox="0 0 18 18"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.55"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`nt-icon nt-icon-map ${className}`}
+          aria-hidden="true"
+        >
+          {/* Folded 3-panel expedition map */}
+          <g className="nt-map-fold">
+            <path d="M2.2 4.6 L6.6 3.1 L11.4 4.8 L15.8 3.2 V13.6 L11.4 15.1 L6.6 13.4 L2.2 14.9 Z" fill="currentColor" fillOpacity="0.08" />
+            <line x1="6.6" y1="3.1" x2="6.6" y2="13.4" strokeWidth="1.15" />
+            <line x1="11.4" y1="4.8" x2="11.4" y2="15.1" strokeWidth="1.15" />
+            <path className="nt-map-route" d="M4.2 11.4 Q6.4 8.2 9 9.5 T13.6 6.6" strokeWidth="1.15" strokeDasharray="2 1.8" />
+          </g>
+          {/* Bouncing compass pin */}
+          <g className="nt-map-pin">
+            <circle cx="9" cy="6.6" r="1.4" fill="currentColor" stroke="none" />
+          </g>
+        </svg>
+      );
+
     case 'cheatsheet':
     default:
       return (

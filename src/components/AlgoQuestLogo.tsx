@@ -218,380 +218,219 @@ export const AlgoQuestLogo: React.FC<AlgoQuestLogoProps> = ({ isDark = false }) 
     );
   }
 
-  /* LIGHT MODE — Vintage Ink Detective / Traveler Lockup ("DSA / Algo.Quest")
-     Matches the clean open-parchment editorial comic illustration, while keeping
-     the articulated hover gag: search → surprise tiger ("ROAR!") → comical faint! */
+  /* LIGHT MODE — Peeking Deerstalker Detective & Rounded "Algo.Quest" Pill
+     Matches the vintage illustrated badge lockup while keeping the articulated
+     hover gag: search → surprise tiger ("ROAR!") → comical faint! */
   return (
     <span
       onMouseEnter={triggerTiger}
-      className="relative inline-flex items-center h-[64px] shrink-0 select-none overflow-visible"
+      className="relative inline-flex items-end h-[66px] shrink-0 select-none overflow-visible translate-y-[6px]"
       role="img"
-      aria-label="DSA Algo.Quest"
+      aria-label="Algo.Quest"
     >
       <span
-        className={`tn-logo-wrap tn-logo-wrap--light relative inline-flex items-center gap-1.5 h-[62px] pr-1.5 overflow-visible ${
+        className={`tn-logo-wrap tn-logo-wrap--light relative inline-flex items-end justify-center overflow-visible ${
           tigerGag ? 'tn-tr-plate-jolt' : ''
         }`}
       >
+        {/* Peeking Detective SVG tucked behind the rounded Algo.Quest pill */}
         <svg
           key={`tr-${tigerNonce}`}
-          viewBox="0 0 74 66"
-          className="relative z-20 w-[68px] h-[60px] shrink-0 overflow-visible"
+          viewBox="0 0 116 58"
+          className="pointer-events-none absolute bottom-[19px] left-1/2 -translate-x-1/2 z-10 w-[116px] h-[58px] overflow-visible"
           aria-hidden="true"
         >
-          {/* Articulated vintage ink detective — leans searching, shocks, then comically faints! */}
+          {/* Articulated detective body: searches, shocks, then comically faints! */}
           <g className={tigerGag ? 'tn-tr-body' : ''}>
-            {/* Trench coat torso & popped lapels */}
+            {/* Tan double-breasted trench coat shoulders & high collar */}
             <path
-              d="M9 65 Q10 51.5 18 46.5 Q25.5 43.2 33 45.8 Q39.5 48.2 42.5 65 Z"
-              fill="#c5996c"
-              stroke="#201a16"
-              strokeWidth="1.85"
-              strokeLinejoin="round"
-            />
-            {/* Coat right-side shadow fold */}
-            <path
-              d="M31.2 46.4 Q38 49.4 40.8 64.2 H34.5 Q32.8 54.4 31.2 46.4 Z"
-              fill="#a87c4f"
-              opacity="0.72"
-            />
-            {/* Subtle comic ink fold hatching on coat */}
-            <path
-              d="M14.5 53.5 Q13.2 58.6 13.8 63.8 M19 57.5 Q19.6 60.8 19.4 63.8 M36.2 53 Q37.4 57.5 38.2 63.5"
-              fill="none"
-              stroke="#201a16"
-              strokeWidth="1.15"
-              strokeLinecap="round"
-              opacity="0.55"
-            />
-            {/* Crisp white shirt V-opening */}
-            <path
-              d="M20.6 46.2 L26.8 59.5 L31.2 46.8 Z"
-              fill="#fcf8f0"
-              stroke="#201a16"
-              strokeWidth="1.25"
-              strokeLinejoin="round"
-            />
-            {/* Dark knotted tie */}
-            <path
-              d="M24.6 48.2 L28.4 48.2 L27.6 50.8 L25.5 50.8 Z"
-              fill="#22242a"
-            />
-            <path
-              d="M25.5 50.8 L27.6 50.8 L28.5 57.2 L26.6 59.8 L24.6 57.2 Z"
-              fill="#22242a"
-            />
-            {/* Center coat seam & tiny button */}
-            <line x1="26.8" y1="59.5" x2="26.8" y2="64.6" stroke="#201a16" strokeWidth="1.3" />
-            <circle cx="29.4" cy="61.6" r="1.1" fill="#5d4129" />
-            {/* Left popped collar lapel */}
-            <path
-              d="M17.2 42.2 Q12.2 45 9.8 50.2 L16.2 51.4 L21.4 58.6 L21.6 47.4 Z"
-              fill="#d5ad80"
-              stroke="#201a16"
+              d="M34 58 Q33 44 41 40 Q48 37 56 39 Q63 41 66 58 Z"
+              fill="#c5945e"
+              stroke="#241a12"
               strokeWidth="1.65"
               strokeLinejoin="round"
             />
-            <path d="M14.2 47.6 L19.2 52.8" fill="none" stroke="#8a633c" strokeWidth="0.9" opacity="0.55" />
-            {/* Right popped collar lapel */}
+            {/* Coat shading folds & lapel seams */}
             <path
-              d="M31.6 43.2 Q36.6 45.2 38.8 50 L32.6 51.4 L27.8 58.6 L30.8 47.2 Z"
-              fill="#caa072"
-              stroke="#201a16"
-              strokeWidth="1.65"
+              d="M39 45 Q38 51 39 58 M61 45 Q62 51 61 58 M55 43 Q58 48 58 58"
+              fill="none"
+              stroke="#6e4b26"
+              strokeWidth="1"
+              opacity="0.65"
+            />
+            {/* White shirt V-neck & reddish-brown knotted tie */}
+            <path d="M46 40 L51 51 L55 40 Z" fill="#fbf6eb" stroke="#241a12" strokeWidth="1.1" strokeLinejoin="round" />
+            <path d="M49.5 41.2 L52.6 41.2 L52 43.4 L50.1 43.4 Z" fill="#c94f30" />
+            <path d="M50.1 43.4 L52 43.4 L52.7 49.6 L51.1 51.8 L49.4 49.6 Z" fill="#c94f30" stroke="#241a12" strokeWidth="0.65" />
+            {/* Trench coat lapels */}
+            <path d="M41.5 38 Q37 41 36.2 46 L42.8 46.2 L48 51.5 L47 41 Z" fill="#d3a56f" stroke="#241a12" strokeWidth="1.35" strokeLinejoin="round" />
+            <path d="M55.8 39 Q60 41 60.8 45.8 L54.6 46.4 L51.8 51.5 L53.6 41 Z" fill="#c99962" stroke="#241a12" strokeWidth="1.35" strokeLinejoin="round" />
+            {/* Left shoulder cuff behind pill-gripping glove */}
+            <path d="M35 58 Q33 49 36.5 47 Q40 47 42 56 Z" fill="#b88652" stroke="#241a12" strokeWidth="1.35" />
+
+            {/* Neck + chin shadow */}
+            <path d="M45.5 35.5 H54.5 L54 41.5 Q50 43.5 46 41.5 Z" fill="#f3d2b3" stroke="#241a12" strokeWidth="1.3" />
+            <path d="M46.2 36 Q50.5 39 54.4 36 L54 38.2 Q50.4 40.2 46 38 Z" fill="#d6ac88" />
+
+            {/* Ears */}
+            <path d="M41.5 27 C38.2 26.8 38.2 32.8 41.8 33" fill="#f7d7b8" stroke="#241a12" strokeWidth="1.35" strokeLinecap="round" />
+            <path d="M39.8 29 Q39.2 30.8 40.8 31.4" fill="none" stroke="#8a5f3e" strokeWidth="0.9" />
+
+            {/* Illustrated detective head */}
+            <path
+              d="M42 23 C41.8 18 46.8 15.8 53 17 C57 17.8 58.6 22.5 58 28.5 C57.5 34.4 54.2 38.2 49.8 38.2 C45.4 38.2 42.2 35.2 42 29.8 Z"
+              fill="#f8d9ba"
+              stroke="#241a12"
+              strokeWidth="1.45"
               strokeLinejoin="round"
             />
-            {/* Trench shoulder strap hint */}
-            <path d="M12.2 50.5 L16 49.2" stroke="#201a16" strokeWidth="1.2" strokeLinecap="round" />
+            {/* Warm subtle cheek tint */}
+            <ellipse cx="44.8" cy="30.2" rx="2.3" ry="1.4" fill="#df8b74" opacity="0.34" />
+            <ellipse cx="55.6" cy="29.8" rx="1.8" ry="1.2" fill="#df8b74" opacity="0.32" />
+            {/* Dark brown hair peeking below deerstalker */}
+            <path d="M41.6 23.2 C41.4 26 42.4 28.4 42.3 31 C40.8 29 40 26.2 40.5 23 Z" fill="#442b1c" stroke="#241a12" strokeWidth="0.8" />
+            <path d="M57 22 Q58.5 24 57.8 26.8" fill="none" stroke="#442b1c" strokeWidth="1.6" strokeLinecap="round" />
 
-            {/* Neck + under-chin shadow */}
-            <path
-              d="M20.8 40.2 H29.8 L29.2 47.8 Q25.2 50 21.6 47.8 Z"
-              fill="#f7ebd6"
-              stroke="#201a16"
-              strokeWidth="1.65"
-            />
-            <path
-              d="M21.4 40.8 Q25.8 44.2 29.8 40.8 L29.4 43.8 Q25.6 46 21.4 43.2 Z"
-              fill="#dec7a6"
-            />
-
-            {/* Left ear */}
-            <path
-              d="M16.2 28.8 C11.4 28.2 11.2 36.2 16.4 36.4"
-              fill="#fbf2e2"
-              stroke="#201a16"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-            />
-            <path
-              d="M14.0 31.3 Q12.9 33.4 15.0 34.4"
-              fill="none"
-              stroke="#6b523b"
-              strokeWidth="1.1"
-              strokeLinecap="round"
-            />
-
-            {/* Vintage comic 3/4 face */}
-            <path
-              d="M16.2 24 C16.0 18.2 22.0 15.2 29.4 16.6 C34.2 17.6 36.2 23.0 35.6 30.4 C35.0 38.0 31.4 43.0 25.8 43.0 C20.6 43.0 16.4 39.0 16.0 33.0 Z"
-              fill="#fbf2e2"
-              stroke="#201a16"
-              strokeWidth="1.85"
-              strokeLinejoin="round"
-            />
-            {/* Soft warm left-cheek ink shading */}
-            <path
-              d="M16.9 25.8 C16.8 33.8 19.6 40.9 24.4 42.1 C20.6 40.8 18.6 35.8 18.8 26.2 Z"
-              fill="#ebd8bb"
-              opacity="0.62"
-            />
-            {/* Dark brown hair & sideburn tucked beneath hat */}
-            <path
-              d="M15.4 24.4 C15.8 28.2 16.9 31.2 16.7 34.2 C15.3 31.8 14.3 28.0 14.6 24.0 Z"
-              fill="#3d2b1d"
-              stroke="#201a16"
-              strokeWidth="0.9"
-            />
-            <path
-              d="M34.0 22.6 Q35.9 24.8 35.1 28.0"
-              fill="none"
-              stroke="#3d2b1d"
-              strokeWidth="2.0"
-              strokeLinecap="round"
-            />
-
-            {/* Facial expressions swap smoothly across Idle → Shock → Comical Faint */}
+            {/* Expressions swap across Idle → Shock → Comical Faint */}
             {!tigerGag ? (
               <>
-                <path
-                  d="M21.2 24.5 Q23.2 23.3 25.0 24.2 M29.4 24.1 Q31.1 23.2 32.8 24.3"
-                  fill="none"
-                  stroke="#201a16"
-                  strokeWidth="1.35"
-                  strokeLinecap="round"
-                />
+                <path d="M45.8 23.6 Q47.8 22.2 49.6 23.2 M52.6 23.1 Q54.4 22 56.2 23.4" fill="none" stroke="#362216" strokeWidth="1.35" strokeLinecap="round" />
                 <g className="tn-lg-blink">
-                  <ellipse cx="23.4" cy="28.3" rx="1.2" ry="2.2" fill="#201a16" />
-                  <ellipse cx="31.0" cy="28.0" rx="1.15" ry="2.05" fill="#201a16" />
+                  <circle cx="48.2" cy="26.4" r="1.25" fill="#1e1712" />
+                  <circle cx="54.2" cy="26.2" r="1.2" fill="#1e1712" />
                 </g>
-                {/* Small classic comic side nose */}
+                {/* Classic sculpted nose */}
+                <path d="M51.5 26.8 Q53.4 29.5 51.6 30.8" fill="none" stroke="#241a12" strokeWidth="1.2" strokeLinecap="round" />
+                {/* Iconic dark handlebar mustache! */}
                 <path
-                  d="M27.8 29.2 Q30.2 32.4 28.0 33.9 Q27.0 34.5 26.3 33.9"
-                  fill="none"
-                  stroke="#201a16"
-                  strokeWidth="1.45"
-                  strokeLinecap="round"
+                  d="M44.6 32.0 Q47.8 30.6 51.4 31.8 Q54.8 30.4 58.2 31.7 Q59.6 30.8 59.8 29.6 Q60.8 31.8 58.2 33.4 Q55.0 34.4 51.4 32.8 Q47.6 34.6 44.6 33.5 Q42.4 32.6 43.2 30.6 Q43.8 31.6 44.6 32.0 Z"
+                  fill="#3b2517"
+                  stroke="#1c120c"
+                  strokeWidth="0.9"
+                  strokeLinejoin="round"
                 />
-                {/* Cheerful knowing smile */}
-                <path
-                  d="M22.2 36.8 Q26.4 40.3 30.8 36.7"
-                  fill="none"
-                  stroke="#201a16"
-                  strokeWidth="1.65"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M21.2 35.8 Q21.8 36.5 22.2 36.8"
-                  fill="none"
-                  stroke="#201a16"
-                  strokeWidth="1.05"
-                  strokeLinecap="round"
-                />
+                <path d="M49.5 34.8 Q51.4 35.8 53.3 34.6" fill="none" stroke="#6e422e" strokeWidth="1.05" strokeLinecap="round" />
               </>
             ) : (
               <>
-                {/* Search / Shock wide eyes + O gasp */}
+                {/* Startled wide eyes + gasp beneath handlebar mustache */}
                 <g className="tn-tr-eyes-shock">
+                  <path d="M45 21.8 Q47.6 20 50 21.6 M52 21.5 Q54.6 19.8 57 21.8" fill="none" stroke="#362216" strokeWidth="1.3" strokeLinecap="round" />
+                  <ellipse cx="48" cy="26.2" rx="2.3" ry="2.7" fill="#fffdf8" stroke="#241a12" strokeWidth="1.15" />
+                  <ellipse cx="54.2" cy="26.0" rx="2.2" ry="2.6" fill="#fffdf8" stroke="#241a12" strokeWidth="1.15" />
+                  <circle cx="48.8" cy="26.2" r="1.0" fill="#1e1712" />
+                  <circle cx="55.0" cy="26.0" r="1.0" fill="#1e1712" />
                   <path
-                    d="M20.4 22.8 Q23.2 21.0 25.8 22.6 M28.6 22.4 Q31.2 20.8 33.8 22.6"
-                    fill="none"
-                    stroke="#201a16"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
+                    d="M44.6 32.0 Q47.8 30.4 51.4 31.6 Q54.8 30.2 58.2 31.5 Q59.6 30.6 59.8 29.4 Q60.8 31.6 58.2 33.2 Q55.0 34.2 51.4 32.6 Q47.6 34.4 44.6 33.3 Q42.4 32.4 43.2 30.4 Z"
+                    fill="#3b2517"
+                    stroke="#1c120c"
+                    strokeWidth="0.9"
                   />
-                  <ellipse cx="23.4" cy="28.2" rx="2.6" ry="3.1" fill="#fffdf8" stroke="#201a16" strokeWidth="1.35" />
-                  <ellipse cx="31.0" cy="28.0" rx="2.5" ry="3.0" fill="#fffdf8" stroke="#201a16" strokeWidth="1.35" />
-                  <circle cx="24.4" cy="28.2" r="1.15" fill="#201a16" />
-                  <circle cx="32.0" cy="28.0" r="1.15" fill="#201a16" />
-                  <path
-                    d="M27.8 29.2 Q30.2 32.4 28.0 33.9"
-                    fill="none"
-                    stroke="#201a16"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                  />
-                  <ellipse cx="26.8" cy="38.1" rx="2.1" ry="2.7" fill="#201a16" />
+                  <ellipse cx="51.4" cy="35.3" rx="1.8" ry="2.1" fill="#241a12" />
                 </g>
-                {/* Comical unconscious X eyes + goofy drooping tongue */}
+                {/* Comical unconscious X eyes + handlebar mustache + drooping tongue */}
                 <g className="tn-tr-eyes-ko">
-                  <path d="M21.2 26.2 L25.6 30.6 M25.6 26.2 L21.2 30.6" stroke="#201a16" strokeWidth="1.75" strokeLinecap="round" />
-                  <path d="M28.8 26.0 L33.2 30.4 M33.2 26.0 L28.8 30.4" stroke="#201a16" strokeWidth="1.75" strokeLinecap="round" />
+                  <path d="M46.2 24.4 L49.8 28 M49.8 24.4 L46.2 28" stroke="#1e1712" strokeWidth="1.5" strokeLinecap="round" />
+                  <path d="M52.4 24.2 L56 27.8 M56 24.2 L52.4 27.8" stroke="#1e1712" strokeWidth="1.5" strokeLinecap="round" />
                   <path
-                    d="M27.8 29.6 Q29.8 32.2 28.0 33.8"
-                    fill="none"
-                    stroke="#201a16"
-                    strokeWidth="1.35"
-                    strokeLinecap="round"
+                    d="M44.6 32.6 Q47.8 31.2 51.4 32.4 Q54.8 31.0 58.2 32.3 Q59.6 31.4 59.8 30.2 Q60.8 32.4 58.2 34.0 Q55.0 35.0 51.4 33.4 Q47.6 35.2 44.6 34.1 Q42.4 33.2 43.2 31.2 Z"
+                    fill="#3b2517"
+                    stroke="#1c120c"
+                    strokeWidth="0.9"
                   />
-                  <path d="M22.8 37.8 Q26.8 35.8 30.8 37.8" fill="none" stroke="#201a16" strokeWidth="1.65" strokeLinecap="round" />
-                  <path d="M26.8 37.4 Q28.2 41.8 30.6 39.8 Q30.4 37.2 27.6 37.1 Z" fill="#eb788e" stroke="#201a16" strokeWidth="1.05" />
+                  <path d="M51.5 34.2 Q52.8 38.4 55.2 36.4 Q55.0 34.0 52.3 33.9 Z" fill="#ea788d" stroke="#241a12" strokeWidth="0.95" />
                 </g>
               </>
             )}
 
-            {/* Classic khaki fedora with pinched crown, dark band & ink hatching */}
+            {/* Classic Brown Plaid Deerstalker Hat (pops straight off in shock!) */}
             <g className={tigerGag ? 'tn-tr-hat' : ''}>
-              {/* Curved brim */}
+              {/* Back ear-flap curve & brim visor */}
+              <path d="M36.5 23.6 Q44 19 52 19 Q59 19 61 23 Q51 22.8 36.5 23.6 Z" fill="#9c6e40" stroke="#241a12" strokeWidth="1.4" strokeLinejoin="round" />
+              {/* Rounded tweed dome */}
               <path
-                d="M6.2 24.8 C5.8 20.6 14.0 17.6 24.6 17.0 C35.8 16.4 42.8 18.8 43.2 21.6 C43.4 24.0 34.4 23.0 24.6 24.6 C14.0 26.2 6.8 27.6 6.2 24.8 Z"
-                fill="#c29666"
-                stroke="#201a16"
-                strokeWidth="1.85"
-                strokeLinejoin="round"
-              />
-              {/* Under-brim shadow */}
-              <path
-                d="M11.0 25.0 Q24.2 21.0 40.6 22.0 Q27.0 24.8 11.0 25.0 Z"
-                fill="#7d5836"
-                opacity="0.72"
-              />
-              {/* Pinched fedora crown */}
-              <path
-                d="M14.2 20.4 L16.2 9.8 C16.6 6.9 20.2 5.4 23.6 7.0 C25.2 7.8 26.8 7.7 28.4 6.6 C31.4 4.8 34.4 6.2 35.4 9.6 L37.1 19.6 Z"
-                fill="#c99d6e"
-                stroke="#201a16"
-                strokeWidth="1.85"
-                strokeLinejoin="round"
-              />
-              {/* Crown top crease & highlight */}
-              <path
-                d="M20.2 7.6 Q24.6 10.8 29.2 7.2 Q25.6 12.8 20.2 7.6 Z"
-                fill="#9e7448"
-                opacity="0.62"
-              />
-              <path
-                d="M17.2 12.0 Q20.8 9.8 24.4 11.2"
-                fill="none"
-                stroke="#e3c59d"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-              {/* Editorial ink hatching lines */}
-              <path
-                d="M31.6 10.6 L33.2 15.8 M33.5 9.2 L35.0 14.8 M18.3 13.8 L17.6 17.2 M29.4 12.6 L30.2 16.0"
-                fill="none"
-                stroke="#4d341f"
-                strokeWidth="0.9"
-                strokeLinecap="round"
-                opacity="0.58"
-              />
-              {/* Dark brown ribbon hatband */}
-              <path
-                d="M14.4 18.8 Q25.8 15.8 36.8 18.0 L37.2 20.6 Q25.8 18.4 14.2 21.4 Z"
-                fill="#5e4129"
-                stroke="#201a16"
+                d="M39.5 22.4 C39.5 11.2 45 7.4 50.4 7.4 C56.2 7.4 59.6 12.2 59.8 21.8 Z"
+                fill="#ba8b58"
+                stroke="#241a12"
                 strokeWidth="1.45"
                 strokeLinejoin="round"
               />
+              {/* Plaid tweed check cross-hatching */}
+              <path
+                d="M44 10 V21.8 M49.5 7.8 V21.6 M54.5 9.2 V21.6 M40.6 15 H59 M41.2 18.8 H59.6"
+                fill="none"
+                stroke="#6b4424"
+                strokeWidth="0.85"
+                opacity="0.58"
+              />
+              {/* Center bow/ribbon tie button */}
+              <circle cx="50" cy="7.4" r="1.8" fill="#7d5330" stroke="#241a12" strokeWidth="1" />
+              {/* Curved front visor peak */}
+              <path d="M44 21.8 Q54 19.6 62 22.6 Q53 24.4 44 21.8 Z" fill="#9a6b3d" stroke="#241a12" strokeWidth="1.2" strokeLinejoin="round" />
             </g>
 
-            {/* Right coat sleeve & foreground hand gripping vintage brass magnifying glass */}
+            {/* Right leather-gloved hand holding upright steel/blue magnifying glass! */}
             <g className={tigerGag ? 'tn-tr-lens' : ''}>
-              {/* Wooden handle */}
-              <line x1="41.4" y1="44.2" x2="40.6" y2="59.0" stroke="#201a16" strokeWidth="5.4" strokeLinecap="round" />
-              <line x1="41.4" y1="44.2" x2="40.6" y2="59.0" stroke="#8a653f" strokeWidth="2.8" strokeLinecap="round" />
-              {/* Brass ferrule */}
-              <rect x="38.8" y="42.2" width="4.8" height="3.2" rx="1" fill="#b8915c" stroke="#201a16" strokeWidth="1.2" />
-              {/* Coat cuff behind hand */}
-              <path
-                d="M37.5 64.5 Q37.2 57.5 40.6 56.2 Q45.2 55.6 46.2 64.5 Z"
-                fill="#bd9063"
-                stroke="#201a16"
-                strokeWidth="1.65"
-                strokeLinejoin="round"
-              />
-              {/* Hand palm & curled fingers holding the handle */}
-              <ellipse cx="41.4" cy="52.6" rx="4.4" ry="4.9" fill="#fbf2e2" stroke="#201a16" strokeWidth="1.55" />
-              <rect x="36.8" y="48.8" width="6.2" height="2.6" rx="1.3" fill="#fbf2e2" stroke="#201a16" strokeWidth="1.3" />
-              <rect x="36.5" y="51.4" width="6.6" height="2.6" rx="1.3" fill="#fbf2e2" stroke="#201a16" strokeWidth="1.3" />
-              <rect x="36.9" y="54.0" width="5.8" height="2.5" rx="1.2" fill="#fbf2e2" stroke="#201a16" strokeWidth="1.3" />
-              {/* Vintage oval-round brass magnifying lens */}
-              <ellipse cx="42.0" cy="34.2" rx="7.6" ry="8.7" fill="rgba(222,235,241,0.44)" stroke="#201a16" strokeWidth="4.3" />
-              <ellipse cx="42.0" cy="34.2" rx="7.6" ry="8.7" fill="none" stroke="#b38c5c" strokeWidth="2.1" />
-              <ellipse cx="42.0" cy="34.2" rx="6.3" ry="7.4" fill="none" stroke="#201a16" strokeWidth="0.95" opacity="0.7" />
-              {/* Crisp curved glass reflection */}
-              <path
-                d="M38.2 30.2 Q39.8 27.6 42.4 27.6"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                opacity="0.9"
-              />
-              <path
-                d="M44.6 38.6 Q43.4 40.4 41.2 40.6"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="1.15"
-                strokeLinecap="round"
-                opacity="0.65"
-                className="tn-lg-spark"
-              />
+              {/* Trench coat forearm & dark leather cuff */}
+              <path d="M61 58 Q62 46 66 43 Q71 42 71.5 58 Z" fill="#b88652" stroke="#241a12" strokeWidth="1.35" strokeLinejoin="round" />
+              {/* Metallic handle */}
+              <line x1="69" y1="36.5" x2="67.5" y2="49" stroke="#242c34" strokeWidth="4.6" strokeLinecap="round" />
+              <line x1="69" y1="36.5" x2="67.5" y2="49" stroke="#859aa8" strokeWidth="2.1" strokeLinecap="round" />
+              {/* Brown leather glove curled over handle */}
+              <rect x="64.5" y="38.5" width="7.2" height="10.2" rx="3" fill="#6d472b" stroke="#22160d" strokeWidth="1.3" />
+              <line x1="64.8" y1="41.8" x2="71.4" y2="41.8" stroke="#2b1b10" strokeWidth="0.9" />
+              <line x1="64.8" y1="44.8" x2="71.4" y2="44.8" stroke="#2b1b10" strokeWidth="0.9" />
+              {/* Steel-rimmed round blue glass lens */}
+              <ellipse cx="70.2" cy="28.2" rx="7.2" ry="8.4" fill="rgba(186,216,232,0.58)" stroke="#242c34" strokeWidth="3.8" />
+              <ellipse cx="70.2" cy="28.2" rx="7.2" ry="8.4" fill="none" stroke="#99b0c0" strokeWidth="1.7" />
+              <ellipse cx="70.2" cy="28.2" rx="5.8" ry="7" fill="none" stroke="#36414b" strokeWidth="0.8" opacity="0.65" />
+              <path d="M66.8 24.4 Q68.4 22 70.8 22" fill="none" stroke="#ffffff" strokeWidth="1.65" strokeLinecap="round" opacity="0.88" />
+              <circle cx="66.2" cy="27.2" r="0.95" fill="#ffffff" opacity="0.75" className="tn-lg-spark" />
             </g>
           </g>
 
-          {/* Hover Sequence FX: Orbiting dizzy stars, vintage-ink Surprise Tiger, ROAR! & Zzz! */}
+          {/* Hover Sequence FX: Orbiting dizzy stars, Tiger popping nose-to-nose, ROAR! & Zzz! */}
           {tigerGag && (
             <>
               <g className="tn-tr-dizzy">
                 <g className="tn-tr-stars-orbit">
-                  <polygon points="12,30 13.4,33.2 16.6,33.6 14.2,35.8 14.8,39 12,37.4 9.2,39 9.8,35.8 7.4,33.6 10.6,33.2" fill="#f2c44e" stroke="#201a16" strokeWidth="1" />
-                  <circle cx="24" cy="36" r="2.4" fill="#eb8ea0" stroke="#201a16" strokeWidth="0.9" />
-                  <circle cx="1" cy="39" r="2.2" fill="#88cfa0" stroke="#201a16" strokeWidth="0.9" />
+                  <polygon points="22,22 23.4,25 26.4,25.5 24,27.5 24.6,30.6 22,29 19.4,30.6 20,27.5 17.6,25.5 20.6,25" fill="#f5c64a" stroke="#241a12" strokeWidth="0.9" />
+                  <circle cx="34" cy="27" r="2.2" fill="#eb8ea0" stroke="#241a12" strokeWidth="0.85" />
+                  <circle cx="10" cy="29" r="2.0" fill="#88cfa0" stroke="#241a12" strokeWidth="0.85" />
                 </g>
               </g>
 
-              {/* Surprise goofy Cartoon Tiger leaping nose-to-nose! */}
+              {/* Surprise goofy Cartoon Tiger leaping up nose-to-nose! */}
               <g className="tn-tr-tiger">
-                {/* Round orange tiger ears */}
-                <circle cx="48" cy="19" r="5" fill="#ee8434" stroke="#201a16" strokeWidth="1.8" />
-                <circle cx="48" cy="19" r="2.2" fill="#fce4d4" />
-                <circle cx="65" cy="19" r="5" fill="#ee8434" stroke="#201a16" strokeWidth="1.8" />
-                <circle cx="65" cy="19" r="2.2" fill="#fce4d4" />
-                {/* Chunky tiger head */}
-                <circle cx="56.5" cy="29.5" r="12.6" fill="#ee8434" stroke="#201a16" strokeWidth="2.0" />
-                {/* Cream snout cheeks */}
-                <ellipse cx="52.5" cy="33.5" rx="4.5" ry="3.5" fill="#fbf2e2" stroke="#201a16" strokeWidth="1.1" />
-                <ellipse cx="60.5" cy="33.5" rx="4.5" ry="3.5" fill="#fbf2e2" stroke="#201a16" strokeWidth="1.1" />
-                {/* Bold ink tiger stripes */}
-                <path d="M52 18 L56.5 23 L61 18" fill="none" stroke="#201a16" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M45 28 L49 28.5 M45 32 L48.5 31.8 M68 28 L64 28.5 M68 32 L64.5 31.8" stroke="#201a16" strokeWidth="1.8" strokeLinecap="round" />
-                {/* Wide fierce-yet-goofy eyes */}
-                <ellipse cx="52" cy="26.5" rx="2.6" ry="2.9" fill="#fffdf8" stroke="#201a16" strokeWidth="1.2" />
-                <ellipse cx="61" cy="26.5" rx="2.6" ry="2.9" fill="#fffdf8" stroke="#201a16" strokeWidth="1.2" />
-                <circle cx="51.2" cy="26.5" r="1.4" fill="#201a16" />
-                <circle cx="60.2" cy="26.5" r="1.4" fill="#201a16" />
-                {/* Triangle nose & roaring grin */}
-                <polygon points="54.3,31 58.7,31 56.5,33.5" fill="#eb788e" stroke="#201a16" strokeWidth="1.1" strokeLinejoin="round" />
-                <path d="M50 35.5 Q56.5 42 63 35.5 Z" fill="#8f2424" stroke="#201a16" strokeWidth="1.3" strokeLinejoin="round" />
-                {/* Cartoon fangs */}
-                <polygon points="52.2,35.7 54.4,35.7 53.3,38.2" fill="#fffdf8" />
-                <polygon points="58.6,35.7 60.8,35.7 59.7,38.2" fill="#fffdf8" />
+                <circle cx="76" cy="20" r="4.6" fill="#ee8434" stroke="#241a12" strokeWidth="1.6" />
+                <circle cx="76" cy="20" r="2" fill="#fce4d4" />
+                <circle cx="92" cy="20" r="4.6" fill="#ee8434" stroke="#241a12" strokeWidth="1.6" />
+                <circle cx="92" cy="20" r="2" fill="#fce4d4" />
+                <circle cx="84" cy="30" r="12" fill="#ee8434" stroke="#241a12" strokeWidth="1.9" />
+                <ellipse cx="80.2" cy="33.8" rx="4.2" ry="3.2" fill="#fbf2e2" stroke="#241a12" strokeWidth="1" />
+                <ellipse cx="87.8" cy="33.8" rx="4.2" ry="3.2" fill="#fbf2e2" stroke="#241a12" strokeWidth="1" />
+                <path d="M79.5 19 L84 24 L88.5 19" fill="none" stroke="#241a12" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M72.8 28.6 L76.6 29 M72.8 32.2 L76 32 M95.2 28.6 L91.4 29 M95.2 32.2 L92 32" stroke="#241a12" strokeWidth="1.7" strokeLinecap="round" />
+                <ellipse cx="79.8" cy="27.2" rx="2.4" ry="2.7" fill="#fffdf8" stroke="#241a12" strokeWidth="1.15" />
+                <ellipse cx="88.2" cy="27.2" rx="2.4" ry="2.7" fill="#fffdf8" stroke="#241a12" strokeWidth="1.15" />
+                <circle cx="79" cy="27.2" r="1.3" fill="#241a12" />
+                <circle cx="87.4" cy="27.2" r="1.3" fill="#241a12" />
+                <polygon points="82,31.4 86,31.4 84,33.6" fill="#eb788e" stroke="#241a12" strokeWidth="1" strokeLinejoin="round" />
+                <path d="M78 35.6 Q84 41.6 90 35.6 Z" fill="#8f2424" stroke="#241a12" strokeWidth="1.2" strokeLinejoin="round" />
+                <polygon points="80,35.8 82.1,35.8 81,38.1" fill="#fffdf8" />
+                <polygon points="85.9,35.8 88,35.8 87,38.1" fill="#fffdf8" />
               </g>
 
-              {/* ROAR! comic pop */}
               <g className="tn-tr-roar">
-                <rect x="40" y="-1" width="38" height="14" rx="4" fill="#d9533f" stroke="#201a16" strokeWidth="1.6" />
-                <text x="59" y="6" textAnchor="middle" dominantBaseline="central" fontSize="7.4" fontWeight="900" fontFamily="JetBrains Mono, monospace" fill="#fffdf8">
+                <rect x="68" y="4" width="36" height="13.5" rx="4" fill="#d9533f" stroke="#241a12" strokeWidth="1.4" />
+                <text x="86" y="10.8" textAnchor="middle" dominantBaseline="central" fontSize="7.2" fontWeight="900" fontFamily="JetBrains Mono, monospace" fill="#fffdf8">
                   ROAR!
                 </text>
               </g>
 
-              {/* Zzz! pop after comical faint */}
               <g className="tn-tr-thud">
-                <rect x="0" y="15" width="30" height="13" rx="4" fill="#f2c44e" stroke="#201a16" strokeWidth="1.6" />
-                <text x="15" y="21.5" textAnchor="middle" dominantBaseline="central" fontSize="7.2" fontWeight="900" fontFamily="JetBrains Mono, monospace" fill="#201a16">
+                <rect x="6" y="8" width="30" height="13" rx="4" fill="#f5c64a" stroke="#241a12" strokeWidth="1.4" />
+                <text x="21" y="14.5" textAnchor="middle" dominantBaseline="central" fontSize="7" fontWeight="900" fontFamily="JetBrains Mono, monospace" fill="#241a12">
                   Zzz!
                 </text>
               </g>
@@ -599,23 +438,42 @@ export const AlgoQuestLogo: React.FC<AlgoQuestLogoProps> = ({ isDark = false }) 
           )}
         </svg>
 
-        {/* Clean stacked editorial lockup: "DSA" / "Algo.Quest" */}
-        <span className="relative z-10 flex flex-col justify-center leading-none pt-1">
+        {/* Rounded Cream "Algo.Quest" Pill Badge with bold dark ink frame */}
+        <span
+          className="relative z-20 inline-flex items-center justify-center h-[35px] px-5 rounded-full border-[2.6px] border-[#141920] shadow-[2.5px_3px_0_#141920] overflow-hidden"
+          style={{
+            background: 'linear-gradient(180deg, #fffdf8 0%, #f9eccf 100%)',
+          }}
+        >
           <span
-            className={`text-[12.5px] font-medium uppercase tracking-[0.04em] leading-none transition-colors ${
-              tigerGag ? 'text-[#c0392b] font-bold' : 'text-[#1c1e22]'
-            }`}
-            style={{ fontFamily: "'Space Grotesk', var(--font-display), system-ui, sans-serif" }}
-          >
-            {tigerGag ? 'TIGER!' : 'DSA'}
-          </span>
+            aria-hidden="true"
+            className="logo-pill-sheen pointer-events-none absolute inset-0 rounded-full overflow-hidden"
+          />
           <span
-            className="font-bold text-[26px] tracking-[-0.03em] leading-[1.06] text-[#14161a] whitespace-nowrap"
-            style={{ fontFamily: "'Space Grotesk', var(--font-display), system-ui, sans-serif" }}
+            className="relative z-10 font-bold text-[19.5px] tracking-[-0.025em] leading-none text-[#141920] whitespace-nowrap"
+            style={{ fontFamily: "'Fredoka', var(--font-display), system-ui, sans-serif" }}
           >
-            Algo.Quest
+            Algo
+            <span className="inline-block mx-[0.5px] text-[#d15838] transition-transform duration-200 group-hover:scale-125">
+              .
+            </span>
+            Quest
           </span>
         </span>
+
+        {/* Foreground brown leather-gloved fingers gripping the top rim of the pill! */}
+        {!tigerGag && (
+          <svg
+            viewBox="0 0 22 10"
+            className="pointer-events-none absolute bottom-[30px] left-[calc(50%-21px)] z-30 w-[20px] h-[9px] overflow-visible"
+            aria-hidden="true"
+          >
+            <rect x="0" y="1" width="17" height="7.5" rx="3.4" fill="#6d472b" stroke="#22160d" strokeWidth="1.35" />
+            <line x1="5" y1="1.5" x2="5" y2="8.2" stroke="#2b1b10" strokeWidth="1" />
+            <line x1="9.2" y1="1.5" x2="9.2" y2="8.2" stroke="#2b1b10" strokeWidth="1" />
+            <line x1="13" y1="1.5" x2="13" y2="8.2" stroke="#2b1b10" strokeWidth="1" />
+          </svg>
+        )}
       </span>
     </span>
   );

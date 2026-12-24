@@ -167,6 +167,7 @@ export type AppMode =
   | 'patterns'
   | 'oops'
   | 'cheatsheet'
+  | 'map'
   | 'arena';
 
 export interface AppRoute {
