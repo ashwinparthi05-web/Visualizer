@@ -127,6 +127,7 @@ export type InputKind =
   | 'linked-list'
   | 'stack-brackets'
   | 'string-match'
+  | 'expression'
   | 'bit-math'
   | 'geometry';
 

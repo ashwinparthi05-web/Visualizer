@@ -57,19 +57,36 @@ const doublyLL = buildEngine(
   'linked-list', { array: [11, 22, 33, 44, 55] },
   (input) => {
     const vals = sanitizeNumberArray(input.array, [11, 22, 33, 44, 55], 3, 5);
+    const makeBothEdges = (len: number): GraphEdge[] => {
+      const e: GraphEdge[] = [];
+      for (let i = 0; i < len - 1; i++) {
+        e.push({ from: `n${i}`, to: `n${i + 1}`, directed: true });
+        e.push({ from: `n${i + 1}`, to: `n${i}`, directed: true, selected: true });
+      }
+      return e;
+    };
     const nodes = llNodes(vals);
-    const bothEdges: GraphEdge[] = [];
-    for (let i = 0; i < vals.length - 1; i++) {
-      bothEdges.push({ from: `n${i}`, to: `n${i + 1}`, directed: true });
-      bothEdges.push({ from: `n${i + 1}`, to: `n${i}`, directed: true, selected: true });
-    }
+    const bothEdges = makeBothEdges(vals.length);
     const rec = createTraceRecorder('linked-list', llCode('doubly_ops', ['    curr.prev.next = curr.next', '    curr.next.prev = curr.prev'], ['    // unlink prev & next'], ['    curr->prev->next = curr->next;', '    curr->next->prev = curr->prev;'], ['    curr.Prev.Next = curr.Next;', '    curr.Next.Prev = curr.Prev;'], ['    curr.prev.next = curr.next;', '    curr.next.prev = curr.prev;']));
     rec.push({ graphState: { nodes, edges: bothEdges }, activePointers: { head: 'n0', tail: `n${vals.length - 1}` }, highlights: [{ id: 'n0', role: 'active' }, { id: `n${vals.length - 1}`, role: 'pivot' }], line: 1, variables: { bidirectional: true, nodes: vals.length }, narration: 'Every node maintains both forward (next) and backward (prev) pointers.' });
+    // Forward walk
+    for (let i = 0; i < vals.length; i++) {
+      rec.push({ graphState: { nodes, edges: bothEdges }, activePointers: { curr: `n${i}` }, highlights: [{ id: `n${i}`, role: 'active' }], line: 1, cmp: 1, variables: { dir: 'forward (next)', curr: vals[i] }, narration: `Forward walk: visited ${vals[i]} via next pointer.` });
+    }
+    // Backward walk using prev
+    const mid = Math.floor(vals.length / 2);
+    for (let i = vals.length - 1; i >= mid; i--) {
+      rec.push({ graphState: { nodes, edges: bothEdges }, activePointers: { curr: `n${i}` }, highlights: [{ id: `n${i}`, role: 'compare' }], line: 2, cmp: 1, variables: { dir: 'backward (prev)', curr: vals[i] }, narration: `Backward walk: stepped to ${vals[i]} via prev pointer.` });
+    }
+    // Delete middle node in O(1)
     rec.push({
-      graphState: { nodes, edges: bothEdges }, activePointers: { curr: 'n2' }, highlights: [{ id: 'n2', role: 'swap' }], line: 2, swp: 2,
-      variables: { deleting: vals[2] }, narration: `Delete node ${vals[2]} directly in O(1) by stitching neighbors together.`,
-      gameStep: { instruction: 'Given a direct pointer to a middle node, deleting it from a Doubly Linked List takes:', type: 'choose-option', targets: ['n2'], options: [{ id: 'o1', label: 'O(1)' }, { id: 'on', label: 'O(n)' }], correctOptionId: 'o1', hint: 'Unlike a singly linked list, node.prev is already known!', xpReward: 25 },
+      graphState: { nodes, edges: bothEdges }, activePointers: { curr: `n${mid}` }, highlights: [{ id: `n${mid}`, role: 'swap' }], line: 2, swp: 2,
+      variables: { deleting: vals[mid], prev: vals[mid - 1], next: vals[mid + 1] ?? 'NULL' }, narration: `Unlink node ${vals[mid]} in O(1) by stitching ${vals[mid - 1]} ↔ ${vals[mid + 1] ?? 'NULL'}.`,
+      gameStep: { instruction: 'Given a direct pointer to a middle node, deleting it from a Doubly Linked List takes:', type: 'choose-option', targets: [`n${mid}`], options: [{ id: 'o1', label: 'O(1)' }, { id: 'on', label: 'O(n)' }], correctOptionId: 'o1', hint: 'Unlike a singly linked list, node.prev is already known!', xpReward: 25 },
     });
+    const afterDel = vals.filter((_, idx) => idx !== mid);
+    const delNodes = llNodes(afterDel);
+    rec.push({ graphState: { nodes: delNodes, edges: makeBothEdges(afterDel.length) }, highlights: delNodes.map((n) => ({ id: n.id, role: 'sorted' })), line: 2, swp: 1, variables: { deleted: vals[mid], remaining: afterDel.length }, narration: `Deleted ${vals[mid]}! Remaining: ${afterDel.join(' ⇄ ')}.` });
     return rec.getFrames();
   }
 );
@@ -162,8 +179,21 @@ const cycleEntry = buildEngine(
     const n = vals.length, nodes = llNodes(vals), entry = 1;
     const edges: GraphEdge[] = [...llFwdEdges(n), { from: `n${n - 1}`, to: `n${entry}`, directed: true, active: true }];
     const next = (idx: number) => (idx === n - 1 ? entry : idx + 1);
-    let slow = 0, fast = 0; do { slow = next(slow); fast = next(next(fast)); } while (slow !== fast);
     const rec = createTraceRecorder('linked-list', makeCodeMap(['def find_entry(head):', '    p1, p2 = head, slow', '    while p1 is not p2:', '        p1, p2 = p1.next, p2.next', '    return p1'], ['fn find_entry() {}'], ['Node* findEntry() {}'], ['Node? FindEntry() {}'], ['Node findEntry() {}']));
+    // Phase 1: Floyd's Tortoise & Hare
+    let slow = 0, fast = 0;
+    for (let step = 0; step < 10; step++) {
+      slow = next(slow); fast = next(next(fast));
+      const met = slow === fast;
+      rec.push({
+        graphState: { nodes, edges }, activePointers: { slow: `n${slow}`, fast: `n${fast}` },
+        highlights: [{ id: `n${slow}`, role: met ? 'pivot' : 'active' }, { id: `n${fast}`, role: met ? 'pivot' : 'compare' }],
+        line: 1, cmp: 1, variables: { phase: '1 (Find Meet)', slow: vals[slow], fast: vals[fast] },
+        narration: met ? `Phase 1 complete: slow & fast met at Node(${vals[slow]})!` : `Phase 1: slow → ${vals[slow]}, fast → ${vals[fast]}.`,
+      });
+      if (met) break;
+    }
+    // Phase 2: Equal-speed convergence
     let p1 = 0, p2 = slow;
     rec.push({
       graphState: { nodes, edges }, activePointers: { p1: `n${p1}`, p2: `n${p2}` }, highlights: [{ id: `n${p1}`, role: 'active' }, { id: `n${p2}`, role: 'compare' }], line: 2,
@@ -172,7 +202,7 @@ const cycleEntry = buildEngine(
     });
     while (p1 !== p2) {
       p1 = next(p1); p2 = next(p2);
-      rec.push({ graphState: { nodes, edges }, activePointers: { p1: `n${p1}`, p2: `n${p2}` }, highlights: [{ id: `n${p1}`, role: p1 === p2 ? 'sorted' : 'active' }], line: 4, cmp: 1, variables: { p1: vals[p1], p2: vals[p2] }, narration: p1 === p2 ? `Matched at cycle entry Node(${vals[p1]})!` : `Step both +1: p1=${vals[p1]}, p2=${vals[p2]}.` });
+      rec.push({ graphState: { nodes, edges }, activePointers: { p1: `n${p1}`, p2: `n${p2}` }, highlights: [{ id: `n${p1}`, role: p1 === p2 ? 'sorted' : 'active' }], line: 4, cmp: 1, variables: { phase: '2 (Equal Speed)', p1: vals[p1], p2: vals[p2] }, narration: p1 === p2 ? `Matched at cycle entry Node(${vals[p1]})!` : `Step both +1: p1=${vals[p1]}, p2=${vals[p2]}.` });
     }
     return rec.getFrames();
   }
@@ -260,18 +290,21 @@ const kWayMerge = buildEngine(
   ),
   'array', { array: [2, 8, 15, 5, 11, 20, 3, 14, 18] },
   (input) => {
-    const _ = input.array; void _;
-    const lists = [[2, 8, 15], [5, 11, 20], [3, 14, 18]];
+    const raw = sanitizeNumberArray(input.array, [2, 8, 15, 5, 11, 20, 3, 14, 18], 6, 12);
+    const lists: number[][] = [[], [], []];
+    raw.forEach((v, idx) => lists[idx % 3].push(v));
+    lists.forEach((lst) => lst.sort((a, b) => a - b));
+    const total = raw.length;
     const ptr = [0, 0, 0];
     const out: number[] = [];
     const rec = createTraceRecorder('array', makeCodeMap(['def merge_k(lists):', '    heapify(heads)', '    while pq: pop min, push next', '    return out'], ['fn merge_k() {}'], ['Node* mergeK() {}'], ['Node? MergeK() {}'], ['Node mergeK() {}']));
-    while (out.length < 9) {
+    while (out.length < total) {
       const cands = lists.map((lst, li) => ({ li, val: ptr[li] < lst.length ? lst[ptr[li]] : Infinity })).sort((a, b) => a.val - b.val);
       const best = cands[0];
       out.push(best.val); ptr[best.li]++;
       rec.push({
         arrayState: out, highlights: [{ id: out.length - 1, role: 'sorted' }], line: 3, cmp: 2,
-        variables: { popped: best.val, fromList: `L${best.li + 1}`, pqHeads: cands.filter((c) => c.val < Infinity).map((c) => c.val).join(', ') },
+        variables: { popped: best.val, fromList: `L${best.li + 1}`, lists: lists.map((l, i) => `L${i + 1}:[${l.slice(ptr[i]).join(',')}]`).join(' '), pqHeads: cands.filter((c) => c.val < Infinity).map((c) => c.val).join(', ') },
         narration: `Min-Heap popped ${best.val} from List ${best.li + 1}.`,
         gameStep: out.length === 1 ? { instruction: 'With N total nodes across k sorted lists, K-Way Merge with a Min-Heap runs in:', type: 'choose-option', targets: [], options: [{ id: 'nlogk', label: 'O(N log k)' }, { id: 'nk', label: 'O(N · k)' }], correctOptionId: 'nlogk', hint: 'Heap stays at size k so each pop/push is O(log k).', xpReward: 30 } : undefined,
       });
@@ -296,36 +329,40 @@ const lruCache = buildEngine(
     ['    // Dictionary<int, LinkedListNode> + LinkedList'],
     ['    // LinkedHashMap or HashMap + DoublyLinkedList']
   ),
-  'linked-list', { array: [1, 2, 3] },
+  'linked-list', { array: [1, 2, 3, 1, 4, 2] },
   (input) => {
-    const _ = input.array; void _;
+    const seq = sanitizeNumberArray(input.array, [1, 2, 3, 1, 4, 2], 3, 10);
     const cap = 3; const order: number[] = [];
-    const ops: Array<{ op: string; key: number }> = [
-      { op: 'put', key: 1 }, { op: 'put', key: 2 }, { op: 'put', key: 3 },
-      { op: 'get', key: 1 }, { op: 'put', key: 4 }, { op: 'get', key: 2 },
-    ];
+    const seenEver = new Set<number>();
     const rec = createTraceRecorder('linked-list', makeCodeMap(['def lru():', '    get(k): move k to MRU head', '    put(k): insert at MRU head', '    if size > cap: evict LRU tail'], ['fn lru() {}'], ['void lru() {}'], ['void Lru() {}'], ['void lru() {}']));
-    for (let idx = 0; idx < ops.length; idx++) {
-      const { op, key } = ops[idx];
+    let asked = false;
+    for (let idx = 0; idx < seq.length; idx++) {
+      const key = seq[idx];
+      const isRepeat = seenEver.has(key);
+      seenEver.add(key);
       let note = ''; let evicted: number | null = null;
       const pos = order.indexOf(key);
+      const op = isRepeat ? 'get' : 'put';
       if (op === 'get') {
-        if (pos >= 0) { order.splice(pos, 1); order.unshift(key); note = `HIT ${key} → moved to MRU head.`; }
-        else note = `MISS ${key} (evicted earlier!).`;
+        if (pos >= 0) { order.splice(pos, 1); order.unshift(key); note = `HIT get(${key}) → moved to MRU head.`; }
+        else { order.unshift(key); if (order.length > cap) evicted = order.pop()!; note = `MISS get(${key}) → loaded at MRU head${evicted !== null ? `, evicted LRU ${evicted}` : ''}.`; }
       } else {
         if (pos >= 0) order.splice(pos, 1);
         order.unshift(key);
-        if (order.length > cap) { evicted = order.pop()!; note = `PUT ${key} → overflow! Evicted LRU tail ${evicted}.`; }
-        else note = `PUT ${key} → inserted at MRU head.`;
+        if (order.length > cap) { evicted = order.pop()!; note = `put(${key}) → overflow! Evicted LRU tail ${evicted}.`; }
+        else note = `put(${key}) → inserted at MRU head.`;
       }
       const nodes = llNodes(order);
+      const askNow = !asked && (idx === seq.length - 1 || order.length === cap);
+      if (askNow) asked = true;
+      const lruKey = order[order.length - 1];
       rec.push({
         graphState: { nodes, edges: llFwdEdges(order.length) },
         activePointers: { MRU: 'n0', LRU: `n${order.length - 1}` },
         highlights: [{ id: 'n0', role: 'sorted' }, { id: `n${order.length - 1}`, role: evicted !== null ? 'swap' : 'compare' }],
-        line: evicted !== null ? 5 : 2, swp: 1,
+        line: evicted !== null ? 4 : op === 'get' ? 2 : 3, swp: 1,
         variables: { op: `${op}(${key})`, capacity: cap, order: `[${order.join(' → ')}]`, evicted: evicted ?? 'none' }, narration: note,
-        gameStep: idx === 3 ? { instruction: `Cache is [3, 2, 1] (1 is LRU). We call get(1) then put(4). Which key gets evicted?`, type: 'choose-option', targets: [], options: [{ id: '2', label: 'Key 2 (new LRU)' }, { id: '1', label: 'Key 1 (just accessed)' }], correctOptionId: '2', hint: 'get(1) refreshes 1 to MRU head, leaving 2 at LRU tail.', xpReward: 35 } : undefined,
+        gameStep: askNow ? { instruction: `Cache (cap=${cap}) is [${order.join(', ')}] (MRU→LRU). If a new key arrives next, which key is evicted?`, type: 'choose-option', targets: [`n${order.length - 1}`], options: [{ id: String(lruKey), label: `Key ${lruKey} (LRU tail)` }, { id: String(order[0]), label: `Key ${order[0]} (MRU head)` }], correctOptionId: String(lruKey), hint: 'LRU always evicts the tail (least recently used key).', xpReward: 35 } : undefined,
       });
     }
     return rec.getFrames();
@@ -348,22 +385,50 @@ const lfuCache = buildEngine(
     ['    // Dictionary<int, Node> + Dictionary<int, LinkedList>'],
     ['    // HashMap + Map<Integer, DoublyLinkedList>']
   ),
-  'bit-math', { array: [1, 2, 3] },
+  'array', { array: [1, 2, 3, 1, 3, 4, 1] },
   (input) => {
-    const _ = input.array; void _;
+    const seq = sanitizeNumberArray(input.array, [1, 2, 3, 1, 3, 4, 1], 3, 10);
+    const cap = 3;
     const rec = createTraceRecorder('bit-math', makeCodeMap(['def lfu():', '    freq[k] += 1; update minFreq', '    on overflow: evict minFreq LRU'], ['fn lfu() {}'], ['void lfu() {}'], ['void Lfu() {}'], ['void lfu() {}']));
-    const freq: Record<string, number> = { A: 2, B: 1, C: 2 };
-    rec.push({
-      matrixState: { rowHeaders: ['Key', 'Freq'], colHeaders: ['Slot 1', 'Slot 2', 'Slot 3'], cells: [['A', 'B', 'C'], [2, 1, 2]] },
-      highlights: [{ id: '1,1', role: 'swap' }], line: 2, variables: { minFreq: 1, capacity: 3, state: JSON.stringify(freq) },
-      narration: 'Cache full (cap=3): A(freq=2), B(freq=1), C(freq=2). minFreq = 1.',
-      gameStep: { instruction: 'Inserting new key D overflows capacity. Which key does LFU evict?', type: 'choose-option', targets: [], options: [{ id: 'B', label: 'Key B (freq=1)' }, { id: 'A', label: 'Key A (freq=2)' }], correctOptionId: 'B', hint: 'LFU evicts the lowest access count (minFreq = 1).', xpReward: 30 },
-    });
-    rec.push({
-      matrixState: { rowHeaders: ['Key', 'Freq'], colHeaders: ['Slot 1', 'Slot 2', 'Slot 3'], cells: [['A', 'D', 'C'], [2, 1, 2]] },
-      highlights: [{ id: '0,1', role: 'sorted' }, { id: '1,1', role: 'sorted' }], line: 3, swp: 1, variables: { evicted: 'B', inserted: 'D (freq=1)', minFreq: 1 },
-      narration: 'Evicted B (lowest frequency) and inserted D into bucket freq=1.',
-    });
+    const entries: Array<{ key: number; freq: number; last: number }> = [];
+    let asked = false;
+    for (let t = 0; t < seq.length; t++) {
+      const k = seq[t];
+      const existing = entries.find((e) => e.key === k);
+      let evicted: number | null = null;
+      let action = '';
+      if (existing) {
+        existing.freq++;
+        existing.last = t;
+        action = `HIT ${k} → freq[${k}] = ${existing.freq}`;
+      } else {
+        if (entries.length >= cap) {
+          entries.sort((a, b) => a.freq - b.freq || a.last - b.last);
+          const victim = entries.shift()!;
+          evicted = victim.key;
+          action = `PUT ${k} → evicted LFU key ${evicted} (freq=${victim.freq})`;
+        } else {
+          action = `PUT ${k} → inserted with freq=1`;
+        }
+        entries.push({ key: k, freq: 1, last: t });
+      }
+      const minFreq = Math.min(...entries.map((e) => e.freq));
+      const victimCandidate = [...entries].sort((a, b) => a.freq - b.freq || a.last - b.last)[0];
+      const askNow = !asked && entries.length === cap && (t >= 3 || t === seq.length - 1);
+      if (askNow) asked = true;
+      rec.push({
+        matrixState: {
+          rowHeaders: ['Key', 'Freq', 'Tick'],
+          colHeaders: entries.map((_, idx) => `Slot ${idx + 1}`),
+          cells: [entries.map((e) => e.key), entries.map((e) => e.freq), entries.map((e) => e.last)],
+        },
+        highlights: entries.map((e, idx) => ({ id: `1,${idx}`, role: e.key === k ? 'sorted' : e.key === victimCandidate.key ? 'swap' : 'active' })),
+        line: evicted !== null ? 3 : 2, swp: 1,
+        variables: { step: t, access: k, minFreq, evicted: evicted ?? 'none', formula: action },
+        narration: `${action}. Current minFreq = ${minFreq}.`,
+        gameStep: askNow ? { instruction: `Cache full (cap=${cap}). If a brand-new key arrives next, which key does LFU evict?`, type: 'choose-option', targets: [], options: [{ id: 'min', label: `Key ${victimCandidate.key} (freq=${victimCandidate.freq})` }, { id: 'other', label: `Key ${entries.find((e) => e.key !== victimCandidate.key)?.key ?? k}` }], correctOptionId: 'min', hint: 'LFU evicts the key with the lowest access frequency (ties broken by LRU).', xpReward: 30 } : undefined,
+      });
+    }
     return rec.getFrames();
   }
 );

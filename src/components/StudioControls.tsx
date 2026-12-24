@@ -46,7 +46,7 @@ function parseArrayString(raw: string): number[] | null {
   if (parts.length < 3) return null;
   const nums = parts.map((p) => Number(p));
   if (nums.some((n) => !Number.isFinite(n))) return null;
-  return nums.slice(0, 12).map((n) => Math.max(1, Math.min(99, Math.round(n))));
+  return nums.slice(0, 12).map((n) => Math.max(-99, Math.min(99, Math.round(n))));
 }
 
 function randomArray(len: number, sorted = false): number[] {
@@ -175,12 +175,12 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
         const parsed = parseArrayString(arrayText);
         const target = Number(targetText);
         onApplyInput({
-          array: parsed ? parsed.sort((a, b) => a - b) : input.array,
+          array: parsed ?? input.array,
           target: Number.isFinite(target) ? Math.round(target) : 68,
         });
       };
       const handleRandom = () => {
-        const nextArr = randomArray(10, true);
+        const nextArr = randomArray(10, false);
         const nextTarget = nextArr[Math.floor(Math.random() * nextArr.length)];
         onApplyInput({ array: nextArr, target: nextTarget });
       };
@@ -264,8 +264,8 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
     if (kind === 'dp-lcs') {
       const handleApply = () => {
         onApplyInput({
-          strA: strAText.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'ABCBD',
-          strB: strBText.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'BDCAB',
+          strA: strAText.toUpperCase().replace(/[^A-Z0-9*?]/g, '').slice(0, 6) || 'ABCBD',
+          strB: strBText.toUpperCase().replace(/[^A-Z0-9*?]/g, '').slice(0, 6) || 'BDCAB',
         });
       };
       return (
@@ -337,7 +337,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
       const handleApplyStr = () => {
         onApplyInput({
           text: textVal.toUpperCase().replace(/[^A-Z0-9$]/g, '').slice(0, 14) || 'ABABCABAB',
-          pattern: patternVal.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6),
+          pattern: patternVal.toUpperCase().replace(/[^A-Z0-9*?]/g, '').slice(0, 6),
         });
       };
       return (
@@ -415,11 +415,69 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
       );
     }
 
-    if (kind === 'geometry') {
+    if (kind === 'expression') {
+      const handleApplyExpr = () => {
+        const clean = textVal.toUpperCase().replace(/[^A-Z0-9+\-*/() ]/g, '').trim().slice(0, 24);
+        onApplyInput({ text: clean || input.text || 'A+B*C-D' });
+      };
       return (
-        <div className="flex items-center gap-2 text-xs font-mono text-[#4a4760]">
-          <SlidersHorizontal className="w-3.5 h-3.5 text-[#1f1d2b]" />
-          <span>2D Planar Coordinate Canvas — use transport controls below to step through geometric predicates.</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-1.5 text-[11px] font-mono text-[#4a4760]">
+            Expr
+            <input
+              type="text"
+              maxLength={24}
+              value={textVal}
+              onChange={(e) => setTextVal(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleApplyExpr()}
+              className="w-40 sm:w-48 px-2 py-1.5 rounded-lg bg-white border-2 border-[#1f1d2b] text-xs font-mono text-[#1f1d2b] uppercase focus:border-[#7DD3C0]/60 focus:outline-none"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={handleApplyExpr}
+            className="px-2.5 py-1.5 rounded-lg bg-[#8fe3a8] hover:bg-[#7DD3C0]/25 border-2 border-[#1f1d2b] text-[#1f1d2b] text-xs font-semibold transition-colors"
+          >
+            Apply
+          </button>
+          {['A+B*C-D', '(A+B)*C', '5 3 2 * +', '9 3 / 2 +'].map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => onApplyInput({ text: preset })}
+              className="px-2 py-1.5 rounded-lg bg-white border-2 border-[#1f1d2b] text-[11px] font-mono text-[#4a4760] hover:bg-[#fff4c2]"
+            >
+              {preset}
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (kind === 'geometry') {
+      const presetKey: GraphPresetKey = input.graphPreset ?? 'classic';
+      const geoLabels: Record<GraphPresetKey, string> = {
+        classic: 'Classic Set',
+        diamond: 'Star Set',
+        mesh: 'Dense Set',
+      };
+      return (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-mono text-[#4a4760]">Point Set</span>
+          {(['classic', 'diamond', 'mesh'] as GraphPresetKey[]).map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => onApplyInput({ ...input, graphPreset: key })}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors ${
+                presetKey === key
+                  ? 'bg-[#8fe3a8] border-[#1f1d2b] text-[#1f1d2b]'
+                  : 'bg-white border-[#1f1d2b] text-[#4a4760] hover:bg-[#fff4c2]'
+              }`}
+            >
+              {geoLabels[key]}
+            </button>
+          ))}
         </div>
       );
     }

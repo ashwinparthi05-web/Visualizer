@@ -7,6 +7,7 @@ import { getRolePalette } from './visualizerTheme';
 export const StackQueueVisualizer: React.FC<VisualizerProps> = ({ frame, durationMs }) => {
   const { isDark } = useTheme();
   const stream = String(frame.variables.stream ?? '');
+  const tokens = stream.includes(' ') ? stream.trim().split(/\s+/).filter(Boolean) : stream.split('');
   const stack = frame.graphState?.queueOrStack ?? [];
   const activeIdx = typeof frame.activePointers.i === 'number' ? frame.activePointers.i : -1;
 
@@ -27,7 +28,7 @@ export const StackQueueVisualizer: React.FC<VisualizerProps> = ({ frame, duratio
           Expression Stream
         </span>
         <div className="flex flex-wrap items-center justify-center gap-2">
-          {stream.split('').map((ch, idx) => {
+          {tokens.map((ch, idx) => {
             const role = highlightMap.get(idx);
             const isPast = activeIdx >= 0 && idx < activeIdx;
             const palette = getRolePalette(role ?? (isPast ? 'sorted' : 'idle'), isDark);
@@ -43,7 +44,7 @@ export const StackQueueVisualizer: React.FC<VisualizerProps> = ({ frame, duratio
                     transform: palette.lift ? 'translateY(-6px)' : 'none',
                     transition: `all ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`,
                   }}
-                  className={`w-12 h-12 border-2 font-mono text-xl font-bold flex items-center justify-center ${
+                  className={`min-w-[44px] h-12 px-2 border-2 font-mono text-lg font-bold flex items-center justify-center ${
                     isDark ? 'rounded-[4px] bp-hatch-fill' : 'rounded-[10px]'
                   }`}
                 >

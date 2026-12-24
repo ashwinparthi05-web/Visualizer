@@ -42,21 +42,38 @@ const cqCode = makeCodeMap(
 );
 const circularQueue = buildEngine(
   { catalogNumber: 60, id: 'circular-queue', name: 'Circular Queue', category: CAT, difficulty: 'Beginner', timeComplexity: { best: 'O(1)', average: 'O(1)', worst: 'O(1)' }, spaceComplexity: 'O(k)', visualType: 'array', gameModeTitle: 'Ring Buffer Pilot', tags: ['ring-buffer', 'fifo', 'modulo'], summary: 'Wraps head and tail indices modulo capacity inside a fixed-size array so FIFO enqueue/dequeue never shifts elements.', pseudocode: ['tail ← (tail + 1) mod cap; q[tail] ← val', 'head ← (head + 1) mod cap'] },
-  cqCode, 'array', { array: [10, 20, 30, 0, 0, 0] },
-  () => {
+  cqCode, 'array', { array: [11, 22, 33, 44, 55, 66] },
+  (input) => {
+    const vals = sanitizeNumberArray(input.array, [11, 22, 33, 44, 55, 66], 4, 8);
     const cap = 5; const q = [0, 0, 0, 0, 0]; let head = 0, tail = 0;
     const rec = createTraceRecorder('array', cqCode);
-    for (const v of [11, 22, 33, 44]) {
+    const firstBatch = vals.slice(0, 4);
+    for (const v of firstBatch) {
       q[tail] = v;
       rec.push({ arrayState: q, activePointers: { head, tail }, highlights: [{ id: tail, role: 'sorted' }], line: 4, swp: 1, variables: { op: `enqueue(${v})`, head, tail }, narration: `Enqueued ${v} at ring slot [${tail}].` });
       tail = (tail + 1) % cap;
     }
-    q[head] = 0; head = (head + 1) % cap;
-    q[tail] = 55;
-    rec.push({
-      arrayState: q, activePointers: { head, tail }, highlights: [{ id: tail, role: 'active' }], line: 3, swp: 1, variables: { op: 'enqueue(55)', wrappedTail: tail, head }, narration: `Dequeued front & enqueued 55 at slot [${tail}]. Next tail wraps to (4+1)%5 = 0!`,
-      gameStep: { instruction: 'Capacity is 5 and tail is at index 4. Where does the next enqueue wrap to?', type: 'select-node', targets: [0], hint: '(4 + 1) mod 5 = 0.', xpReward: 25 },
-    });
+    // Dequeue 2 front elements to free slots [0] and [1]
+    for (let d = 0; d < 2; d++) {
+      const removed = q[head]; q[head] = 0;
+      rec.push({ arrayState: q, activePointers: { head, tail }, highlights: [{ id: head, role: 'compare' }], line: 6, swp: 1, variables: { op: `dequeue() → ${removed}`, head, tail }, narration: `Dequeued ${removed} from front slot [${head}].` });
+      head = (head + 1) % cap;
+    }
+    // Enqueue remaining values, wrapping tail around from 4 -> 0
+    const rest = vals.slice(4);
+    if (rest.length === 0) rest.push(55, 66);
+    for (let idx = 0; idx < rest.length && idx < 3; idx++) {
+      const v = rest[idx];
+      q[tail] = v;
+      const wrapped = tail === 0;
+      rec.push({
+        arrayState: q, activePointers: { head, tail }, highlights: [{ id: tail, role: 'active' }], line: 3, swp: 1,
+        variables: { op: `enqueue(${v})`, tail, head, wrapped },
+        narration: wrapped ? `Wrapped around! Enqueued ${v} at slot [0].` : `Enqueued ${v} at slot [${tail}]. Next tail = (${tail}+1)%${cap} = ${(tail + 1) % cap}.`,
+        gameStep: tail === cap - 1 ? { instruction: `Capacity is ${cap} and tail is at index ${cap - 1}. Where does the next enqueue wrap to?`, type: 'select-node', targets: [0], hint: `(${cap - 1} + 1) mod ${cap} = 0.`, xpReward: 25 } : undefined,
+      });
+      tail = (tail + 1) % cap;
+    }
     return rec.getFrames();
   }
 );
@@ -71,17 +88,24 @@ const dequeCode = makeCodeMap(
 );
 const dequeEngine = buildEngine(
   { catalogNumber: 61, id: 'double-ended-queue', name: 'Double-Ended Queue (Deque)', category: CAT, difficulty: 'Beginner', timeComplexity: { best: 'O(1)', average: 'O(1)', worst: 'O(1)' }, spaceComplexity: 'O(n)', visualType: 'array', gameModeTitle: 'Both-Ends Driver', tags: ['deque', 'front-back', 'o1-ops'], summary: 'Supports O(1) insertion and deletion at both front and back, powering sliding window max and 0-1 BFS.', pseudocode: ['push_front / pop_front in O(1)', 'push_back / pop_back in O(1)'] },
-  dequeCode, 'array', { array: [20, 30] },
-  () => {
-    const dq = [20, 30]; const rec = createTraceRecorder('array', dequeCode);
-    dq.unshift(10); rec.push({ arrayState: dq, activePointers: { front: 0, back: dq.length - 1 }, highlights: [{ id: 0, role: 'sorted' }], line: 4, swp: 1, variables: { op: 'push_front(10)' }, narration: 'push_front(10) in O(1).' });
-    dq.push(40); rec.push({ arrayState: dq, activePointers: { front: 0, back: dq.length - 1 }, highlights: [{ id: dq.length - 1, role: 'active' }], line: 3, swp: 1, variables: { op: 'push_back(40)' }, narration: 'push_back(40) in O(1).' });
+  dequeCode, 'array', { array: [10, 20, 30, 40] },
+  (input) => {
+    const vals = sanitizeNumberArray(input.array, [10, 20, 30, 40], 3, 6);
+    const dq = [vals[1], vals[2]]; const rec = createTraceRecorder('array', dequeCode);
+    rec.push({ arrayState: dq, activePointers: { front: 0, back: dq.length - 1 }, line: 2, variables: { op: 'init', size: dq.length }, narration: `Initialized deque: [${dq.join(', ')}].` });
+    dq.unshift(vals[0]);
+    rec.push({ arrayState: dq, activePointers: { front: 0, back: dq.length - 1 }, highlights: [{ id: 0, role: 'sorted' }], line: 4, swp: 1, variables: { op: `push_front(${vals[0]})` }, narration: `push_front(${vals[0]}) in O(1).` });
+    const backVal = vals[3] ?? vals[0] + 30;
+    dq.push(backVal);
+    rec.push({ arrayState: dq, activePointers: { front: 0, back: dq.length - 1 }, highlights: [{ id: dq.length - 1, role: 'active' }], line: 3, swp: 1, variables: { op: `push_back(${backVal})` }, narration: `push_back(${backVal}) in O(1).` });
     rec.push({
       arrayState: dq, highlights: [{ id: 0, role: 'compare' }], line: 6, variables: { front: dq[0], back: dq[dq.length - 1] }, narration: `Deque = [${dq.join(', ')}].`,
       gameStep: { instruction: 'Which algorithms rely directly on a Deque for O(V+E) or O(n) runtime?', type: 'choose-option', targets: [], options: [{ id: '01', label: '0-1 BFS & Sliding Window Max' }, { id: 'bs', label: 'Bubble Sort' }], correctOptionId: '01', hint: '0-1 BFS pushes weight-0 edges to front and weight-1 edges to back.', xpReward: 25 },
     });
-    dq.shift();
-    rec.push({ arrayState: dq, line: 6, swp: 1, variables: { op: 'pop_front()' }, narration: `pop_front() removed 10 → [${dq.join(', ')}].` });
+    const f = dq.shift();
+    rec.push({ arrayState: dq, activePointers: { front: 0, back: Math.max(0, dq.length - 1) }, highlights: [{ id: 0, role: 'sorted' }], line: 6, swp: 1, variables: { op: `pop_front() → ${f}` }, narration: `pop_front() removed ${f} → [${dq.join(', ')}].` });
+    const b = dq.pop();
+    rec.push({ arrayState: dq, activePointers: { front: 0, back: Math.max(0, dq.length - 1) }, line: 5, swp: 1, variables: { op: `pop_back() → ${b}` }, narration: `pop_back() removed ${b} → [${dq.join(', ')}].` });
     return rec.getFrames();
   }
 );
@@ -242,28 +266,38 @@ const syCode = makeCodeMap(
 );
 const shuntingYard = buildEngine(
   { catalogNumber: 67, id: 'shunting-yard', name: 'Shunting-Yard Algorithm (Infix to Postfix)', category: CAT, difficulty: 'Intermediate', timeComplexity: { best: 'O(n)', average: 'O(n)', worst: 'O(n)' }, spaceComplexity: 'O(n)', visualType: 'stack-queue', gameModeTitle: 'Expression Parser', tags: ['dijkstra', 'parser', 'rpn'], summary: "Dijkstra's classic operator-stack parser converts infix math like A+B*C into Reverse Polish Notation (Postfix) ABC*+.", pseudocode: ['operand → emit to output', 'operator → pop >= precedence ops, then push'] },
-  syCode, 'stack-brackets', { brackets: '{[()]}' },
-  () => {
-    const tokens = ['A', '+', 'B', '*', 'C', '-', 'D'];
+  syCode, 'expression', { text: 'A+B*C-D' },
+  (input) => {
+    const raw = (input.text ?? 'A+B*C-D').toUpperCase().replace(/[^A-Z0-9+\-*/() ]/g, '').trim() || 'A+B*C-D';
+    const tokens = raw.includes(' ') ? raw.split(/\s+/).filter(Boolean) : (raw.match(/[A-Z]+|\d+|[+\-*/()]/g) ?? ['A', '+', 'B', '*', 'C']);
     const prec: Record<string, number> = { '+': 1, '-': 1, '*': 2, '/': 2 };
     const ops: string[] = []; const out: string[] = [];
     const rec = createTraceRecorder('stack-queue', syCode);
+    let asked = false;
     for (let i = 0; i < tokens.length; i++) {
       const t = tokens[i];
-      if (!prec[t]) out.push(t);
-      else {
+      if (t === '(') {
+        ops.push(t);
+      } else if (t === ')') {
+        while (ops.length && ops[ops.length - 1] !== '(') out.push(ops.pop()!);
+        if (ops.length && ops[ops.length - 1] === '(') ops.pop();
+      } else if (!prec[t]) {
+        out.push(t);
+      } else {
         while (ops.length && prec[ops[ops.length - 1]] >= prec[t]) out.push(ops.pop()!);
         ops.push(t);
       }
+      const askNow = !asked && (prec[t] !== undefined || i === tokens.length - 1);
+      if (askNow) asked = true;
       rec.push({
-        graphState: { nodes: [], edges: [], queueOrStack: ops }, activePointers: { i }, line: prec[t] ? 6 : 4, swp: 1,
-        variables: { stream: tokens.join(''), token: t, output: out.join(' '), opsStack: ops.join(' ') },
+        graphState: { nodes: [], edges: [], queueOrStack: ops }, activePointers: { i }, highlights: [{ id: i, role: prec[t] ? 'active' : 'sorted' }], line: prec[t] ? 6 : 4, swp: 1,
+        variables: { stream: tokens.join(' '), token: t, output: out.join(' '), opsStack: ops.join(' ') || 'empty' },
         narration: `Token '${t}': output = "${out.join(' ')}", ops = [${ops.join(' ')}].`,
-        gameStep: i === 3 ? { instruction: `Infix A+B*C: when '*' arrives with '+' on stack, does '*' pop '+'?`, type: 'choose-option', targets: [], options: [{ id: 'no', label: 'No — * has higher precedence' }, { id: 'yes', label: 'Yes — pop + first' }], correctOptionId: 'no', hint: 'Only pop operators with >= precedence than the incoming one.', xpReward: 30 } : undefined,
+        gameStep: askNow ? { instruction: `Infix Shunting-Yard: when '*' arrives with '+' on stack, does '*' pop '+'?`, type: 'choose-option', targets: [], options: [{ id: 'no', label: 'No — * has higher precedence' }, { id: 'yes', label: 'Yes — pop + first' }], correctOptionId: 'no', hint: 'Only pop operators with >= precedence than the incoming one.', xpReward: 30 } : undefined,
       });
     }
     while (ops.length) out.push(ops.pop()!);
-    rec.push({ graphState: { nodes: [], edges: [], queueOrStack: [] }, line: 8, variables: { stream: tokens.join(''), postfix: out.join(' ') }, narration: `Shunting-Yard complete! Postfix: ${out.join(' ')}.` });
+    rec.push({ graphState: { nodes: [], edges: [], queueOrStack: [] }, line: 8, variables: { stream: tokens.join(' '), postfix: out.join(' ') }, narration: `Shunting-Yard complete! Postfix: ${out.join(' ')}.` });
     return rec.getFrames();
   }
 );
@@ -278,24 +312,37 @@ const pfCode = makeCodeMap(
 );
 const postfixEval = buildEngine(
   { catalogNumber: 68, id: 'postfix-evaluation', name: 'Postfix Expression Evaluation', category: CAT, difficulty: 'Beginner', timeComplexity: { best: 'O(n)', average: 'O(n)', worst: 'O(n)' }, spaceComplexity: 'O(n)', visualType: 'stack-queue', gameModeTitle: 'RPN Evaluator', tags: ['rpn', 'stack', 'evaluator'], summary: 'Evaluates Reverse Polish Notation expressions cleanly left-to-right without parentheses or precedence rules.', pseudocode: ['number → push onto stack', 'operator → pop b, pop a, push (a op b)'] },
-  pfCode, 'stack-brackets', { brackets: '{[()]}' },
-  () => {
-    const tokens = ['5', '3', '2', '*', '+'];
+  pfCode, 'expression', { text: '5 3 2 * +' },
+  (input) => {
+    const raw = (input.text ?? '5 3 2 * +').trim();
+    const parsed = raw.split(/\s+/).filter((t) => /^\d+$/.test(t) || /^[+\-*/]$/.test(t));
+    const tokens = parsed.length >= 3 && parsed.some((t) => /^[+\-*/]$/.test(t)) ? parsed : ['5', '3', '2', '*', '+'];
     const st: number[] = []; const rec = createTraceRecorder('stack-queue', pfCode);
+    let asked = false;
     for (let i = 0; i < tokens.length; i++) {
       const t = tokens[i];
-      if (/^\d+$/.test(t)) st.push(Number(t));
-      else {
+      let note = '';
+      if (/^\d+$/.test(t)) {
+        st.push(Number(t));
+        note = `Pushed operand ${t} → stack = [${st.join(', ')}].`;
+      } else if (st.length >= 2) {
         const b = st.pop()!, a = st.pop()!;
-        const r = t === '+' ? a + b : t === '*' ? a * b : a - b;
+        const r = t === '+' ? a + b : t === '*' ? a * b : t === '/' ? (b !== 0 ? Math.trunc(a / b) : 0) : a - b;
         st.push(r);
+        note = `Popped ${a} and ${b}, applied '${t}' → pushed ${r}.`;
+      } else {
+        note = `Insufficient operands for '${t}'; skipped.`;
       }
+      const isOp = !/^\d+$/.test(t);
+      const askNow = !asked && isOp;
+      if (askNow) asked = true;
       rec.push({
-        graphState: { nodes: [], edges: [], queueOrStack: st.map(String) }, activePointers: { i }, line: /^\d+$/.test(t) ? 4 : 5, swp: 1,
-        variables: { stream: tokens.join(''), token: t, stack: `[${st.join(', ')}]` }, narration: `Processed '${t}' → stack = [${st.join(', ')}].`,
-        gameStep: i === 3 ? { instruction: `Evaluating "5 3 2 * +": after popping 2 and 3 for '*', what is pushed?`, type: 'choose-option', targets: [], options: [{ id: '6', label: '6' }, { id: '5', label: '5' }], correctOptionId: '6', hint: '3 * 2 = 6, leaving stack [5, 6].', xpReward: 25 } : undefined,
+        graphState: { nodes: [], edges: [], queueOrStack: st.map(String) }, activePointers: { i }, highlights: [{ id: i, role: isOp ? 'active' : 'sorted' }], line: isOp ? 5 : 4, swp: 1,
+        variables: { stream: tokens.join(' '), token: t, stack: `[${st.join(', ')}]` }, narration: note,
+        gameStep: askNow ? { instruction: `When evaluating an operator '${t}', which operand pops first from the stack?`, type: 'choose-option', targets: [], options: [{ id: 'b', label: 'Right operand (b)' }, { id: 'a', label: 'Left operand (a)' }], correctOptionId: 'b', hint: 'Top of stack is the most recently pushed right operand (a op b).', xpReward: 25 } : undefined,
       });
     }
+    rec.push({ graphState: { nodes: [], edges: [], queueOrStack: st.map(String) }, line: 6, variables: { stream: tokens.join(' '), result: st[st.length - 1] ?? 0 }, narration: `Evaluation complete! Final result = ${st[st.length - 1] ?? 0}.` });
     return rec.getFrames();
   }
 );
