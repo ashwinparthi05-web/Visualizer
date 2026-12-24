@@ -743,11 +743,140 @@ html[data-theme='dark'] .cm-speech-name {
   color: #7fd8ff;
 }
 
+/* Pure vector cartoon crew SVG styling */
+.cm-crew-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(2px 3px 0 rgba(28, 33, 41, 0.22));
+  transition: filter 220ms ease;
+}
+
+html[data-theme='dark'] .cm-crew-svg {
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--cm-accent, #7fd8ff) 36%, transparent));
+}
+
+.cm-mascot--interactive:hover .cm-crew-svg {
+  filter: drop-shadow(3px 5px 0 rgba(28, 33, 41, 0.28)) brightness(1.04);
+}
+
+html[data-theme='dark'] .cm-mascot--interactive:hover .cm-crew-svg {
+  filter: drop-shadow(0 0 13px color-mix(in srgb, var(--cm-accent, #7fd8ff) 62%, transparent)) brightness(1.06);
+}
+
+/* Expressive SVG sub-part cartoon animations */
+.cm-part-blink { animation: cm-svg-blink 3.8s ease-in-out infinite; }
+@keyframes cm-svg-blink {
+  0%, 88%, 100% { transform: scaleY(1); }
+  93% { transform: scaleY(0.12); }
+}
+
+.cm-part-spin { animation: cm-svg-spin 5.4s linear infinite; }
+.cm-mascot--interactive:hover .cm-part-spin { animation-duration: 1.1s; }
+@keyframes cm-svg-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.cm-part-bob { animation: cm-svg-bob 2.6s ease-in-out infinite; }
+@keyframes cm-svg-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.4px); }
+}
+
+.cm-part-tail { animation: cm-svg-tail 2.4s ease-in-out infinite; }
+.cm-mascot--interactive:hover .cm-part-tail { animation-duration: 0.7s; }
+@keyframes cm-svg-tail {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(10deg); }
+}
+
+.cm-part-ear-l { animation: cm-svg-ear-l 4.2s ease-in-out infinite; }
+.cm-part-ear-r { animation: cm-svg-ear-r 4.6s ease-in-out 0.6s infinite; }
+@keyframes cm-svg-ear-l {
+  0%, 84%, 100% { transform: rotate(0deg); }
+  89% { transform: rotate(-9deg); }
+  94% { transform: rotate(3deg); }
+}
+@keyframes cm-svg-ear-r {
+  0%, 82%, 100% { transform: rotate(0deg); }
+  87% { transform: rotate(9deg); }
+  93% { transform: rotate(-3deg); }
+}
+
+.cm-part-cat-stack { animation: cm-svg-cat-bal 3.8s ease-in-out infinite; }
+.cm-mascot--stackcat:hover .cm-part-cat-stack { animation-duration: 0.85s; }
+@keyframes cm-svg-cat-bal {
+  0%, 100% { transform: rotate(4deg); }
+  50% { transform: rotate(-4deg); }
+}
+
+.cm-part-top-pop { animation: cm-svg-top-pop 3.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+@keyframes cm-svg-top-pop {
+  0%, 52%, 100% { transform: translateY(0) rotate(0deg); }
+  62% { transform: translateY(-7px) rotate(-7deg); }
+  74% { transform: translateY(-5px) rotate(5deg); }
+  84% { transform: translateY(1px) scale(1.06, 0.9); }
+}
+
+.cm-part-wing-l { animation: cm-svg-wing-l 3.6s ease-in-out infinite; }
+.cm-part-wing-r { animation: cm-svg-wing-r 3.6s ease-in-out infinite; }
+.cm-mascot--bigoowl:hover .cm-part-wing-l,
+.cm-mascot--bigoowl:hover .cm-part-wing-r { animation-duration: 0.7s; }
+@keyframes cm-svg-wing-l {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  80% { transform: rotate(12deg); }
+  90% { transform: rotate(-5deg); }
+}
+@keyframes cm-svg-wing-r {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  80% { transform: rotate(-12deg); }
+  90% { transform: rotate(5deg); }
+}
+
+.cm-part-crown { animation: cm-svg-crown 2.9s ease-in-out infinite; }
+@keyframes cm-svg-crown {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(3deg) translateY(-1.8px); }
+}
+
+.cm-part-glow { animation: cm-svg-glow 2s ease-in-out infinite; }
+@keyframes cm-svg-glow {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+.cm-part-spark { animation: cm-svg-spark 1.5s ease-in-out infinite; }
+@keyframes cm-svg-spark {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.cm-owl-glyph-svg {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cm-rig--bytebot,
   .cm-rig--nodefox,
   .cm-rig--stackcat,
   .cm-rig--bigoowl,
+  .cm-part-blink,
+  .cm-part-spin,
+  .cm-part-bob,
+  .cm-part-tail,
+  .cm-part-ear-l,
+  .cm-part-ear-r,
+  .cm-part-cat-stack,
+  .cm-part-top-pop,
+  .cm-part-wing-l,
+  .cm-part-wing-r,
+  .cm-part-crown,
+  .cm-part-glow,
+  .cm-part-spark,
   .cm-bot-scanline,
   .cm-bot-antenna-pulse,
   .cm-bot-crown,

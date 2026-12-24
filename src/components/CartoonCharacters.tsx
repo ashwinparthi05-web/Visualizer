@@ -1,10 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import bytebotImg from '../assets/mascot-bytebot.png';
-import nodefoxImg from '../assets/mascot-nodefox.png';
-import stackcatImg from '../assets/mascot-stackcat.png';
-import bigoowlImg from '../assets/mascot-bigoowl.png';
 import { useTheme } from '../context/ThemeContext';
 import { themeSurface } from '../utils/themeColor';
+import { BlueprintCrewArt } from './mascots/crewArtBlueprint';
+import { ComicCrewArt } from './mascots/crewArtComic';
 import './cartoonMascots.css';
 
 export type MascotKind = 'bytebot' | 'nodefox' | 'stackcat' | 'bigoowl';
@@ -21,54 +19,84 @@ interface MascotProps {
 const MASCOT_META: Record<
   MascotKind,
   {
-    label: string;
-    img: string;
-    accent: string;
-    quips: readonly string[];
+    lightLabel: string;
+    darkLabel: string;
+    lightAccent: string;
+    darkAccent: string;
+    lightQuips: readonly string[];
+    darkQuips: readonly string[];
   }
 > = {
   bytebot: {
-    label: 'ByteBot — Eager Rookie Engineer',
-    img: bytebotImg,
-    accent: '#7ff0a8',
-    quips: [
-      'Beep boop — O(1)!',
-      'Let’s trace it!',
-      'Zero bugs today!',
-      'Compiling hype...',
+    lightLabel: 'ByteBot — Clockwork Explorer Bot',
+    darkLabel: 'ByteBot — Cyber-Coil Lab Prototype',
+    lightAccent: '#e6a832',
+    darkAccent: '#7fd8ff',
+    lightQuips: [
+      'Onward to O(1)!',
+      'Wound up & ready!',
+      'Check the map!',
+      'Beep boop — tally ho!',
+    ],
+    darkQuips: [
+      'Coil charged — O(1)!',
+      'Signal locked!',
+      'Voltage optimal!',
+      'Compiling sparks...',
     ],
   },
   nodefox: {
-    label: 'NodeFox — Street-Smart Graph Scout',
-    img: nodefoxImg,
-    accent: '#5bc8b8',
-    quips: [
-      'Shortest path!',
-      'Mark visited!',
-      'BFS > guessing',
-      'Follow the edge!',
+    lightLabel: 'NodeFox — Scout Cartographer Fox',
+    darkLabel: 'NodeFox — Hologram Telemetry Fox',
+    lightAccent: '#e67a3e',
+    darkAccent: '#5ce1c6',
+    lightQuips: [
+      'Map says BFS!',
+      'X marks the node!',
+      'Follow the trail!',
+      'Shortest route found!',
+    ],
+    darkQuips: [
+      'Radar says BFS!',
+      'Vertex pinged!',
+      'Vector lock!',
+      'Zero cycles detected!',
     ],
   },
   stackcat: {
-    label: 'StackCat — Chill LIFO Acrobat',
-    img: stackcatImg,
-    accent: '#f472b6',
-    quips: [
-      'LIFO life.',
-      'No overflow pls.',
+    lightLabel: 'StackCat — Pancake-Balancing Tabby',
+    darkLabel: 'StackCat — Quantum Lab Cat',
+    lightAccent: '#b5a7c9',
+    darkAccent: '#b9a8ff',
+    lightQuips: [
+      'Pancake LIFO!',
+      'Steady paws!',
       'Purr-fect push!',
       'Pop goes top!',
     ],
+    darkQuips: [
+      'Quantum LIFO!',
+      'Slabs levitating.',
+      'No stack overflow!',
+      'Pop plasma top!',
+    ],
   },
   bigoowl: {
-    label: 'Big-O Owl — Wise Deadpan Professor',
-    img: bigoowlImg,
-    accent: '#f2b84b',
-    quips: [
+    lightLabel: 'Big-O Owl — Storyteller Professor Owl',
+    darkLabel: 'Big-O Owl — Mad-Lab Optical Owl',
+    lightAccent: '#5e8ec2',
+    darkAccent: '#f2b84b',
+    lightQuips: [
+      'Check the legend!',
       'Beat O(n²)?',
-      'Prove it!',
       'Time × Space',
       'Hoo needs brute force?',
+    ],
+    darkQuips: [
+      'Check the equation!',
+      'O(log n) verified!',
+      'Optics calibrated!',
+      'Theorem proven!',
     ],
   },
 };
@@ -88,7 +116,12 @@ const LiveMascotBase: React.FC<{
   float = true,
   interactive,
 }) => {
+  const { isDark } = useTheme();
   const meta = MASCOT_META[kind];
+  const label = isDark ? meta.darkLabel : meta.lightLabel;
+  const accent = isDark ? meta.darkAccent : meta.lightAccent;
+  const quips = isDark ? meta.darkQuips : meta.lightQuips;
+
   const isInteractive = interactive ?? size >= 36;
   const showDetailFx = size >= 40;
   const rootRef = useRef<HTMLSpanElement | null>(null);
@@ -142,7 +175,7 @@ const LiveMascotBase: React.FC<{
       node.classList.add(cls);
     }
 
-    const nextText = meta.quips[quipIndexRef.current % meta.quips.length];
+    const nextText = quips[quipIndexRef.current % quips.length];
     quipIndexRef.current += 1;
     setBurstNonce((n) => n + 1);
     setQuip((prev) => ({ text: nextText, nonce: (prev?.nonce ?? 0) + 1 }));
@@ -153,7 +186,7 @@ const LiveMascotBase: React.FC<{
     quipTimerRef.current = window.setTimeout(() => {
       setQuip(null);
     }, 2200);
-  }, [isInteractive, kind, meta.quips]);
+  }, [isInteractive, kind, quips]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLSpanElement>) => {
@@ -171,8 +204,8 @@ const LiveMascotBase: React.FC<{
       ref={rootRef}
       role={isInteractive ? 'button' : 'img'}
       tabIndex={isInteractive ? 0 : undefined}
-      aria-label={meta.label}
-      title={isInteractive ? `${meta.label} — hover & click!` : meta.label}
+      aria-label={label}
+      title={isInteractive ? `${label} — hover & click!` : label}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onClick={triggerPersonality}
@@ -181,7 +214,7 @@ const LiveMascotBase: React.FC<{
         {
           width: size,
           height: size,
-          '--cm-accent': meta.accent,
+          '--cm-accent': accent,
         } as React.CSSProperties
       }
       className={`cm-mascot cm-mascot--${kind} ${
@@ -194,155 +227,19 @@ const LiveMascotBase: React.FC<{
             {/* Contact shadow */}
             <span className="cm-mascot-shadow" aria-hidden="true" />
 
-            {/* Realistic 3D figurine base */}
-            <img
-              src={meta.img}
-              alt=""
-              draggable={false}
-              className="cm-mascot-img"
-              width={size}
-              height={size}
-            />
-
-            {/* Per-character LIVE animated overlays */}
-            {kind === 'bytebot' && (
-              <>
-                <span className="cm-bot-visor" aria-hidden="true">
-                  <span className="cm-bot-scanline" />
-                </span>
-                {showDetailFx && (
-                  <>
-                    <span className="cm-bot-antenna-pulse" aria-hidden="true" />
-                    <span
-                      className="cm-bot-antenna-pulse cm-bot-antenna-pulse--delayed"
-                      aria-hidden="true"
-                    />
-                    <span className="cm-bot-bit cm-bot-bit--1" aria-hidden="true">
-                      1
-                    </span>
-                    <span className="cm-bot-bit cm-bot-bit--2" aria-hidden="true">
-                      0
-                    </span>
-                  </>
-                )}
-                {crowned && (
-                  <svg
-                    viewBox="0 0 40 28"
-                    className="cm-bot-crown"
-                    aria-hidden="true"
-                  >
-                    <defs>
-                      <linearGradient id="cm-crown-gold" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#fff099" />
-                        <stop offset="55%" stopColor="#f5c03b" />
-                        <stop offset="100%" stopColor="#c98818" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M4 23 L6 7 L14 15 L20 4 L26 15 L34 7 L36 23 Z"
-                      fill="url(#cm-crown-gold)"
-                      stroke="#1f1d2b"
-                      strokeWidth="2.4"
-                      strokeLinejoin="round"
-                    />
-                    <rect
-                      x="5"
-                      y="20"
-                      width="30"
-                      height="5"
-                      rx="2"
-                      fill="#e3a724"
-                      stroke="#1f1d2b"
-                      strokeWidth="2"
-                    />
-                    <circle cx="20" cy="14" r="2.7" fill="#f43f5e" stroke="#1f1d2b" strokeWidth="1.2" />
-                    <circle cx="19" cy="13" r="0.9" fill="#ffffff" />
-                  </svg>
-                )}
-              </>
-            )}
-
-            {kind === 'nodefox' && (
-              <svg
-                viewBox="0 0 48 44"
-                className="cm-fox-graph"
-                aria-hidden="true"
-              >
-                <line x1="12" y1="30" x2="34" y2="13" className="cm-fox-edge" />
-                {showDetailFx && (
-                  <>
-                    <line x1="34" y1="13" x2="37" y2="33" className="cm-fox-edge" />
-                    <line x1="12" y1="30" x2="37" y2="33" className="cm-fox-edge" />
-                  </>
-                )}
-                {/* Live traveling BFS packet dot */}
-                <circle r="2.6" fill="#ffd84d" stroke="#1f1d2b" strokeWidth="1">
-                  <animateMotion
-                    dur="2.4s"
-                    repeatCount="indefinite"
-                    path={
-                      showDetailFx
-                        ? 'M12,30 L34,13 L37,33 Z'
-                        : 'M12,30 L34,13 L12,30'
-                    }
-                  />
-                </circle>
-                <circle
-                  cx="12"
-                  cy="30"
-                  r="5.2"
-                  fill="#ffd84d"
-                  stroke="#1f1d2b"
-                  strokeWidth="2"
-                  className="cm-fox-node cm-fox-node--a"
-                />
-                <circle
-                  cx="34"
-                  cy="13"
-                  r="6"
-                  fill="#8fe3a8"
-                  stroke="#1f1d2b"
-                  strokeWidth="2"
-                  className="cm-fox-node cm-fox-node--b"
-                />
-                <circle cx="32.4" cy="11.2" r="1.4" fill="#ffffff" opacity="0.85" />
-                {showDetailFx && (
-                  <circle
-                    cx="37"
-                    cy="33"
-                    r="4.6"
-                    fill="#8ecbff"
-                    stroke="#1f1d2b"
-                    strokeWidth="2"
-                    className="cm-fox-node cm-fox-node--c"
-                  />
-                )}
-              </svg>
-            )}
-
-            {kind === 'stackcat' && (
-              <span className="cm-cat-stack" aria-hidden="true">
-                <span className="cm-stack-block cm-stack-block--1" />
-                <span className="cm-stack-block cm-stack-block--2" />
-                <span className="cm-stack-block cm-stack-block--3" />
-              </span>
-            )}
-
-            {kind === 'bigoowl' && (
-              <>
-                <span className="cm-owl-lens cm-owl-lens--left" aria-hidden="true" />
-                <span className="cm-owl-lens cm-owl-lens--right" aria-hidden="true" />
-                {showDetailFx && (
-                  <>
-                    <span className="cm-owl-glyph cm-owl-glyph--1" aria-hidden="true">
-                      O(1)
-                    </span>
-                    <span className="cm-owl-glyph cm-owl-glyph--2" aria-hidden="true">
-                      log n
-                    </span>
-                  </>
-                )}
-              </>
+            {/* Dual-mode pure vector cartoon character (zero broken PNGs!) */}
+            {isDark ? (
+              <BlueprintCrewArt
+                kind={kind}
+                crowned={crowned}
+                showDetailFx={showDetailFx}
+              />
+            ) : (
+              <ComicCrewArt
+                kind={kind}
+                crowned={crowned}
+                showDetailFx={showDetailFx}
+              />
             )}
 
             {/* Click radial burst ring */}
@@ -357,7 +254,7 @@ const LiveMascotBase: React.FC<{
         </span>
       </span>
 
-      {/* Interactive witty quip bubble */}
+      {/* Interactive theme-matched witty quip bubble */}
       {quip && (
         <span key={`q-${quip.nonce}`} className="cm-quip-bubble" role="status">
           {quip.text}
@@ -367,7 +264,7 @@ const LiveMascotBase: React.FC<{
   );
 };
 
-/** ByteBot — Cheerful realistic 3D robot buddy with OLED visor scan & antenna pulse */
+/** ByteBot — Clockwork Explorer (Light) / Cyber-Coil Prototype (Dark) */
 export const ByteBot: React.FC<MascotProps> = ({
   size = 64,
   className = '',
@@ -385,7 +282,7 @@ export const ByteBot: React.FC<MascotProps> = ({
   />
 );
 
-/** NodeFox — Clever realistic 3D fox scout with live pulsing graph constellation */
+/** NodeFox — Scout Cartographer (Light) / Hologram Telemetry Fox (Dark) */
 export const NodeFox: React.FC<MascotProps> = ({
   size = 64,
   className = '',
@@ -401,7 +298,7 @@ export const NodeFox: React.FC<MascotProps> = ({
   />
 );
 
-/** StackCat — Chill realistic 3D lilac cat balancing live animated LIFO blocks */
+/** StackCat — Pancake-Balancing Tabby (Light) / Quantum Lab Cat (Dark) */
 export const StackCat: React.FC<MascotProps> = ({
   size = 64,
   className = '',
@@ -417,7 +314,7 @@ export const StackCat: React.FC<MascotProps> = ({
   />
 );
 
-/** BigOOwl — Wise realistic 3D professor owl with sweeping spectacles glint & Big-O glyphs */
+/** BigOOwl — Storyteller Professor (Light) / Mad-Lab Optical Owl (Dark) */
 export const BigOOwl: React.FC<MascotProps> = ({
   size = 64,
   className = '',
