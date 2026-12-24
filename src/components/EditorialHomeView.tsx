@@ -102,15 +102,15 @@ export const EditorialHomeView: React.FC<EditorialHomeViewProps> = ({
             </div>
 
             {/* Playful Mascot Crew Strip */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <div className="inline-flex items-center -space-x-2">
-                <ByteBot size={48} crowned={totalXp >= 150} />
-                <NodeFox size={46} />
-                <StackCat size={46} />
-                <BigOOwl size={46} />
+            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <div className="inline-flex items-end gap-4 pr-2">
+                <ByteBot size={60} crowned={totalXp >= 150} />
+                <NodeFox size={58} />
+                <StackCat size={58} />
+                <BigOOwl size={58} />
               </div>
               <div className="text-xs font-mono font-bold text-[#4a4760]">
-                Meet <b className="text-[#1f1d2b]">ByteBot, NodeFox, StackCat &amp; Big-O Owl</b> — your study crew!
+                Meet <b className="text-[#1f1d2b]">ByteBot, NodeFox, StackCat &amp; Big-O Owl</b> — hover or click your study crew!
               </div>
             </div>
 
@@ -369,11 +369,11 @@ export const EditorialHomeView: React.FC<EditorialHomeViewProps> = ({
 
         {/* ===== FOOTER ===== */}
         <footer className="card p-6 bg-[#fff4c2] text-center space-y-3 mb-6">
-          <div className="flex items-center justify-center gap-2">
-            <ByteBot size={40} float={false} crowned={totalXp >= 150} />
-            <NodeFox size={38} float={false} />
-            <StackCat size={38} float={false} />
-            <BigOOwl size={38} float={false} />
+          <div className="flex items-end justify-center gap-5 pt-3">
+            <ByteBot size={48} float={false} crowned={totalXp >= 150} />
+            <NodeFox size={46} float={false} />
+            <StackCat size={46} float={false} />
+            <BigOOwl size={46} float={false} />
           </div>
           <p className="font-hand text-2xl text-[#1f1d2b]">
             “Consistency is the real algorithm. Brute force first, then optimize. Think out loud, and have fun!” 🚀

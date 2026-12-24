@@ -1,16 +1,9 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  BookOpen,
-  Box,
   Code2,
-  FileText,
-  FlaskConical,
-  Gamepad2,
   Keyboard,
-  LayoutGrid,
   Menu,
   Moon,
-  PenTool,
   Sun,
   Trophy,
   Volume2,
@@ -20,6 +13,7 @@ import {
 import { useTheme } from '../context/ThemeContext';
 import { AppMode } from '../types/trace';
 import { AlgoQuestLogo } from './AlgoQuestLogo';
+import { NavTabIcon } from './NavTabIcon';
 
 interface TopNavProps {
   mode: AppMode;
@@ -35,16 +29,18 @@ interface TopNavProps {
 const NAV_ITEMS: Array<{
   id: AppMode;
   label: string;
-  Icon: React.ComponentType<{ className?: string }>;
-  iconMotion: 'hop' | 'wiggle';
+  lightHoverBg: string;
+  lightDot: string;
+  darkAccent: string;
+  tiltDeg: string;
 }> = [
-  { id: 'topics', label: 'Topics', Icon: BookOpen, iconMotion: 'hop' },
-  { id: 'lab', label: 'Labs', Icon: FlaskConical, iconMotion: 'wiggle' },
-  { id: 'studio', label: 'Studio', Icon: PenTool, iconMotion: 'wiggle' },
-  { id: 'games', label: 'Play', Icon: Gamepad2, iconMotion: 'wiggle' },
-  { id: 'patterns', label: 'Patterns', Icon: LayoutGrid, iconMotion: 'hop' },
-  { id: 'oops', label: 'OOPs', Icon: Box, iconMotion: 'hop' },
-  { id: 'cheatsheet', label: 'Sheet', Icon: FileText, iconMotion: 'wiggle' },
+  { id: 'topics', label: 'Topics', lightHoverBg: '#F7E5BC', lightDot: '#E6A832', darkAccent: '#7FD8FF', tiltDeg: '-1.6deg' },
+  { id: 'lab', label: 'Labs', lightHoverBg: '#D3E3E3', lightDot: '#5B8A8C', darkAccent: '#5CE1C6', tiltDeg: '1.5deg' },
+  { id: 'studio', label: 'Studio', lightHoverBg: '#F2D2C6', lightDot: '#D16A4C', darkAccent: '#FF9466', tiltDeg: '-1.4deg' },
+  { id: 'games', label: 'Play', lightHoverBg: '#EAE4F2', lightDot: '#8B6FB0', darkAccent: '#C4B5FD', tiltDeg: '1.8deg' },
+  { id: 'patterns', label: 'Patterns', lightHoverBg: '#DFE9EE', lightDot: '#4E7D96', darkAccent: '#7FD8FF', tiltDeg: '-1.5deg' },
+  { id: 'oops', label: 'OOPs', lightHoverBg: '#F5DFCD', lightDot: '#D98E5C', darkAccent: '#F2B84B', tiltDeg: '1.6deg' },
+  { id: 'cheatsheet', label: 'Sheet', lightHoverBg: '#F8ECD0', lightDot: '#B08938', darkAccent: '#A8E6CF', tiltDeg: '-1.3deg' },
 ];
 
 /** Vintage blueprint lab flask & gear chalk mark (Dark Mode) */
@@ -101,6 +97,7 @@ export const TopNav: React.FC<TopNavProps> = ({
     height: number;
     visible: boolean;
   }>({ left: 0, top: 0, width: 0, height: 0, visible: false });
+  const [stampTick, setStampTick] = useState(0);
 
   useEffect(() => {
     if (totalXp > prevXpRef.current) {
@@ -119,7 +116,14 @@ export const TopNav: React.FC<TopNavProps> = ({
     [mode]
   );
 
-  const activeTabId = NAV_ITEMS.find((item) => isNavActive(item.id))?.id ?? null;
+  const activeTabItem = NAV_ITEMS.find((item) => isNavActive(item.id)) ?? null;
+  const activeTabId = activeTabItem?.id ?? null;
+
+  useEffect(() => {
+    if (activeTabId) {
+      setStampTick((t) => t + 1);
+    }
+  }, [activeTabId]);
 
   const measureIndicator = useCallback(() => {
     const activeEl = activeTabId ? tabRefs.current[activeTabId] : null;
@@ -209,38 +213,60 @@ export const TopNav: React.FC<TopNavProps> = ({
         </button>
       </div>
 
-      {/* Center: 7-Tab Navigation with Sliding Spring Indicator */}
+      {/* Center: 7-Tab Navigation with Dual-Mode Unique Per-Tab Animations */}
       <nav
         ref={navRef}
         aria-label="Primary navigation"
-        className="hidden lg:flex relative items-center gap-1.5"
+        data-theme-mode={isDark ? 'dark' : 'light'}
+        className={`nav-region hidden lg:flex relative items-center gap-1 xl:gap-1.5 ${
+          isDark ? 'nav-region--dark rounded-[8px] px-1.5 py-1' : 'nav-region--light'
+        }`}
+        style={
+          activeTabItem
+            ? ({ '--active-dark-accent': activeTabItem.darkAccent } as React.CSSProperties)
+            : undefined
+        }
       >
-        {/* Sliding GPU-composited active indicator pill */}
+        {/* Blueprint drafting rail chrome (Dark Mode only) */}
+        {isDark && (
+          <>
+            <span aria-hidden="true" className="nav-rail-trace pointer-events-none absolute bottom-0 left-2 right-2 h-[1px]" />
+            <span aria-hidden="true" className="pointer-events-none absolute -top-[1px] -left-[1px] w-2 h-2 border-t border-l border-[#7FD8FF]/70 rounded-tl-[4px]" />
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-[1px] -right-[1px] w-2 h-2 border-b border-r border-[#7FD8FF]/70 rounded-br-[4px]" />
+          </>
+        )}
+
+        {/* Sliding GPU-composited active indicator pill (elastic comic stamp vs damped blueprint reticle) */}
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute left-0 top-0 z-0 ${
-            isDark
-              ? 'rounded-[5px] bg-[#133154] border border-[#7FD8FF] shadow-[0_0_12px_rgba(127,216,255,0.25)]'
-              : 'rounded-[9px_11px_9px_10px] bg-[#E6A832] border-2 border-[#1C2129] shadow-[2px_2px_0_#1C2129]'
+          className={`nav-active-pill pointer-events-none absolute left-0 top-0 z-0 ${
+            isDark ? 'nav-active-pill--dark rounded-[5px]' : 'nav-active-pill--light rounded-[10px_12px_9px_11px]'
           }`}
           style={{
             transform: `translate3d(${indicatorStyle.left}px, ${indicatorStyle.top}px, 0)`,
             width: `${indicatorStyle.width}px`,
             height: `${indicatorStyle.height}px`,
             opacity: indicatorStyle.visible ? 1 : 0,
-            transition:
-              'transform 320ms cubic-bezier(0.22, 1.15, 0.36, 1), width 320ms cubic-bezier(0.22, 1.15, 0.36, 1), opacity 180ms ease',
+            transition: isDark
+              ? 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease'
+              : 'transform 420ms cubic-bezier(0.34, 1.48, 0.56, 1), width 360ms cubic-bezier(0.34, 1.38, 0.56, 1), opacity 180ms ease',
           }}
         >
+          <span
+            key={`${isDark ? 'bp' : 'cm'}-${stampTick}`}
+            className={`block w-full h-full relative overflow-hidden ${
+              isDark ? 'nav-active-pill-inner--dark rounded-[4px]' : 'nav-active-pill-inner--light rounded-[8px_10px_7px_9px]'
+            }`}
+          />
           {isDark && (
             <>
-              <span className="absolute -top-0.5 -left-0.5 w-1.5 h-1.5 border-t border-l border-[#7FD8FF]" />
-              <span className="absolute -bottom-0.5 -right-0.5 w-1.5 h-1.5 border-b border-r border-[#7FD8FF]" />
+              <span className="nav-reticle-corner absolute -top-0.5 -left-0.5 w-1.5 h-1.5 border-t-[1.5px] border-l-[1.5px]" />
+              <span className="nav-reticle-corner absolute -bottom-0.5 -right-0.5 w-1.5 h-1.5 border-b-[1.5px] border-r-[1.5px]" />
             </>
           )}
         </span>
 
-        {NAV_ITEMS.map(({ id, label, Icon, iconMotion }) => {
+        {NAV_ITEMS.map(({ id, label, lightHoverBg, lightDot, darkAccent, tiltDeg }, idx) => {
           const active = isNavActive(id);
           return (
             <button
@@ -250,23 +276,40 @@ export const TopNav: React.FC<TopNavProps> = ({
               }}
               type="button"
               data-active={active ? 'true' : 'false'}
+              data-tab={id}
               onClick={() => onModeChange(id)}
-              className={`nav-tab-btn relative z-10 px-3 py-1.5 text-[12.5px] font-semibold transition-all duration-150 whitespace-nowrap flex items-center gap-1.5 ${
-                active
-                  ? isDark
-                    ? 'rounded-[5px] border border-transparent text-[#EAF4FF]'
-                    : 'rounded-[9px_11px_9px_10px] border-2 border-transparent text-[#1C2129]'
-                  : isDark
-                  ? 'rounded-[5px] border border-transparent text-[#9FB9D3] hover:text-[#EAF4FF] hover:border-[#5A87A8]/60 hover:bg-[#132A4A]/70 hover:-translate-y-0.5 active:translate-y-0.5'
-                  : 'rounded-[9px] border-2 border-[#1C2129]/25 bg-[#FFFDF8] text-[#1C2129] hover:border-[#1C2129] hover:bg-[#F7E5BC]/90 hover:-translate-y-0.5 active:translate-y-0.5'
+              style={
+                {
+                  '--tab-idx': idx,
+                  '--tab-light-bg': lightHoverBg,
+                  '--tab-light-dot': lightDot,
+                  '--tab-dark-accent': darkAccent,
+                  '--tab-tilt': tiltDeg,
+                } as React.CSSProperties
+              }
+              className={`nav-tab-btn nav-tab-btn--${id} relative z-10 px-2.5 xl:px-3 py-1.5 text-[12.5px] font-semibold whitespace-nowrap flex items-center gap-1.5 focus:outline-none ${
+                isDark ? 'nav-tab-btn--dark rounded-[5px]' : 'nav-tab-btn--light rounded-[9px]'
               }`}
             >
-              <Icon
-                className={`w-3.5 h-3.5 shrink-0 ${
-                  iconMotion === 'wiggle' ? 'nav-tab-icon-wiggle' : 'nav-tab-icon-hop'
-                }`}
-              />
-              <span>{label}</span>
+              {/* Dark Mode expanding corner crosshair brackets */}
+              {isDark && (
+                <>
+                  <span aria-hidden="true" className="nav-bp-corner nav-bp-tl pointer-events-none" />
+                  <span aria-hidden="true" className="nav-bp-corner nav-bp-tr pointer-events-none" />
+                  <span aria-hidden="true" className="nav-bp-corner nav-bp-bl pointer-events-none" />
+                  <span aria-hidden="true" className="nav-bp-corner nav-bp-br pointer-events-none" />
+                  <span aria-hidden="true" className="nav-bp-sweep pointer-events-none" />
+                  {!active && <span aria-hidden="true" className="nav-bp-led pointer-events-none" />}
+                </>
+              )}
+
+              {/* Light Mode comic ink burst / pastel sheen accent */}
+              {!isDark && !active && (
+                <span aria-hidden="true" className="nav-cm-dot pointer-events-none" />
+              )}
+
+              <NavTabIcon id={id} className="w-[15px] h-[15px] shrink-0" />
+              <span className="nav-tab-label">{label}</span>
             </button>
           );
         })}
@@ -397,17 +440,30 @@ export const TopNav: React.FC<TopNavProps> = ({
               : 'bg-[#F4EFE6] border-b-2 border-[#1C2129] shadow-[0_6px_0_rgba(28,33,41,0.2)]'
           }`}
         >
-          {NAV_ITEMS.map(({ id, label, Icon }) => {
+          {NAV_ITEMS.map(({ id, label, lightHoverBg, lightDot, darkAccent, tiltDeg }, idx) => {
             const active = isNavActive(id);
             return (
               <button
                 key={id}
                 type="button"
+                data-active={active ? 'true' : 'false'}
+                data-tab={id}
                 onClick={() => {
                   onModeChange(id);
                   setMobileMenuOpen(false);
                 }}
-                className={`btn btn-sm justify-start ${
+                style={
+                  {
+                    '--tab-idx': idx,
+                    '--tab-light-bg': lightHoverBg,
+                    '--tab-light-dot': lightDot,
+                    '--tab-dark-accent': darkAccent,
+                    '--tab-tilt': tiltDeg,
+                  } as React.CSSProperties
+                }
+                className={`nav-tab-btn nav-tab-btn--${id} ${
+                  isDark ? 'nav-tab-btn--dark' : 'nav-tab-btn--light'
+                } btn btn-sm justify-start ${
                   active
                     ? isDark
                       ? '!bg-[#133154] !border-[#7FD8FF] !text-[#7FD8FF]'
@@ -415,7 +471,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                     : ''
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <NavTabIcon id={id} className="w-[15px] h-[15px] shrink-0" />
                 <span>{label}</span>
               </button>
             );

@@ -328,19 +328,11 @@ export const PlayHubView: React.FC<PlayHubViewProps> = ({
           </div>
 
           {/* Cute Mini Mascot Squad Strip */}
-          <div className="hidden md:flex items-center -space-x-1.5" aria-hidden="true">
-            <span className="inline-block animate-gentle-float" style={{ animationDelay: '0s' }}>
-              <NodeFox size={30} float={false} />
-            </span>
-            <span className="inline-block animate-gentle-float" style={{ animationDelay: '0.25s' }}>
-              <StackCat size={30} float={false} />
-            </span>
-            <span className="inline-block animate-gentle-float" style={{ animationDelay: '0.5s' }}>
-              <BigOOwl size={30} float={false} />
-            </span>
-            <span className="inline-block animate-gentle-float" style={{ animationDelay: '0.75s' }}>
-              <ByteBot size={30} float={false} crowned={levelInfo.level >= 2} />
-            </span>
+          <div className="hidden md:flex items-end gap-2">
+            <NodeFox size={36} float={false} />
+            <StackCat size={36} float={false} />
+            <BigOOwl size={36} float={false} />
+            <ByteBot size={36} float={false} crowned={levelInfo.level >= 2} />
           </div>
         </div>
 

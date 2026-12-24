@@ -1,0 +1,767 @@
+/* ==========================================================================
+   LIVE STUDIO MASCOTS — ByteBot, NodeFox, StackCat & Big-O Owl
+   Hybrid 3D figurine art + distinct multi-part CSS/SVG live animations,
+   cursor-follow 3D perspective tilt, click reactions, and dual-mode polish.
+   ========================================================================== */
+
+.cm-mascot {
+  --m-rx: 0deg;
+  --m-ry: 0deg;
+  --m-tx: 0px;
+  --m-ty: 0px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: visible;
+  user-select: none;
+  vertical-align: middle;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cm-mascot--interactive {
+  cursor: pointer;
+}
+
+.cm-mascot:focus-visible {
+  outline: 2px solid #e6a832;
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+html[data-theme='dark'] .cm-mascot:focus-visible {
+  outline-color: #7fd8ff;
+}
+
+/* Soft grounded halo / rim light per theme */
+.cm-mascot-tilt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: perspective(260px) translate3d(var(--m-tx), var(--m-ty), 0)
+    rotateX(var(--m-rx)) rotateY(var(--m-ry));
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.cm-mascot--interactive:hover .cm-mascot-tilt {
+  transition-duration: 0.12s;
+}
+
+.cm-mascot-react {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center 82%;
+  will-change: transform;
+}
+
+.cm-mascot-rig {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center 84%;
+  will-change: transform;
+}
+
+.cm-mascot-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(28, 33, 41, 0.22));
+  transition: filter 0.22s ease;
+}
+
+html[data-theme='dark'] .cm-mascot-img {
+  filter: drop-shadow(0 0 7px rgba(127, 216, 255, 0.26))
+    drop-shadow(0 4px 9px rgba(0, 0, 0, 0.5));
+}
+
+.cm-mascot--interactive:hover .cm-mascot-img {
+  filter: drop-shadow(0 6px 10px rgba(28, 33, 41, 0.3)) brightness(1.04);
+}
+
+html[data-theme='dark'] .cm-mascot--interactive:hover .cm-mascot-img {
+  filter: drop-shadow(0 0 11px rgba(127, 216, 255, 0.48))
+    drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55)) brightness(1.05);
+}
+
+/* Soft ambient contact shadow beneath the figurine */
+.cm-mascot-shadow {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 0;
+  height: 10%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(28, 33, 41, 0.26) 0%,
+    rgba(28, 33, 41, 0) 72%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+html[data-theme='dark'] .cm-mascot-shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(127, 216, 255, 0.32) 0%,
+    rgba(127, 216, 255, 0) 72%
+  );
+}
+
+/* ==========================================================================
+   1. BYTEBOT — Eager Rookie Engineer (bouncy servo double-hop + OLED visor)
+   ========================================================================== */
+
+.cm-rig--bytebot {
+  animation: cm-bytebot-idle 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.cm-mascot--calm .cm-rig--bytebot {
+  animation: cm-bytebot-calm 4.2s ease-in-out infinite;
+}
+
+.cm-mascot--bytebot:hover .cm-rig--bytebot {
+  animation: cm-bytebot-hover 0.9s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+@keyframes cm-bytebot-idle {
+  0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  12% { transform: translateY(-4px) scale(0.98, 1.03) rotate(-2deg); }
+  24% { transform: translateY(0.5px) scale(1.03, 0.97) rotate(0.5deg); }
+  36% { transform: translateY(-2.5px) scale(0.99, 1.02) rotate(2.2deg); }
+  48% { transform: translateY(0) scale(1.01, 0.99) rotate(0deg); }
+  72% { transform: translateY(-1px) rotate(-3deg); }
+  86% { transform: translateY(-1px) rotate(1.5deg); }
+}
+
+@keyframes cm-bytebot-calm {
+  0%, 100% { transform: rotate(-1.5deg) translateY(0); }
+  50% { transform: rotate(1.5deg) translateY(-1.2px); }
+}
+
+@keyframes cm-bytebot-hover {
+  0%, 100% { transform: translateY(0) scale(1.04, 0.98) rotate(0deg); }
+  45% { transform: translateY(-6px) scale(0.99, 1.05) rotate(-3deg); }
+}
+
+/* Curved OLED visor live scanline + subtle power pulse */
+.cm-bot-visor {
+  position: absolute;
+  left: 26%;
+  top: 36.5%;
+  width: 48%;
+  height: 27%;
+  border-radius: 34% / 44%;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.cm-bot-scanline {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  height: 28%;
+  background: linear-gradient(
+    to bottom,
+    rgba(104, 240, 220, 0) 0%,
+    rgba(104, 240, 220, 0.42) 50%,
+    rgba(104, 240, 220, 0) 100%
+  );
+  animation: cm-bot-scan 3.4s ease-in-out infinite;
+}
+
+@keyframes cm-bot-scan {
+  0% { top: -36%; opacity: 0; }
+  20% { opacity: 0.75; }
+  62% { top: 108%; opacity: 0; }
+  100% { top: 108%; opacity: 0; }
+}
+
+/* Live pulsing radar rings around antenna bulb */
+.cm-bot-antenna-pulse {
+  position: absolute;
+  left: 50%;
+  top: 9.2%;
+  width: 24%;
+  height: 24%;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  border: 1.5px solid rgba(127, 240, 168, 0.85);
+  pointer-events: none;
+  animation: cm-antenna-ring 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.cm-bot-antenna-pulse--delayed {
+  animation-delay: 1.1s;
+}
+
+@keyframes cm-antenna-ring {
+  0% { transform: translate(-50%, -50%) scale(0.45); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(1.75); opacity: 0; }
+}
+
+/* Floating golden level crown tilted jauntily on upper-left dome */
+.cm-bot-crown {
+  position: absolute;
+  left: 16%;
+  top: 10.5%;
+  width: 34%;
+  height: 28%;
+  pointer-events: none;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(0 2px 3px rgba(28, 33, 41, 0.35));
+  animation: cm-crown-bob 2.8s ease-in-out infinite;
+}
+
+@keyframes cm-crown-bob {
+  0%, 100% { transform: rotate(-17deg) translateY(0); }
+  50% { transform: rotate(-12deg) translateY(-2.5px); }
+}
+
+/* Micro binary sparks drifting out of antenna */
+.cm-bot-bit {
+  position: absolute;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: clamp(7px, 16%, 10px);
+  font-weight: 800;
+  color: #0f8a5f;
+  pointer-events: none;
+  opacity: 0;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
+}
+
+html[data-theme='dark'] .cm-bot-bit {
+  color: #7ff0a8;
+  text-shadow: 0 0 6px rgba(127, 240, 168, 0.75);
+}
+
+.cm-bot-bit--1 {
+  right: 12%;
+  top: 10%;
+  animation: cm-bit-float 3.2s ease-out infinite;
+}
+
+.cm-bot-bit--2 {
+  left: 12%;
+  top: 18%;
+  animation: cm-bit-float 3.2s ease-out 1.6s infinite;
+}
+
+@keyframes cm-bit-float {
+  0% { opacity: 0; transform: translateY(4px) scale(0.7); }
+  25% { opacity: 0.9; }
+  85% { opacity: 0; transform: translateY(-10px) scale(1.08); }
+  100% { opacity: 0; }
+}
+
+/* ==========================================================================
+   2. NODEFOX — Clever Street-Smart Graph Scout (dart-scan + live BFS graph)
+   ========================================================================== */
+
+.cm-rig--nodefox {
+  animation: cm-fox-idle 4.1s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+}
+
+.cm-mascot--calm .cm-rig--nodefox {
+  animation: cm-fox-calm 4.8s ease-in-out infinite;
+}
+
+.cm-mascot--nodefox:hover .cm-rig--nodefox {
+  animation: cm-fox-hover 0.75s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+@keyframes cm-fox-idle {
+  0%, 100% { transform: rotate(0deg) translate(0, 0) scale(1, 1); }
+  14% { transform: rotate(-3.5deg) translate(-1.5px, -2px) scale(1.01, 0.99); }
+  26% { transform: rotate(-3.5deg) translate(-1.5px, -2px); }
+  38% { transform: rotate(4deg) translate(2px, -3px) scale(0.99, 1.02); }
+  54% { transform: rotate(4deg) translate(2px, -3px); }
+  66% { transform: rotate(1deg) translate(0, 0.5px) scale(1.02, 0.98); }
+  78% { transform: rotate(-1.5deg) translate(-0.8px, -1.5px); }
+  90% { transform: rotate(0deg) translate(0, 0); }
+}
+
+@keyframes cm-fox-calm {
+  0%, 100% { transform: rotate(-1.8deg) translateX(0); }
+  50% { transform: rotate(2.2deg) translateX(1.2px); }
+}
+
+@keyframes cm-fox-hover {
+  0%, 100% { transform: translateY(1px) scale(1.05, 0.95) rotate(-2deg); }
+  50% { transform: translateY(-4px) scale(0.99, 1.04) rotate(3deg); }
+}
+
+/* Live mini graph constellation beside NodeFox's ear */
+.cm-fox-graph {
+  position: absolute;
+  right: -12%;
+  top: 2%;
+  width: 48%;
+  height: 44%;
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px rgba(28, 33, 41, 0.28));
+}
+
+html[data-theme='dark'] .cm-fox-graph {
+  filter: drop-shadow(0 0 6px rgba(92, 225, 198, 0.55));
+}
+
+.cm-fox-edge {
+  stroke: #1f1d2b;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  animation: cm-edge-flow 2.4s linear infinite;
+}
+
+html[data-theme='dark'] .cm-fox-edge {
+  stroke: #7fd8ff;
+}
+
+@keyframes cm-edge-flow {
+  from { stroke-dashoffset: 14; }
+  to { stroke-dashoffset: 0; }
+}
+
+.cm-fox-node {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.cm-fox-node--a {
+  animation: cm-node-pulse 2.4s ease-in-out 0s infinite;
+}
+.cm-fox-node--b {
+  animation: cm-node-pulse 2.4s ease-in-out 0.8s infinite;
+}
+.cm-fox-node--c {
+  animation: cm-node-pulse 2.4s ease-in-out 1.6s infinite;
+}
+
+.cm-mascot--nodefox:hover .cm-fox-node {
+  animation-duration: 0.9s;
+}
+
+@keyframes cm-node-pulse {
+  0%, 100% { transform: scale(1); }
+  22% { transform: scale(1.38); }
+  45% { transform: scale(1); }
+}
+
+/* ==========================================================================
+   3. STACKCAT — Chill LIFO Acrobat (purr sway + live balancing stack blocks)
+   ========================================================================== */
+
+.cm-rig--stackcat {
+  animation: cm-cat-idle 3.8s ease-in-out infinite;
+}
+
+.cm-mascot--calm .cm-rig--stackcat {
+  animation: cm-cat-calm 4.6s ease-in-out infinite;
+}
+
+.cm-mascot--stackcat:hover .cm-rig--stackcat {
+  animation: cm-cat-hover 1.1s ease-in-out infinite;
+}
+
+@keyframes cm-cat-idle {
+  0%, 100% { transform: rotate(-2.2deg) scale(1.01, 0.99); }
+  25% { transform: rotate(0deg) translateY(-2px) scale(0.99, 1.02); }
+  50% { transform: rotate(2.4deg) scale(1.01, 0.99); }
+  75% { transform: rotate(0deg) translateY(-1.5px) scale(0.99, 1.01); }
+}
+
+@keyframes cm-cat-calm {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+
+@keyframes cm-cat-hover {
+  0%, 100% { transform: rotate(-3.2deg) translateY(0); }
+  50% { transform: rotate(3.2deg) translateY(-3px); }
+}
+
+/* Counter-balancing LIFO block stack sitting directly on StackCat's bare crown */
+.cm-cat-stack {
+  position: absolute;
+  left: 50%;
+  bottom: 83%;
+  width: 50%;
+  height: 36%;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.5px;
+  animation: cm-stack-counter 3.8s ease-in-out infinite;
+}
+
+.cm-mascot--stackcat:hover .cm-cat-stack {
+  animation: cm-stack-wobble 0.65s ease-in-out infinite;
+}
+
+@keyframes cm-stack-counter {
+  0%, 100% { transform: translateX(-50%) rotate(3.5deg); }
+  25% { transform: translateX(-50%) rotate(-0.8deg) translateY(-1px); }
+  50% { transform: translateX(-50%) rotate(-3.6deg); }
+  75% { transform: translateX(-50%) rotate(0.8deg) translateY(-1px); }
+}
+
+@keyframes cm-stack-wobble {
+  0%, 100% { transform: translateX(-50%) rotate(-9deg) translateY(-2px); }
+  50% { transform: translateX(-50%) rotate(9deg) translateY(-3px); }
+}
+
+.cm-stack-block {
+  display: block;
+  border-radius: 3px;
+  border: 1.5px solid #1f1d2b;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.14),
+    0 2px 3px rgba(28, 33, 41, 0.25);
+  transform-origin: 50% 100%;
+}
+
+html[data-theme='dark'] .cm-stack-block {
+  border-color: #eaf4ff;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 0 6px rgba(127, 216, 255, 0.3);
+}
+
+.cm-stack-block--1 {
+  width: 66%;
+  height: 30%;
+  background: linear-gradient(180deg, #ffb4d3 0%, #f472b6 100%);
+  animation: cm-block-pop 4.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+.cm-stack-block--2 {
+  width: 82%;
+  height: 30%;
+  background: linear-gradient(180deg, #a8dbff 0%, #56a8f5 100%);
+  animation: cm-block-mid 4.4s ease-in-out infinite;
+}
+
+.cm-stack-block--3 {
+  width: 96%;
+  height: 30%;
+  background: linear-gradient(180deg, #ffe680 0%, #f2b84b 100%);
+  animation: cm-block-base 4.4s ease-in-out infinite;
+}
+
+@keyframes cm-block-pop {
+  0%, 48%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+  56% { transform: translateY(-140%) rotate(-9deg) scale(0.95, 1.08); }
+  66% { transform: translateY(-120%) rotate(7deg) scale(1, 1); }
+  76% { transform: translateY(8%) rotate(0deg) scale(1.12, 0.84); }
+  84% { transform: translateY(-12%) rotate(0deg) scale(0.96, 1.05); }
+}
+
+@keyframes cm-block-mid {
+  0%, 72%, 100% { transform: scale(1, 1); }
+  77% { transform: scale(1.06, 0.9); }
+  85% { transform: scale(0.98, 1.03); }
+}
+
+@keyframes cm-block-base {
+  0%, 73%, 100% { transform: scale(1, 1); }
+  78% { transform: scale(1.04, 0.93); }
+  86% { transform: scale(0.99, 1.02); }
+}
+
+/* ==========================================================================
+   4. BIG-O OWL — Wise Deadpan Professor (lateral owl shift + lens glint)
+   ========================================================================== */
+
+.cm-rig--bigoowl {
+  animation: cm-owl-idle 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.cm-mascot--calm .cm-rig--bigoowl {
+  animation: cm-owl-calm 5.6s ease-in-out infinite;
+}
+
+.cm-mascot--bigoowl:hover .cm-rig--bigoowl {
+  animation: cm-owl-hover 1.15s ease-in-out infinite;
+}
+
+/* Authentic owl lateral head/body pause-and-glide cadence */
+@keyframes cm-owl-idle {
+  0%, 24%, 100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  30%, 50% { transform: translate(-2px, -1.5px) rotate(-3.5deg) scale(0.99, 1.02); }
+  58%, 74% { transform: translate(2.5px, -2px) rotate(3deg) scale(1.01, 0.99); }
+  82% { transform: translate(0, -4px) rotate(0deg) scale(0.98, 1.03); }
+  90% { transform: translate(0, 0.5px) rotate(0deg) scale(1.02, 0.98); }
+}
+
+@keyframes cm-owl-calm {
+  0%, 100% { transform: rotate(-1.4deg) translateY(0); }
+  50% { transform: rotate(1.4deg) translateY(-1.2px); }
+}
+
+@keyframes cm-owl-hover {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1.02); }
+  35% { transform: translateY(-2.5px) rotate(-4deg) scale(1.04); }
+  70% { transform: translateY(-1.5px) rotate(4deg) scale(1.04); }
+}
+
+/* Dual brass-spectacles lens glass glint sweep */
+.cm-owl-lens {
+  position: absolute;
+  top: 30%;
+  width: 19%;
+  height: 19%;
+  border-radius: 9999px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cm-owl-lens--left { left: 31%; }
+.cm-owl-lens--right { left: 51%; }
+
+.cm-owl-lens::after {
+  content: '';
+  position: absolute;
+  inset: -40% -80%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.72) 49%,
+    rgba(255, 244, 194, 0.45) 54%,
+    transparent 62%
+  );
+  transform: translateX(-110%);
+  animation: cm-lens-sweep 4.4s ease-in-out infinite;
+}
+
+.cm-mascot--bigoowl:hover .cm-owl-lens::after {
+  animation-duration: 1.1s;
+}
+
+@keyframes cm-lens-sweep {
+  0%, 62% { transform: translateX(-120%); }
+  82%, 100% { transform: translateX(120%); }
+}
+
+/* Subtle floating golden Big-O glyphs */
+.cm-owl-glyph {
+  position: absolute;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 1.5px 3.5px;
+  border-radius: 4px;
+  background: rgba(255, 244, 194, 0.92);
+  color: #1f1d2b;
+  border: 1.2px solid #1f1d2b;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 1px 1px 0 rgba(28, 33, 41, 0.45);
+}
+
+html[data-theme='dark'] .cm-owl-glyph {
+  background: rgba(11, 23, 42, 0.92);
+  color: #f2b84b;
+  border-color: #f2b84b;
+  box-shadow: 0 0 6px rgba(242, 184, 75, 0.35);
+}
+
+.cm-owl-glyph--1 {
+  right: -14%;
+  top: 12%;
+  animation: cm-glyph-rise 4.6s ease-out infinite;
+}
+
+.cm-owl-glyph--2 {
+  left: -14%;
+  top: 26%;
+  animation: cm-glyph-rise 4.6s ease-out 2.3s infinite;
+}
+
+@keyframes cm-glyph-rise {
+  0% { opacity: 0; transform: translateY(6px) scale(0.76) rotate(-4deg); }
+  22% { opacity: 0.95; }
+  80% { opacity: 0; transform: translateY(-10px) scale(1.04) rotate(5deg); }
+  100% { opacity: 0; }
+}
+
+/* ==========================================================================
+   UNIQUE CLICK REACTIONS (zero remount, GPU transforms)
+   ========================================================================== */
+
+.cm-react-bytebot {
+  animation: cm-click-bytebot 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes cm-click-bytebot {
+  0% { transform: scale(1) translateY(0); }
+  18% { transform: scale(1.12, 0.86) translateY(3px); }
+  45% { transform: scale(0.95, 1.1) translateY(-14px) rotate(-8deg); }
+  72% { transform: scale(1.05, 0.96) translateY(1px) rotate(4deg); }
+  100% { transform: scale(1) translateY(0) rotate(0deg); }
+}
+
+.cm-react-nodefox {
+  animation: cm-click-nodefox 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes cm-click-nodefox {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  22% { transform: translate(-4px, -9px) rotate(-11deg) scale(1.06); }
+  50% { transform: translate(5px, -11px) rotate(10deg) scale(1.08); }
+  78% { transform: translate(-1px, 2px) rotate(-3deg) scale(1.02, 0.96); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+.cm-react-stackcat {
+  animation: cm-click-stackcat 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes cm-click-stackcat {
+  0% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(3px) scale(1.09, 0.9); }
+  46% { transform: translateY(-9px) scale(0.96, 1.07) rotate(-4deg); }
+  70% { transform: translateY(2px) scale(1.04, 0.96) rotate(3deg); }
+  100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+}
+
+.cm-react-bigoowl {
+  animation: cm-click-bigoowl 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes cm-click-bigoowl {
+  0% { transform: scale(1) rotate(0deg); }
+  24% { transform: scale(1.14, 1.08) translateY(-5px) rotate(-6deg); }
+  55% { transform: scale(1.06, 0.98) translateY(-2px) rotate(5deg); }
+  80% { transform: scale(1.02, 1.02) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* Click radial spark ring burst */
+.cm-burst-ring {
+  position: absolute;
+  inset: -6%;
+  border-radius: 9999px;
+  border: 2.5px solid var(--cm-accent, #e6a832);
+  pointer-events: none;
+  animation: cm-burst-ring-anim 0.58s ease-out forwards;
+}
+
+@keyframes cm-burst-ring-anim {
+  0% { transform: scale(0.55); opacity: 0.95; }
+  100% { transform: scale(1.48); opacity: 0; }
+}
+
+/* Floating Personality Quip Bubble */
+.cm-quip-bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 2px solid #1c2129;
+  background: #fffdf8;
+  color: #1c2129;
+  box-shadow: 2px 2px 0 #1c2129;
+  font-family: var(--font-hand, 'Patrick Hand', cursive);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  z-index: 40;
+  pointer-events: none;
+  animation: cm-quip-pop 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+html[data-theme='dark'] .cm-quip-bubble {
+  border-width: 1.5px;
+  border-color: #7fd8ff;
+  background: rgba(11, 23, 42, 0.96);
+  color: #eaf4ff;
+  box-shadow: 0 0 12px rgba(127, 216, 255, 0.32);
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+}
+
+.cm-quip-bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  background: #fffdf8;
+  border-right: 2px solid #1c2129;
+  border-bottom: 2px solid #1c2129;
+  transform: translate(-50%, -4px) rotate(45deg);
+}
+
+html[data-theme='dark'] .cm-quip-bubble::after {
+  background: rgba(11, 23, 42, 0.96);
+  border-right: 1.5px solid #7fd8ff;
+  border-bottom: 1.5px solid #7fd8ff;
+}
+
+@keyframes cm-quip-pop {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.76); }
+  12% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+  20%, 82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -6px) scale(0.88); }
+}
+
+/* MascotSpeech dark-mode aware card styling */
+.cm-speech-card {
+  border: 2px solid #1c2129;
+  box-shadow: 2px 2px 0 #1c2129;
+  color: #1c2129;
+}
+
+html[data-theme='dark'] .cm-speech-card {
+  border-color: #7fd8ff;
+  box-shadow: 0 0 14px rgba(127, 216, 255, 0.2), 2px 2px 0 #050b14;
+  color: #eaf4ff;
+}
+
+.cm-speech-name {
+  color: #8b3fd9;
+}
+
+html[data-theme='dark'] .cm-speech-name {
+  color: #7fd8ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-rig--bytebot,
+  .cm-rig--nodefox,
+  .cm-rig--stackcat,
+  .cm-rig--bigoowl,
+  .cm-bot-scanline,
+  .cm-bot-antenna-pulse,
+  .cm-bot-crown,
+  .cm-bot-bit,
+  .cm-fox-edge,
+  .cm-fox-node,
+  .cm-cat-stack,
+  .cm-stack-block,
+  .cm-owl-lens::after,
+  .cm-owl-glyph {
+    animation: none !important;
+  }
+  .cm-bot-bit,
+  .cm-owl-glyph {
+    display: none !important;
+  }
+}
