@@ -755,39 +755,129 @@ const houseRobber = buildEngine(
   }
 );
 
-// #170 Word Break
-const wbCode = c5(['def word_break(s, word_set):', '    dp = [True] + [False] * len(s)', '    for i in range(1, len(s) + 1):', '        dp[i] = any(dp[j] and s[j:i] in word_set for j in range(i))', '    return dp[-1]'], '// Prefix i splits iff some dp[j] is True and s[j:i] is in dictionary');
+// #170 Word Break (every prefix i=1..n, source highlight, final segmentation!)
+const wbCode = c5(
+  [
+    'def word_break(s, word_dict):',
+    '    words = set(word_dict)',
+    '    n = len(s)',
+    '    dp = [False] * (n + 1)',
+    '    dp[0] = True',
+    '    for i in range(1, n + 1):',
+    '        for j in range(i):',
+    '            if dp[j] and s[j:i] in words:',
+    '                dp[i] = True',
+    '                break',
+    '    return dp[n]',
+  ],
+  '// Prefix i splits iff some dp[j] is True and s[j:i] is in dictionary'
+);
 const wordBreak = buildEngine(
   { catalogNumber: 170, id: 'word-break', name: 'Word Break Problem', category: CAT, difficulty: 'Intermediate', timeComplexity: { best: 'O(n²)', average: 'O(n²)', worst: 'O(n²)' }, spaceComplexity: 'O(n)', visualType: 'matrix', gameModeTitle: 'Dictionary Segmenter', tags: ['1d-dp', 'strings', 'hash-set'], summary: 'Checks if string s splits into dictionary words: dp[i] = true iff some dp[j] is true AND s[j..i] is in dict.', pseudocode: ['dp[i] = any(dp[j] and s[j:i] in wordSet)'] },
   wbCode, 'string-match', { text: 'LEETCODE', pattern: 'LEET' },
   (input) => {
-    const s = (input.text ?? 'LEETCODE').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 8) || 'LEETCODE';
+    const s = (input.text ?? 'LEETCODE').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 10) || 'LEETCODE';
     const w = (input.pattern ?? 'LEET').toUpperCase().replace(/[^A-Z]/g, '');
     const dict = new Set(['LEET', 'CODE', 'ALGO', 'QUEST', 'CAT', 'DOG', 'SAND', 'AND']);
     if (w) dict.add(w);
+    const dictList = Array.from(dict);
     const n = s.length;
-    const dp: boolean[] = new Array(n + 1).fill(false); dp[0] = true;
+    const dp: boolean[] = new Array(n + 1).fill(false);
+    const parent: number[] = new Array(n + 1).fill(-1);
+    dp[0] = true;
     const shown: Array<string | null> = ['T', ...new Array(n).fill(null)];
     const cH = ['""', ...s.split('')];
     const rec = createTraceRecorder('matrix', wbCode);
-    rec.push({ matrixState: { rowHeaders: ['dp'], colHeaders: cH, cells: [shown] }, highlights: [{ id: '0,0', role: 'sorted' }], line: 2, variables: { text: s, dict: Array.from(dict).slice(0, 5).join(', ') }, narration: 'Base case: dp[0] = True (empty prefix is valid).' });
+
+    rec.push({
+      matrixState: { rowHeaders: ['dp'], colHeaders: cH, cells: [shown] },
+      highlights: [{ id: '0,0', role: 'sorted' }],
+      line: 5,
+      variables: { text: s, dict: dictList.join(', ') },
+      narration: `Base case: dp[0] = T (empty prefix is valid). Dictionary: {${dictList.join(', ')}}.`,
+    });
+
     for (let i = 1; i <= n; i++) {
-      let matchedWord = ''; let matchJ = -1;
+      let matchedWord = '';
+      let matchJ = -1;
       for (let j = 0; j < i; j++) {
         const sub = s.slice(j, i);
-        if (dp[j] && dict.has(sub)) { dp[i] = true; matchedWord = sub; matchJ = j; break; }
+        if (dp[j] && dict.has(sub)) {
+          dp[i] = true;
+          matchedWord = sub;
+          matchJ = j;
+          parent[i] = j;
+          break;
+        }
       }
       shown[i] = dp[i] ? 'T' : 'F';
       const deps: MatrixDependency[] = matchJ >= 0 ? [{ from: [0, matchJ], to: [0, i], label: matchedWord }] : [];
-      if (dp[i] || i === n || i === 2) {
-        rec.push({
-          matrixState: { rowHeaders: ['dp'], colHeaders: cH, cells: [shown], dependencies: deps }, highlights: [{ id: `0,${i}`, role: dp[i] ? 'sorted' : 'compare' }], line: 4, cmp: i,
-          variables: { prefix: s.slice(0, i), valid: dp[i], wordMatched: matchedWord || 'none' },
-          narration: dp[i] ? `Found word "${matchedWord}" spanning [${matchJ}..${i}] → dp[${i}] = T!` : `No dictionary word ends at "${s.slice(0, i)}" → F.`,
-          gameStep: i === n ? { instruction: 'What is the base case dp[0] in Word Break DP?', type: 'choose-option', targets: ['0,0'], options: [{ id: 't', label: 'True (empty prefix is valid)' }, { id: 'f', label: 'False' }], correctOptionId: 't', hint: 'Empty prefix seeds the first dictionary word match.', xpReward: 25 } : undefined,
-        });
+      const hl: Array<{ id: string; role: 'sorted' | 'compare' | 'visited' | 'active' }> = [];
+      for (let k = 0; k < i; k++) {
+        if (dp[k]) hl.push({ id: `0,${k}`, role: k === matchJ ? 'compare' : 'visited' });
       }
+      hl.push({ id: `0,${i}`, role: dp[i] ? 'sorted' : 'active' });
+
+      rec.push({
+        matrixState: { rowHeaders: ['dp'], colHeaders: cH, cells: [shown], dependencies: deps },
+        highlights: hl,
+        line: dp[i] ? 9 : 8,
+        cmp: i,
+        variables: {
+          prefix: s.slice(0, i),
+          i,
+          valid: dp[i],
+          wordMatched: matchedWord || 'none',
+        },
+        narration: dp[i]
+          ? `dp[${matchJ}]=T & "${matchedWord}" ∈ dict → dp[${i}] = T!`
+          : `Checked all splits of "${s.slice(0, i)}" — no valid dictionary word ends at ${i} → F.`,
+      });
     }
+
+    // Reconstruct segmentation if dp[n] is true
+    const segments: string[] = [];
+    const finalDeps: MatrixDependency[] = [];
+    const finalHl: Array<{ id: string; role: 'sorted' | 'error' }> = [];
+    if (dp[n]) {
+      let cur = n;
+      while (cur > 0 && parent[cur] >= 0) {
+        const prev = parent[cur];
+        segments.push(s.slice(prev, cur));
+        finalDeps.push({ from: [0, prev], to: [0, cur], label: s.slice(prev, cur) });
+        finalHl.push({ id: `0,${cur}`, role: 'sorted' });
+        cur = prev;
+      }
+      finalHl.push({ id: '0,0', role: 'sorted' });
+      segments.reverse();
+    } else {
+      finalHl.push({ id: `0,${n}`, role: 'error' });
+    }
+
+    rec.push({
+      matrixState: { rowHeaders: ['dp'], colHeaders: cH, cells: [shown], dependencies: finalDeps },
+      highlights: finalHl,
+      line: 11,
+      variables: {
+        canBreak: dp[n],
+        segmentation: dp[n] ? segments.join(' + ') : 'IMPOSSIBLE',
+      },
+      narration: dp[n]
+        ? `Breakable! Valid segmentation: ${segments.join(' + ')}.`
+        : `"${s}" cannot be segmented using the current dictionary (dp[${n}] = F).`,
+      gameStep: {
+        instruction: 'What is the base case dp[0] in Word Break DP?',
+        type: 'choose-option',
+        targets: ['0,0'],
+        options: [
+          { id: 't', label: 'True (empty prefix is valid)' },
+          { id: 'f', label: 'False' },
+        ],
+        correctOptionId: 't',
+        hint: 'Empty prefix seeds the first dictionary word match.',
+        xpReward: 25,
+      },
+    });
     return rec.getFrames();
   }
 );
