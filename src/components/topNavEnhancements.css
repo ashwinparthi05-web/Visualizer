@@ -1,0 +1,552 @@
+/* ==========================================================================
+   UPGRADED DUAL-MODE NAVBAR (76px)
+   LIGHT: Explorer's Sunlit Parchment & Brass Map Bar
+   DARK:  Mad Scientist Blueprint Lab Instrument Console
+   ========================================================================== */
+
+.tn-bar {
+  height: 76px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Light: warm parchment map ribbon matching Traveler's Table */
+.tn-bar--light {
+  background-color: #f4ead2;
+  background-image:
+    radial-gradient(ellipse at 14% 0%, rgba(255, 224, 130, 0.42), transparent 46%),
+    radial-gradient(ellipse at 86% 100%, rgba(217, 142, 92, 0.2), transparent 44%),
+    radial-gradient(rgba(118, 86, 44, 0.1) 1px, transparent 1px),
+    linear-gradient(180deg, #faf3e2 0%, #ede0c2 100%);
+  background-size: 100% 100%, 100% 100%, 14px 14px, 100% 100%;
+  border-bottom: 3px solid #1c2129;
+  box-shadow: 0 3px 0 rgba(28, 33, 41, 0.16), inset 0 -2px 0 rgba(182, 136, 70, 0.28);
+}
+
+/* Stitched compass line tucked just above bottom border (Light) */
+.tn-stitch-line {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 4px;
+  height: 1px;
+  border-top: 1.5px dashed rgba(138, 96, 46, 0.34);
+  pointer-events: none;
+}
+
+/* Dark: rich blueprint instrument console matching Mad Scientist Lab */
+.tn-bar--dark {
+  background-color: #08162a;
+  background-image:
+    radial-gradient(ellipse at 18% 50%, rgba(45, 134, 198, 0.28), transparent 45%),
+    radial-gradient(ellipse at 84% 50%, rgba(92, 225, 198, 0.16), transparent 44%),
+    linear-gradient(to right, rgba(64, 132, 196, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(64, 132, 196, 0.16) 1px, transparent 1px),
+    linear-gradient(180deg, #071324 0%, #0d2340 100%);
+  background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px, 100% 100%;
+  border-bottom: 2px solid rgba(127, 216, 255, 0.55);
+  box-shadow:
+    0 6px 26px rgba(2, 8, 20, 0.65),
+    inset 0 -1px 0 rgba(92, 225, 198, 0.22);
+}
+
+/* Subtle animated blueprint tick-marks ruler along bottom of Dark header */
+.tn-bp-ruler {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 2px;
+  height: 4px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(127, 216, 255, 0.45) 0px,
+    rgba(127, 216, 255, 0.45) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+/* Brass corner rivet (Light) */
+.tn-rivet {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #fff0a6, #d99b26 70%, #8a5e14);
+  border: 1px solid #1c2129;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+/* Roomier center nav tray */
+.tn-nav-light {
+  padding: 5px 7px;
+  border-radius: 16px;
+  background: rgba(255, 252, 242, 0.62);
+  border: 2px dashed rgba(118, 86, 44, 0.34);
+  box-shadow: inset 0 2px 5px rgba(138, 96, 46, 0.1);
+}
+
+.tn-nav-dark {
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(6, 17, 34, 0.82);
+  border: 1.5px solid rgba(127, 216, 255, 0.36);
+  box-shadow:
+    inset 0 0 18px rgba(13, 38, 72, 0.85),
+    0 3px 16px rgba(2, 8, 20, 0.5);
+}
+
+/* Bigger, bolder module pills with playful hover bounce */
+.tn-tab {
+  min-height: 40px;
+  padding: 0 13px;
+  font-size: 13.5px;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 1280px) {
+  .tn-tab {
+    padding: 0 16px;
+  }
+}
+
+/* Per-module micro idle pulse indicator underneath active Light tab */
+.nav-tab-btn--light[data-active='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 14px;
+  height: 2.5px;
+  border-radius: 9999px;
+  background: #1c2129;
+  opacity: 0.25;
+  transform: translateX(-50%);
+}
+
+/* Distinct hover glow pop for every module tab in Light mode */
+.nav-tab-btn--light[data-active='false']:hover {
+  transform: translateY(-3.5px) rotate(var(--tab-tilt, 0deg)) scale(1.06);
+  box-shadow: 3px 3.5px 0 #1c2129;
+}
+
+/* Distinct ambient breathing border for Dark active tab */
+.nav-tab-btn--dark[data-active='true'] .nt-icon {
+  transform: scale(1.1);
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Subtle distinct background micro-patterns per module on hover (Light & Dark!) */
+.nav-tab-btn--topics:hover { letter-spacing: 0.005em; }
+.nav-tab-btn--lab:hover { filter: saturate(1.15); }
+.nav-tab-btn--games:hover .nt-icon { transform: scale(1.16); }
+.nav-tab-btn--oops:hover .nt-icon { transform: scale(1.14); }
+.nav-tab-btn--patterns:hover .nt-icon { transform: scale(1.12); }
+
+/* Tiny ambient corner pip pulse for Dark utility buttons */
+@keyframes tn-logo-bob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-2.5px) rotate(1.5deg); }
+}
+
+@keyframes tn-logo-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes tn-logo-spark {
+  0%, 60%, 100% { opacity: 0.25; transform: scale(0.7); }
+  75% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes tn-logo-bubble {
+  0% { transform: translateY(3px) scale(0.5); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(-7px) scale(1.1); opacity: 0; }
+}
+
+@keyframes tn-logo-blink {
+  0%, 88%, 100% { transform: scaleY(1); }
+  93% { transform: scaleY(0.12); }
+}
+
+@keyframes tn-logo-hair-zap {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-3deg) scale(1.03); }
+}
+
+.tn-lg-bob { transform-box: fill-box; transform-origin: center; animation: tn-logo-bob 3s ease-in-out infinite; }
+.tn-lg-spin { transform-box: fill-box; transform-origin: center; animation: tn-logo-spin 10s linear infinite; }
+.tn-lg-spark { transform-box: fill-box; transform-origin: center; animation: tn-logo-spark 2.4s ease-in-out infinite; }
+.tn-lg-spark-d { transform-box: fill-box; transform-origin: center; animation: tn-logo-spark 2.4s ease-in-out 1.1s infinite; }
+.tn-lg-bubble-1 { transform-box: fill-box; transform-origin: center; animation: tn-logo-bubble 2.1s ease-out 0s infinite; }
+.tn-lg-bubble-2 { transform-box: fill-box; transform-origin: center; animation: tn-logo-bubble 2.1s ease-out 1s infinite; }
+.tn-lg-blink { transform-box: fill-box; transform-origin: center; animation: tn-logo-blink 3.6s ease-in-out infinite; }
+.tn-lg-hair { transform-box: fill-box; transform-origin: bottom center; animation: tn-logo-hair-zap 2.6s ease-in-out infinite; }
+
+.group:hover .tn-lg-spin { animation-duration: 1.4s; }
+.group:hover .tn-lg-bob { animation-duration: 0.9s; }
+.group:hover .tn-lg-hair { animation-duration: 0.7s; }
+
+/* Upgraded logo nameplate wrapper */
+.tn-logo-wrap {
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 220ms ease;
+}
+.group:hover .tn-logo-wrap--light {
+  transform: translateY(-1px) scale(1.02);
+}
+.group:hover .tn-logo-wrap--dark {
+  transform: translateY(-2px) scale(1.03);
+  border-color: #f2b84b;
+  box-shadow: 0 0 18px rgba(127, 216, 255, 0.42), 0 0 8px rgba(242, 184, 75, 0.35);
+}
+
+/* Bigger right-side mobile drop position */
+.tn-mobile-drop {
+  top: 76px;
+}
+
+/* ==========================================================================
+   NIGHT-MODE CONICAL FLASK: SHAKE → CRACK → ERUPT → SHATTER → REASSEMBLE
+   ========================================================================== */
+
+.tn-plate-boom {
+  animation: tn-plate-jolt 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  border-color: #ff9466 !important;
+  box-shadow: 0 0 22px rgba(255, 148, 102, 0.52), 0 0 10px rgba(242, 184, 75, 0.45) !important;
+}
+@keyframes tn-plate-jolt {
+  0%, 30%, 60%, 100% { transform: translate(0, 0) rotate(0deg); }
+  34% { transform: translate(-3px, -2px) rotate(-1.5deg); }
+  38% { transform: translate(3px, 1.5px) rotate(1.5deg); }
+  42% { transform: translate(-2px, 1px) rotate(-1deg); }
+  46% { transform: translate(2px, -1px) rotate(0.8deg); }
+}
+
+.tn-fl-shake {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: tn-fl-rattle 2.8s ease-in-out forwards;
+}
+@keyframes tn-fl-rattle {
+  0% { transform: rotate(0deg) scale(1); }
+  6% { transform: rotate(-6deg) scale(1.03, 0.97); }
+  12% { transform: rotate(7deg) scale(0.97, 1.04); }
+  18% { transform: rotate(-9deg) scale(1.06, 0.94); }
+  24% { transform: rotate(10deg) scale(0.95, 1.08); }
+  30% { transform: rotate(-11deg) scale(1.12, 0.9); }
+  34%, 76% { transform: rotate(0deg) scale(1); }
+  88% { transform: scale(1.08, 0.94); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+.tn-fl-crack {
+  opacity: 0;
+  animation: tn-fl-crack-show 2.8s ease-out forwards;
+}
+@keyframes tn-fl-crack-show {
+  0%, 19% { opacity: 0; }
+  26%, 35% { opacity: 1; }
+  39%, 100% { opacity: 0; }
+}
+
+.tn-fl-cork {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tn-fl-cork-fly 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes tn-fl-cork-fly {
+  0%, 22% { transform: translate(0, 0) rotate(0deg); }
+  27% { transform: translate(0, -3px) rotate(-10deg); }
+  38% { transform: translate(20px, -16px) rotate(145deg); opacity: 1; }
+  68% { transform: translate(34px, -10px) rotate(280deg); opacity: 0; }
+  80% { transform: translate(0, -10px) rotate(0deg); opacity: 0; }
+  92% { transform: translate(0, 2px) rotate(0deg); opacity: 1; }
+  100% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+}
+
+.tn-fl-plume {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  opacity: 0;
+  animation: tn-fl-plume-go 2.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes tn-fl-plume-go {
+  0%, 29% { transform: scale(0.15, 0.1) translateY(8px); opacity: 0; }
+  38% { transform: scale(1.18, 1.15) translateY(-2px); opacity: 1; }
+  58% { transform: scale(1.25, 0.95) translateY(-5px); opacity: 0.92; }
+  74%, 100% { transform: scale(0.5, 0.2) translateY(-8px); opacity: 0; }
+}
+
+.tn-fl-shock {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: tn-fl-shock-go 2.8s ease-out forwards;
+}
+@keyframes tn-fl-shock-go {
+  0%, 30% { transform: scale(0.3); opacity: 0; }
+  36% { opacity: 0.95; }
+  56%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+.tn-fl-shard-neck {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tn-fl-sh-neck 2.8s cubic-bezier(0.34, 1.35, 0.64, 1) forwards;
+}
+@keyframes tn-fl-sh-neck {
+  0%, 33% { transform: translate(0, 0) rotate(0deg); }
+  50%, 68% { transform: translate(-2px, -18px) rotate(-32deg); }
+  84% { transform: translate(0, 2px) rotate(4deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.tn-fl-shard-left {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tn-fl-sh-left 2.8s cubic-bezier(0.34, 1.35, 0.64, 1) forwards;
+}
+@keyframes tn-fl-sh-left {
+  0%, 33% { transform: translate(0, 0) rotate(0deg); }
+  50%, 68% { transform: translate(-18px, 6px) rotate(-38deg); }
+  84% { transform: translate(2px, -2px) rotate(5deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.tn-fl-shard-right {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tn-fl-sh-right 2.8s cubic-bezier(0.34, 1.35, 0.64, 1) forwards;
+}
+@keyframes tn-fl-sh-right {
+  0%, 33% { transform: translate(0, 0) rotate(0deg); }
+  50%, 68% { transform: translate(18px, 7px) rotate(36deg); }
+  84% { transform: translate(-2px, -2px) rotate(-5deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.tn-fl-eyes-boom {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tn-fl-eyes-pop 2.8s ease-out forwards;
+}
+@keyframes tn-fl-eyes-pop {
+  0%, 33% { transform: scale(1); opacity: 1; }
+  48%, 68% { transform: scale(1.15) translateY(-2px); opacity: 0.25; }
+  84%, 100% { transform: scale(1); opacity: 1; }
+}
+
+.tn-fl-drop-1, .tn-fl-drop-2, .tn-fl-drop-3, .tn-fl-drop-4 {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+.tn-fl-drop-1 { animation: tn-fl-dp1 2.8s ease-out forwards; }
+.tn-fl-drop-2 { animation: tn-fl-dp2 2.8s ease-out forwards; }
+.tn-fl-drop-3 { animation: tn-fl-dp3 2.8s ease-out forwards; }
+.tn-fl-drop-4 { animation: tn-fl-dp4 2.8s ease-out forwards; }
+@keyframes tn-fl-dp1 { 0%,30%{opacity:0;transform:translate(0,0)} 40%{opacity:1} 68%{opacity:0;transform:translate(-22px,-26px)} 100%{opacity:0} }
+@keyframes tn-fl-dp2 { 0%,30%{opacity:0;transform:translate(0,0)} 40%{opacity:1} 68%{opacity:0;transform:translate(24px,-24px)} 100%{opacity:0} }
+@keyframes tn-fl-dp3 { 0%,32%{opacity:0;transform:translate(0,0)} 42%{opacity:1} 70%{opacity:0;transform:translate(-28px,6px)} 100%{opacity:0} }
+@keyframes tn-fl-dp4 { 0%,32%{opacity:0;transform:translate(0,0)} 42%{opacity:1} 70%{opacity:0;transform:translate(28px,8px)} 100%{opacity:0} }
+
+.tn-fl-boom-tag {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: tn-fl-boom-pop 2.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes tn-fl-boom-pop {
+  0%, 34% { opacity: 0; transform: scale(0.3) rotate(-12deg) translateY(4px); }
+  44% { opacity: 1; transform: scale(1.16) rotate(-4deg) translateY(0px); }
+  66% { opacity: 1; transform: scale(1) rotate(-3deg) translateY(2px); }
+  80%, 100% { opacity: 0; transform: scale(0.6) rotate(4deg) translateY(-4px); }
+}
+
+/* ==========================================================================
+   LIGHT-MODE TRAVELER: SEARCH → SURPRISE TIGER ("ROAR!") → COMICAL FAINT!
+   Total sequence: 4.4s
+   ========================================================================== */
+
+.tn-tr-plate-jolt {
+  animation: tn-tr-jolt 4.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes tn-tr-jolt {
+  0%, 32%, 44%, 100% { transform: translate(0, 0) rotate(0deg); }
+  35% { transform: translate(-2px, -3px) rotate(-1.5deg); }
+  39% { transform: translate(2.5px, 1px) rotate(1.3deg); }
+  58% { transform: translate(0, 2px) rotate(-0.8deg); }
+}
+
+/* Traveler leans searching, jumps in shock, then keels over sideways unconscious! */
+.tn-tr-body {
+  transform-box: view-box;
+  transform-origin: 25px 60px;
+  animation: tn-tr-sequence 4.4s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
+}
+@keyframes tn-tr-sequence {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  10% { transform: translate(3px, 1px) rotate(6deg); }
+  20% { transform: translate(-2px, 1px) rotate(-5deg); }
+  30% { transform: translate(4px, 0) rotate(8deg); }
+  /* Tiger pops in! Shock hop! */
+  37% { transform: translate(-3px, -4px) rotate(-10deg) scale(1.05, 0.95); }
+  45% { transform: translate(-2px, -1px) rotate(-6deg); }
+  /* Comical wobble → THUD flat onto back (shifted right so head stays inside viewport)! */
+  54% { transform: translate(2px, 1px) rotate(-26deg); }
+  61% { transform: translate(18px, 3px) rotate(-78deg); }
+  65% { transform: translate(18px, 0px) rotate(-70deg); }
+  70%, 84% { transform: translate(18px, 3px) rotate(-76deg); }
+  /* Hop awake! */
+  93% { transform: translate(0, -4px) rotate(6deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* Magnifying glass sweeps left-right while searching, then drops in shock */
+.tn-tr-lens {
+  transform-box: view-box;
+  transform-origin: 41px 53px;
+  animation: tn-tr-lens-seq 4.4s ease-in-out forwards;
+}
+@keyframes tn-tr-lens-seq {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  10% { transform: translate(-4px, -3px) rotate(-16deg) scale(1.08); }
+  22% { transform: translate(5px, -2px) rotate(12deg) scale(1.12); }
+  30% { transform: translate(6px, -3px) rotate(8deg) scale(1.14); }
+  38%, 82% { transform: translate(-4px, 6px) rotate(-52deg) scale(0.95); }
+  92%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+/* Fedora hat leaps straight off traveler's head on seeing the tiger! */
+.tn-tr-hat {
+  transform-box: view-box;
+  transform-origin: 25px 17px;
+  animation: tn-tr-hat-pop 4.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes tn-tr-hat-pop {
+  0%, 31% { transform: translate(0, 0) rotate(0deg); }
+  39% { transform: translate(-3px, -7px) rotate(-22deg); }
+  50% { transform: translate(-6px, -4px) rotate(-38deg); }
+  62%, 82% { transform: translate(-10px, 2px) rotate(-52deg); }
+  92%, 100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* Shock eyes vs Unconscious X eyes + tongue */
+.tn-tr-eyes-shock {
+  animation: tn-tr-shock-vis 4.4s steps(1, end) forwards;
+}
+@keyframes tn-tr-shock-vis {
+  0%, 54% { opacity: 1; }
+  55%, 88% { opacity: 0; }
+  89%, 100% { opacity: 1; }
+}
+
+.tn-tr-eyes-ko {
+  opacity: 0;
+  animation: tn-tr-ko-vis 4.4s steps(1, end) forwards;
+}
+@keyframes tn-tr-ko-vis {
+  0%, 54% { opacity: 0; }
+  55%, 88% { opacity: 1; }
+  89%, 100% { opacity: 0; }
+}
+
+/* Surprise goofy Cartoon Tiger leaping in face-to-face! */
+.tn-tr-tiger {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  opacity: 0;
+  animation: tn-tr-tiger-seq 4.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes tn-tr-tiger-seq {
+  0%, 28% { opacity: 0; transform: translateX(28px) scale(0.35) rotate(12deg); }
+  36% { opacity: 1; transform: translateX(-2px) scale(1.16) rotate(-5deg); }
+  44%, 64% { opacity: 1; transform: translateX(0) scale(1.04) rotate(0deg); }
+  74%, 100% { opacity: 0; transform: translateX(26px) scale(0.45) rotate(10deg); }
+}
+
+/* ROAR! starburst badge */
+.tn-tr-roar {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: tn-tr-roar-seq 4.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes tn-tr-roar-seq {
+  0%, 31% { opacity: 0; transform: scale(0.25) rotate(12deg); }
+  38% { opacity: 1; transform: scale(1.18) rotate(-4deg); }
+  54% { opacity: 1; transform: scale(1) rotate(2deg); }
+  62%, 100% { opacity: 0; transform: scale(0.4) rotate(8deg); }
+}
+
+/* Orbiting dizzy stars above fainted traveler */
+.tn-tr-dizzy {
+  opacity: 0;
+  animation: tn-tr-dizzy-vis 4.4s ease-out forwards;
+}
+@keyframes tn-tr-dizzy-vis {
+  0%, 58% { opacity: 0; }
+  64%, 85% { opacity: 1; }
+  91%, 100% { opacity: 0; }
+}
+.tn-tr-stars-orbit {
+  transform-box: view-box;
+  transform-origin: 12px 37px;
+  animation: tn-logo-spin 1.4s linear infinite;
+}
+
+/* Zzz! pop badge */
+.tn-tr-thud {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: tn-tr-thud-seq 4.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes tn-tr-thud-seq {
+  0%, 60% { opacity: 0; transform: scale(0.3) rotate(-10deg) translateY(6px); }
+  67%, 84% { opacity: 1; transform: scale(1.06) rotate(-5deg) translateY(0px); }
+  90%, 100% { opacity: 0; transform: scale(0.6) rotate(4deg) translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tn-lg-bob,
+  .tn-lg-spin,
+  .tn-lg-spark,
+  .tn-lg-spark-d,
+  .tn-lg-bubble-1,
+  .tn-lg-bubble-2,
+  .tn-lg-blink,
+  .tn-lg-hair,
+  .tn-plate-boom,
+  .tn-fl-shake,
+  .tn-fl-crack,
+  .tn-fl-cork,
+  .tn-fl-plume,
+  .tn-fl-shock,
+  .tn-fl-shard-neck,
+  .tn-fl-shard-left,
+  .tn-fl-shard-right,
+  .tn-fl-eyes-boom,
+  .tn-fl-drop-1,
+  .tn-fl-drop-2,
+  .tn-fl-drop-3,
+  .tn-fl-drop-4,
+  .tn-fl-boom-tag,
+  .tn-tr-plate-jolt,
+  .tn-tr-body,
+  .tn-tr-lens,
+  .tn-tr-hat,
+  .tn-tr-eyes-shock,
+  .tn-tr-eyes-ko,
+  .tn-tr-tiger,
+  .tn-tr-roar,
+  .tn-tr-dizzy,
+  .tn-tr-stars-orbit,
+  .tn-tr-thud {
+    animation: none !important;
+  }
+}

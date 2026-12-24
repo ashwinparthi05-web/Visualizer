@@ -14,6 +14,7 @@ import { useTheme } from '../context/ThemeContext';
 import { AppMode } from '../types/trace';
 import { AlgoQuestLogo } from './AlgoQuestLogo';
 import { NavTabIcon } from './NavTabIcon';
+import './topNavEnhancements.css';
 
 interface TopNavProps {
   mode: AppMode;
@@ -43,36 +44,7 @@ const NAV_ITEMS: Array<{
   { id: 'cheatsheet', label: 'Sheet', lightHoverBg: '#F8ECD0', lightDot: '#B08938', darkAccent: '#A8E6CF', tiltDeg: '-1.3deg' },
 ];
 
-/** Vintage blueprint lab flask & gear chalk mark (Dark Mode) */
-const BlueprintBrandMark: React.FC = () => (
-  <svg
-    width="36"
-    height="36"
-    viewBox="0 0 40 40"
-    fill="none"
-    className="shrink-0 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3"
-    aria-hidden="true"
-  >
-    <rect x="2" y="2" width="36" height="36" rx="5" fill="#0E223D" stroke="#7FD8FF" strokeWidth="1.5" />
-    {/* Corner ticks */}
-    <path d="M2 8 V2 H8 M32 2 H38 V8 M38 32 V38 H32 M8 38 H2 V32" stroke="#F2B84B" strokeWidth="1.2" />
-    {/* Flask */}
-    <path
-      d="M15 9 H22 M16.5 9 V17 L10 29 C9.4 30.2 10.2 31.5 11.6 31.5 H25.4 C26.8 31.5 27.6 30.2 27 29 L20.5 17 V9"
-      stroke="#7FD8FF"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path d="M12.5 25.5 H24.5 L26 29.5 H11 Z" fill="rgba(92,225,198,0.28)" stroke="#5CE1C6" strokeWidth="1" />
-    {/* Gear accent */}
-    <circle cx="29" cy="14" r="4" stroke="#F2B84B" strokeWidth="1.3" strokeDasharray="2 1.5" />
-    <circle cx="29" cy="14" r="1.4" fill="#F2B84B" />
-    {/* Bubbles */}
-    <circle cx="17" cy="23" r="1.2" fill="#7FD8FF" />
-    <circle cx="21" cy="21" r="1" fill="#5CE1C6" />
-  </svg>
-);
+/** Dual-mode cartoon SVG marks live in AlgoQuestLogo.tsx */
 
 export const TopNav: React.FC<TopNavProps> = ({
   mode,
@@ -161,19 +133,28 @@ export const TopNav: React.FC<TopNavProps> = ({
 
   return (
     <header
-      className={`nav-bar-enter sticky top-0 z-40 h-[62px] w-full px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0 transition-colors ${
-        isDark
-          ? 'bg-[#0B172A]/95 border-b border-[#5A87A8]/70 shadow-[0_4px_20px_rgba(3,10,22,0.55)]'
-          : 'bg-[#F4EFE6]/95 border-b-2 border-[#1C2129] shadow-[0_2px_0_rgba(28,33,41,0.12)]'
+      className={`nav-bar-enter tn-bar sticky top-0 z-40 w-full px-3.5 sm:px-6 flex items-center justify-between gap-3 shrink-0 transition-colors ${
+        isDark ? 'tn-bar--dark' : 'tn-bar--light'
       }`}
-      style={{ backdropFilter: 'blur(10px)' }}
     >
-      {/* Subtle blueprint scanline shimmer rail in Dark Mode */}
+      {/* Light Mode: Traveler's Map stitched compass line & corner brass rivets */}
+      {!isDark && (
+        <>
+          <span aria-hidden="true" className="tn-stitch-line" />
+          <span aria-hidden="true" className="tn-rivet top-2 left-2 hidden sm:block" />
+          <span aria-hidden="true" className="tn-rivet top-2 right-2 hidden sm:block" />
+        </>
+      )}
+
+      {/* Dark Mode: Blueprint drafting tick ruler & animated scanline shimmer */}
       {isDark && (
-        <span
-          aria-hidden="true"
-          className="nav-scanline pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px]"
-        />
+        <>
+          <span aria-hidden="true" className="tn-bp-ruler" />
+          <span
+            aria-hidden="true"
+            className="nav-scanline pointer-events-none absolute bottom-0 left-0 right-0 h-[2px]"
+          />
+        </>
       )}
 
       {/* Left: Brand */}
@@ -195,21 +176,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           aria-label="Algo.Quest Home"
           className="group flex items-center gap-2.5 text-left focus:outline-none active:scale-[0.97] transition-transform"
         >
-          {isDark ? (
-            <>
-              <BlueprintBrandMark />
-              <div className="flex flex-col leading-none">
-                <span className="text-[9.5px] font-mono font-bold uppercase tracking-[0.14em] text-[#7FD8FF]">
-                  DSA
-                </span>
-                <span className="text-[19px] font-bold tracking-tight leading-tight text-[#EAF4FF] font-hand">
-                  Algo<span className="text-[#F2B84B]">.</span>Quest
-                </span>
-              </div>
-            </>
-          ) : (
-            <AlgoQuestLogo isDark={false} />
-          )}
+          <AlgoQuestLogo isDark={isDark} />
         </button>
       </div>
 
@@ -218,8 +185,8 @@ export const TopNav: React.FC<TopNavProps> = ({
         ref={navRef}
         aria-label="Primary navigation"
         data-theme-mode={isDark ? 'dark' : 'light'}
-        className={`nav-region hidden lg:flex relative items-center gap-1 xl:gap-1.5 ${
-          isDark ? 'nav-region--dark rounded-[8px] px-1.5 py-1' : 'nav-region--light'
+        className={`nav-region hidden lg:flex relative items-center gap-1.5 xl:gap-2 ${
+          isDark ? 'nav-region--dark tn-nav-dark' : 'nav-region--light tn-nav-light'
         }`}
         style={
           activeTabItem
@@ -287,8 +254,8 @@ export const TopNav: React.FC<TopNavProps> = ({
                   '--tab-tilt': tiltDeg,
                 } as React.CSSProperties
               }
-              className={`nav-tab-btn nav-tab-btn--${id} relative z-10 px-2.5 xl:px-3 py-1.5 text-[12.5px] font-semibold whitespace-nowrap flex items-center gap-1.5 focus:outline-none ${
-                isDark ? 'nav-tab-btn--dark rounded-[5px]' : 'nav-tab-btn--light rounded-[9px]'
+              className={`nav-tab-btn nav-tab-btn--${id} tn-tab relative z-10 font-bold whitespace-nowrap flex items-center gap-2 focus:outline-none ${
+                isDark ? 'nav-tab-btn--dark rounded-[6px]' : 'nav-tab-btn--light rounded-[12px]'
               }`}
             >
               {/* Dark Mode expanding corner crosshair brackets */}
@@ -308,7 +275,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                 <span aria-hidden="true" className="nav-cm-dot pointer-events-none" />
               )}
 
-              <NavTabIcon id={id} className="w-[15px] h-[15px] shrink-0" />
+              <NavTabIcon id={id} className="w-[17px] h-[17px] shrink-0" />
               <span className="nav-tab-label">{label}</span>
             </button>
           );
@@ -316,20 +283,20 @@ export const TopNav: React.FC<TopNavProps> = ({
       </nav>
 
       {/* Right: XP, Utility icons, and ONE compact icon-only Theme Toggle */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
           onClick={() => onModeChange('arena')}
           title="Open Play Hub XP & Badges"
-          className={`group hero-bar-sheen relative hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono font-bold tabular-nums transition-all hover:-translate-y-0.5 active:translate-y-0.5 ${
+          className={`group hero-bar-sheen relative hidden sm:inline-flex items-center gap-1.5 h-10 px-3.5 text-[13px] font-mono font-bold tabular-nums transition-all hover:-translate-y-0.5 active:translate-y-0.5 ${
             xpPop ? 'nav-xp-bump' : ''
           } ${
             isDark
-              ? 'rounded-[5px] bg-[#2B2414]/90 border border-[#F2B84B] text-[#F2B84B] hover:bg-[#3A311B]'
-              : 'rounded-[9px] bg-[#E6A832] border-2 border-[#1C2129] text-[#1C2129] shadow-[2px_2px_0_#1C2129] hover:bg-[#d99b26]'
+              ? 'rounded-[6px] bg-[#2B2414]/90 border border-[#F2B84B] text-[#F2B84B] hover:bg-[#3A311B] shadow-[0_0_10px_rgba(242,184,75,0.2)]'
+              : 'rounded-[11px] bg-[#E6A832] border-2 border-[#1C2129] text-[#1C2129] shadow-[2.5px_2.5px_0_#1C2129] hover:bg-[#d99b26]'
           }`}
         >
-          <Trophy className="w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:-rotate-12 group-hover:scale-110" />
+          <Trophy className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:-rotate-12 group-hover:scale-110" />
           <span>{totalXp} XP</span>
           {xpPop && (
             <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 pill bg-[#E6A832] text-[#1C2129] px-2 py-0.5 text-[10px] font-mono font-bold whitespace-nowrap animate-xp-pop pointer-events-none z-50">
@@ -343,20 +310,20 @@ export const TopNav: React.FC<TopNavProps> = ({
           onClick={onToggleMute}
           title={isMuted ? 'Unmute audio (M)' : 'Mute audio (M)'}
           aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
-          className={`group w-8 h-8 rounded-[8px] flex items-center justify-center transition-all hover:-translate-y-0.5 active:translate-y-0.5 ${
+          className={`group w-10 h-10 rounded-[10px] flex items-center justify-center transition-all hover:-translate-y-0.5 active:translate-y-0.5 ${
             isDark
               ? isMuted
                 ? 'bg-[#402620] border border-[#FF9466] text-[#FF9466]'
                 : 'bg-[#0E1F38] border border-[#5A87A8] text-[#9FB9D3] hover:text-[#7FD8FF] hover:border-[#7FD8FF]'
               : isMuted
-              ? 'bg-[#F2D2C6] border-[1.75px] border-[#1C2129] text-[#1C2129]'
-              : 'bg-[#FFFDF8] border-[1.75px] border-[#1C2129] text-[#1C2129] hover:bg-[#F7E5BC]'
+              ? 'bg-[#F2D2C6] border-2 border-[#1C2129] text-[#1C2129] shadow-[2px_2px_0_#1C2129]'
+              : 'bg-[#FFFDF8] border-2 border-[#1C2129] text-[#1C2129] shadow-[2px_2px_0_#1C2129] hover:bg-[#F7E5BC]'
           }`}
         >
           {isMuted ? (
-            <VolumeX className="w-3.5 h-3.5 transition-transform duration-150 group-hover:scale-110 group-hover:-rotate-6" />
+            <VolumeX className="w-4 h-4 transition-transform duration-150 group-hover:scale-110 group-hover:-rotate-6" />
           ) : (
-            <Volume2 className="w-3.5 h-3.5 transition-transform duration-150 group-hover:scale-110 group-hover:rotate-6" />
+            <Volume2 className="w-4 h-4 transition-transform duration-150 group-hover:scale-110 group-hover:rotate-6" />
           )}
         </button>
 
@@ -365,27 +332,27 @@ export const TopNav: React.FC<TopNavProps> = ({
           onClick={onOpenShortcuts}
           title="Keyboard shortcuts (?)"
           aria-label="Keyboard shortcuts"
-          className={`group hidden sm:flex w-8 h-8 rounded-[8px] items-center justify-center transition-all hover:-translate-y-0.5 active:translate-y-0.5 ${
+          className={`group hidden sm:flex w-10 h-10 rounded-[10px] items-center justify-center transition-all hover:-translate-y-0.5 active:translate-y-0.5 ${
             isDark
               ? 'bg-[#0E1F38] border border-[#5A87A8] text-[#9FB9D3] hover:text-[#7FD8FF] hover:border-[#7FD8FF]'
-              : 'bg-[#FFFDF8] border-[1.75px] border-[#1C2129] text-[#1C2129] hover:bg-[#F7E5BC]'
+              : 'bg-[#FFFDF8] border-2 border-[#1C2129] text-[#1C2129] shadow-[2px_2px_0_#1C2129] hover:bg-[#F7E5BC]'
           }`}
         >
-          <Keyboard className="w-3.5 h-3.5 transition-transform duration-150 group-hover:scale-110 group-hover:-rotate-6" />
+          <Keyboard className="w-4 h-4 transition-transform duration-150 group-hover:scale-110 group-hover:-rotate-6" />
         </button>
 
         {(mode === 'studio' || mode === 'arena') && (
           <button
             type="button"
             onClick={onToggleCodeDrawer}
-            className={`lg:hidden w-8 h-8 rounded-[8px] flex items-center justify-center transition-transform hover:-translate-y-0.5 active:translate-y-0.5 ${
+            className={`lg:hidden w-10 h-10 rounded-[10px] flex items-center justify-center transition-transform hover:-translate-y-0.5 active:translate-y-0.5 ${
               isDark
                 ? 'bg-[#132A4A] border border-[#7FD8FF] text-[#7FD8FF]'
-                : 'bg-[#DFE9EE] border-[1.75px] border-[#1C2129] text-[#1C2129]'
+                : 'bg-[#DFE9EE] border-2 border-[#1C2129] text-[#1C2129]'
             }`}
             aria-label="Toggle code follower panel"
           >
-            <Code2 className="w-3.5 h-3.5" />
+            <Code2 className="w-4 h-4" />
           </button>
         )}
 
@@ -396,10 +363,10 @@ export const TopNav: React.FC<TopNavProps> = ({
           title={isDark ? 'Switch to Sunday Comic Light Mode' : 'Switch to Vintage Blueprint Dark Mode'}
           aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           aria-pressed={isDark}
-          className={`group w-9 h-9 rounded-[9px] flex items-center justify-center transition-all shrink-0 focus:outline-none hover:-translate-y-0.5 active:translate-y-0.5 ${
+          className={`group w-10 h-10 rounded-[10px] flex items-center justify-center transition-all shrink-0 focus:outline-none hover:-translate-y-0.5 active:translate-y-0.5 ${
             isDark
-              ? 'bg-[#102642] border border-[#7FD8FF] text-[#FFF4CC] shadow-[0_0_12px_rgba(127,216,255,0.3)] hover:shadow-[0_0_16px_rgba(242,184,75,0.45)] hover:border-[#F2B84B]'
-              : 'bg-[#FFFDF8] border-[1.8px] border-[#1C2129] text-[#1C2129] shadow-[2px_2px_0_#1C2129] hover:bg-[#F7E5BC] active:translate-x-[1px] active:shadow-[1px_1px_0_#1C2129]'
+              ? 'bg-[#102642] border-2 border-[#7FD8FF] text-[#FFF4CC] shadow-[0_0_14px_rgba(127,216,255,0.34)] hover:shadow-[0_0_18px_rgba(242,184,75,0.5)] hover:border-[#F2B84B]'
+              : 'bg-[#FFFDF8] border-2 border-[#1C2129] text-[#1C2129] shadow-[2.5px_2.5px_0_#1C2129] hover:bg-[#F7E5BC] active:translate-x-[1px] active:shadow-[1px_1px_0_#1C2129]'
           }`}
         >
           <span
@@ -408,11 +375,11 @@ export const TopNav: React.FC<TopNavProps> = ({
           >
             {isDark ? (
               <Sun
-                className="w-[18px] h-[18px] text-[#F7DC94]"
-                style={{ filter: 'drop-shadow(0 0 5px rgba(247, 220, 148, 0.7))' }}
+                className="w-[19px] h-[19px] text-[#F7DC94]"
+                style={{ filter: 'drop-shadow(0 0 6px rgba(247, 220, 148, 0.78))' }}
               />
             ) : (
-              <Moon className="w-[17px] h-[17px] text-[#1C2129] fill-[#1C2129]/15" />
+              <Moon className="w-[18px] h-[18px] text-[#1C2129] fill-[#1C2129]/15" />
             )}
           </span>
         </button>
@@ -420,10 +387,10 @@ export const TopNav: React.FC<TopNavProps> = ({
         <button
           type="button"
           onClick={() => setMobileMenuOpen((p) => !p)}
-          className={`lg:hidden w-8 h-8 rounded-[8px] flex items-center justify-center transition-transform active:scale-95 ${
+          className={`lg:hidden w-10 h-10 rounded-[10px] flex items-center justify-center transition-transform active:scale-95 ${
             isDark
               ? 'bg-[#133154] border border-[#7FD8FF] text-[#EAF4FF]'
-              : 'bg-[#E6A832] border-[1.75px] border-[#1C2129] text-[#1C2129]'
+              : 'bg-[#E6A832] border-2 border-[#1C2129] text-[#1C2129]'
           }`}
           aria-label="Toggle navigation menu"
         >
@@ -434,7 +401,7 @@ export const TopNav: React.FC<TopNavProps> = ({
       {/* Tablet / Mobile Dropdown Nav */}
       {mobileMenuOpen && (
         <div
-          className={`nav-mobile-drop lg:hidden absolute top-[62px] left-0 right-0 p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 z-50 ${
+          className={`nav-mobile-drop tn-mobile-drop lg:hidden absolute left-0 right-0 p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 z-50 ${
             isDark
               ? 'bg-[#0B172A] border-b border-[#5A87A8] shadow-[0_8px_24px_rgba(3,10,22,0.7)]'
               : 'bg-[#F4EFE6] border-b-2 border-[#1C2129] shadow-[0_6px_0_rgba(28,33,41,0.2)]'
