@@ -8,38 +8,298 @@ const gMatch = (e: { from: string; to: string }, a: string, b: string) => (e.fro
 
 // #135 Dijkstra
 const dijkCode = c5(
-  ['def dijkstra(graph, start):', '    dist = {v: float("inf") for v in graph}; dist[start] = 0', '    pq = [(0, start)]', '    while pq:', '        d, u = heapq.heappop(pq)', '        if d > dist[u]: continue', '        for v, w in graph[u]:', '            if dist[u] + w < dist[v]:', '                dist[v] = dist[u] + w; heapq.heappush(pq, (dist[v], v))', '    return dist'],
-  '// min-heap relaxation'
+  [
+    'def dijkstra(graph, start, target=None):',
+    '    dist = {v: float("inf") for v in graph}; dist[start] = 0',
+    '    parent = {}; pq = [(0, start)]',
+    '    while pq:',
+    '        d, u = heapq.heappop(pq)',
+    '        if d > dist[u]: continue',
+    '        if u == target: break  # shortest path settled!',
+    '        for v, w in graph[u]:',
+    '            if dist[u] + w < dist[v]:',
+    '                dist[v] = dist[u] + w; parent[v] = u',
+    '                heapq.heappush(pq, (dist[v], v))',
+    '    return reconstruct_path(parent, start, target), dist',
+  ],
+  '// min-heap relaxation + parent pointer shortest-path reconstruction'
 );
 const dijkstra = buildEngine(
-  { catalogNumber: 135, id: 'dijkstra', name: "Dijkstra's Algorithm", category: CAT, difficulty: 'Intermediate', timeComplexity: { best: 'O((V+E) log V)', average: 'O((V+E) log V)', worst: 'O((V+E) log V)' }, spaceComplexity: 'O(V)', visualType: 'graph', gameModeTitle: 'Shortest Path Navigator', tags: ['greedy', 'priority-queue', 'non-negative'], summary: 'Greedily settles the closest unvisited vertex and relaxes outgoing edges to find exact shortest paths on non-negative weighted graphs.', pseudocode: ['dist[*] ← ∞; dist[start] ← 0', 'pop min dist u; relax all edges (u, v, w)'] },
-  dijkCode, 'graph', { graphPreset: 'classic', startNode: 'A' },
+  {
+    catalogNumber: 135,
+    id: 'dijkstra',
+    name: "Dijkstra's Algorithm",
+    category: CAT,
+    difficulty: 'Intermediate',
+    timeComplexity: { best: 'O((V+E) log V)', average: 'O((V+E) log V)', worst: 'O((V+E) log V)' },
+    spaceComplexity: 'O(V)',
+    visualType: 'graph',
+    gameModeTitle: 'Shortest Path Navigator',
+    tags: ['greedy', 'priority-queue', 'non-negative'],
+    summary:
+      'Greedily settles the closest unvisited vertex and relaxes outgoing edges to find the exact shortest path on non-negative weighted graphs, stopping early as soon as the target is settled.',
+    pseudocode: ['dist[*] ← ∞; dist[start] ← 0', 'pop min dist u; if u == target stop; relax (u, v, w)'],
+  },
+  dijkCode,
+  'graph',
+  { graphPreset: 'classic', startNode: 'A', targetNode: 'F' },
   (input) => {
     const preset = GRAPH_PRESETS[input.graphPreset ?? 'classic'];
     const start = preset.nodes.some((n) => n.id === input.startNode) ? input.startNode! : preset.nodes[0].id;
+    const isAllMode = input.targetNode === 'ALL';
+    const defaultGoal =
+      preset.nodes[preset.nodes.length - 1].id !== start
+        ? preset.nodes[preset.nodes.length - 1].id
+        : preset.nodes[0].id;
+    const target: string | null = isAllMode
+      ? null
+      : preset.nodes.some((n) => n.id === input.targetNode)
+      ? input.targetNode!
+      : defaultGoal;
+
     const adj = getPresetAdj(preset);
     const dist: Record<string, number> = {};
-    const vis = new Set<string>(), order: string[] = [];
-    for (const n of preset.nodes) dist[n.id] = n.id === start ? 0 : Infinity;
+    const parent: Record<string, string | null> = {};
+    const vis = new Set<string>();
+    const order: string[] = [];
+    for (const n of preset.nodes) {
+      dist[n.id] = n.id === start ? 0 : Infinity;
+      parent[n.id] = null;
+    }
+
+    const getFrontier = () =>
+      preset.nodes
+        .filter((n) => !vis.has(n.id) && dist[n.id] < Infinity)
+        .sort((a, b) => dist[a.id] - dist[b.id] || a.id.localeCompare(b.id));
+
+    const isSptEdge = (e: GraphEdge) =>
+      (parent[e.to] === e.from && vis.has(e.to)) || (parent[e.from] === e.to && vis.has(e.from));
+
+    const buildPointers = (active?: string): Record<string, string> => {
+      const ptrs: Record<string, string> = { start };
+      if (target && target !== start) ptrs.goal = target;
+      if (active && active !== start && active !== target) ptrs.u = active;
+      return ptrs;
+    };
+
     const rec = createTraceRecorder('graph', dijkCode);
+
+    // Initial setup frame
+    rec.push({
+      graphState: {
+        nodes: preset.nodes.map((n) => ({ ...n, dist: dist[n.id] === Infinity ? '∞' : dist[n.id] })),
+        edges: preset.edges.map((e) => ({ ...e })),
+        queueOrStack: [`${start}:0`],
+        visited: [],
+      },
+      activePointers: buildPointers(),
+      highlights: [
+        { id: start, role: 'frontier' },
+        ...(target && target !== start ? [{ id: target, role: 'pivot' as const }] : []),
+      ],
+      line: 2,
+      variables: { start, target: target ?? 'ALL', pqSize: 1 },
+      narration: target
+        ? `Initialize Dijkstra from ${start} to target ${target}: dist[${start}] = 0, all other vertices = ∞.`
+        : `Initialize single-source Dijkstra from ${start} (full Shortest-Path Tree): dist[${start}] = 0.`,
+    });
+
+    let reachedTarget = false;
+
     while (vis.size < preset.nodes.length) {
-      const cands = preset.nodes.filter((n) => !vis.has(n.id) && dist[n.id] < Infinity).sort((a, b) => dist[a.id] - dist[b.id]);
+      const cands = getFrontier();
       if (!cands.length) break;
       const u = cands[0].id;
+
+      // Pop minimum-distance vertex u from priority queue
       rec.push({
-        graphState: { nodes: preset.nodes.map((n) => ({ ...n, dist: dist[n.id] === Infinity ? '∞' : dist[n.id] })), edges: preset.edges.map((e) => ({ ...e })), queueOrStack: cands.map((c) => `${c.id}:${dist[c.id]}`), visited: order },
-        highlights: [...order.map((id) => ({ id, role: 'sorted' as const })), ...cands.map((c) => ({ id: c.id, role: 'frontier' as const }))], line: 5,
-        variables: { pick: u, dist: dist[u] }, narration: `Settle minimum-distance node ${u} (dist=${dist[u]}).`,
-        gameStep: cands.length > 1 && order.length <= 2 ? { instruction: `PQ: [${cands.map((c) => `${c.id}:${dist[c.id]}`).join(', ')}]. Click the minimum node!`, type: 'select-node', targets: [u], hint: `Node ${u} has lowest tentative distance ${dist[u]}.`, xpReward: 30 } : undefined,
+        graphState: {
+          nodes: preset.nodes.map((n) => ({ ...n, dist: dist[n.id] === Infinity ? '∞' : dist[n.id] })),
+          edges: preset.edges.map((e) => ({ ...e, selected: isSptEdge(e) })),
+          queueOrStack: cands.map((c) => `${c.id}:${dist[c.id]}`),
+          visited: [...order],
+        },
+        activePointers: buildPointers(u),
+        highlights: [
+          ...order.map((id) => ({ id, role: 'visited' as const })),
+          ...cands.map((c) => ({ id: c.id, role: c.id === u ? ('active' as const) : ('frontier' as const) })),
+          ...(target && !vis.has(target) && target !== u ? [{ id: target, role: 'pivot' as const }] : []),
+        ],
+        line: 5,
+        cmp: Math.max(1, cands.length - 1),
+        variables: { pick: u, dist: dist[u], target: target ?? 'ALL' },
+        narration: `Pop minimum-distance vertex ${u} (dist=${dist[u]}) from priority queue and settle it.`,
+        gameStep:
+          cands.length > 1 && order.length <= 2
+            ? {
+                instruction: `PQ: [${cands.map((c) => `${c.id}:${dist[c.id]}`).join(', ')}]. Click the minimum-distance vertex!`,
+                type: 'select-node',
+                targets: [u],
+                hint: `Vertex ${u} has the smallest tentative distance (${dist[u]}).`,
+                xpReward: 30,
+              }
+            : undefined,
       });
-      vis.add(u); order.push(u);
+
+      vis.add(u);
+      order.push(u);
+
+      // Early termination as soon as target vertex is settled!
+      if (target && u === target) {
+        reachedTarget = true;
+        break;
+      }
+
+      // Relax outgoing edges from u
       for (const { to: v, weight: w } of adj[u]) {
-        if (dist[u] + w < dist[v]) {
-          dist[v] = dist[u] + w;
-          rec.push({ graphState: { nodes: preset.nodes.map((n) => ({ ...n, dist: dist[n.id] === Infinity ? '∞' : dist[n.id] })), edges: preset.edges.map((e) => ({ ...e, active: gMatch(e, u, v) })), visited: order }, highlights: [{ id: u, role: 'active' }, { id: v, role: 'swap' }], line: 9, cmp: 1, swp: 1, variables: { relaxed: `${u}→${v}`, newDist: dist[v] }, narration: `Relaxed ${u}→${v} (w=${w}): dist[${v}] ← ${dist[v]}.` });
+        if (vis.has(v)) continue;
+        const candDist = dist[u] + w;
+        if (candDist < dist[v]) {
+          const prevDist = dist[v];
+          dist[v] = candDist;
+          parent[v] = u;
+          const nextFrontier = getFrontier();
+          rec.push({
+            graphState: {
+              nodes: preset.nodes.map((n) => ({ ...n, dist: dist[n.id] === Infinity ? '∞' : dist[n.id] })),
+              edges: preset.edges.map((e) => ({
+                ...e,
+                active: gMatch(e, u, v),
+                selected: !gMatch(e, u, v) && isSptEdge(e),
+              })),
+              queueOrStack: nextFrontier.map((c) => `${c.id}:${dist[c.id]}`),
+              visited: [...order],
+            },
+            activePointers: buildPointers(u),
+            highlights: [
+              ...order.map((id) => ({ id, role: id === u ? ('active' as const) : ('visited' as const) })),
+              ...nextFrontier
+                .filter((c) => c.id !== v)
+                .map((c) => ({ id: c.id, role: 'frontier' as const })),
+              ...(target && !vis.has(target) && target !== v ? [{ id: target, role: 'pivot' as const }] : []),
+              { id: v, role: 'swap' },
+            ],
+            line: 10,
+            cmp: 1,
+            swp: 1,
+            variables: {
+              relaxed: `${u}→${v}`,
+              weight: w,
+              prevDist: prevDist === Infinity ? '∞' : prevDist,
+              newDist: dist[v],
+              parent: `${v}←${u}`,
+            },
+            narration: `Relax ${u}→${v} (w=${w}): ${dist[u]}+${w}=${dist[v]} < ${prevDist === Infinity ? '∞' : prevDist} ⇒ dist[${v}] ← ${dist[v]}, parent[${v}] = ${u}.`,
+          });
         }
       }
     }
+
+    // Reconstruct exact shortest path & highlight ONLY the answer path (or full SPT in ALL mode)
+    if (target) {
+      const path: string[] = [];
+      if (reachedTarget || start === target) {
+        let cur: string | null = target;
+        while (cur !== null) {
+          path.push(cur);
+          cur = parent[cur] ?? null;
+        }
+        path.reverse();
+      }
+
+      const pathSet = new Set(path);
+      const pathDirPairs = new Map<string, { from: string; to: string }>();
+      for (let i = 0; i < path.length - 1; i++) {
+        const a = path[i];
+        const b = path[i + 1];
+        pathDirPairs.set(`${a}|${b}`, { from: a, to: b });
+        pathDirPairs.set(`${b}|${a}`, { from: a, to: b });
+      }
+
+      const finalEdges: GraphEdge[] = preset.edges.map((e) => {
+        const dir = pathDirPairs.get(`${e.from}|${e.to}`);
+        if (dir) {
+          return {
+            ...e,
+            from: dir.from,
+            to: dir.to,
+            directed: true,
+            selected: true,
+            active: false,
+          };
+        }
+        return { ...e, selected: false, active: false };
+      });
+
+      const finalNodes = preset.nodes.map((n) => {
+        const pathIdx = path.indexOf(n.id);
+        return {
+          ...n,
+          dist: dist[n.id] === Infinity ? '∞' : dist[n.id],
+          badge: pathIdx !== -1 ? `#${pathIdx + 1}` : undefined,
+        };
+      });
+
+      const skippedCount = preset.nodes.length - vis.size;
+
+      rec.push({
+        graphState: {
+          nodes: finalNodes,
+          edges: finalEdges,
+          queueOrStack: path.length > 0 ? path.map((id) => `${id}:${dist[id]}`) : [],
+          visited: [...order],
+        },
+        activePointers: buildPointers(),
+        highlights: [
+          ...order.filter((id) => !pathSet.has(id)).map((id) => ({ id, role: 'visited' as const })),
+          ...path.map((id) => ({ id, role: 'sorted' as const })),
+        ],
+        line: 12,
+        variables: {
+          start,
+          target,
+          shortestPath: path.length > 0 ? path.join(' → ') : 'unreachable',
+          totalCost: dist[target] === Infinity ? '∞' : dist[target],
+          settledNodes: `${vis.size}/${preset.nodes.length}`,
+        },
+        narration:
+          path.length > 0
+            ? `Shortest path found: ${path.join(' → ')} (total cost = ${dist[target]}).${
+                skippedCount > 0
+                  ? ` Stopped early — skipped ${skippedCount} unnecessary vertex${skippedCount > 1 ? 'es' : ''}!`
+                  : ''
+              }`
+            : `Target ${target} is unreachable from ${start}.`,
+      });
+    } else {
+      // ALL mode: highlight the full Shortest-Path Tree rooted at `start`
+      const sptEdges: GraphEdge[] = preset.edges.map((e) => {
+        if (parent[e.to] === e.from) return { ...e, from: e.from, to: e.to, directed: true, selected: true };
+        if (parent[e.from] === e.to) return { ...e, from: e.to, to: e.from, directed: true, selected: true };
+        return { ...e, selected: false };
+      });
+      rec.push({
+        graphState: {
+          nodes: preset.nodes.map((n) => ({
+            ...n,
+            dist: dist[n.id] === Infinity ? '∞' : dist[n.id],
+          })),
+          edges: sptEdges,
+          queueOrStack: [],
+          visited: [...order],
+        },
+        activePointers: { start },
+        highlights: order.map((id) => ({ id, role: 'sorted' as const })),
+        line: 12,
+        variables: {
+          start,
+          mode: 'All (SPT)',
+          settled: `${vis.size}/${preset.nodes.length}`,
+        },
+        narration: `Full Shortest-Path Tree from ${start} complete! Highlighted directed edges show minimum-cost routes to every reachable vertex.`,
+      });
+    }
+
     return rec.getFrames();
   }
 );

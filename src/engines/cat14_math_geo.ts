@@ -170,7 +170,7 @@ const euclideanGcd = buildEngine(
                 targets: [],
                 options: [
                   { id: String(b), label: `${b}` },
-                  { id: '1', label: '1' },
+                  { id: String(b === 1 ? 2 : 1), label: `${b === 1 ? 2 : 1}` },
                 ],
                 correctOptionId: String(b),
                 hint: 'When remainder hits 0, the divisor b is the GCD.',

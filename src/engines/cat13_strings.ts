@@ -57,7 +57,7 @@ const naiveMatch = buildEngine(
       rec.push({
         activePointers: { i, ...(hit ? {} : { 'i+j': i + j }) },
         highlights: hl,
-        line: hit ? 9 : 6,
+        line: hit ? 9 : j > 0 ? 7 : 6,
         cmp: hit ? pat.length : j + 1,
         variables: {
           text,
@@ -940,7 +940,7 @@ const aho = buildEngine(
           ...Array.from(matchedNodes).map((id) => ({ id, role: 'sorted' as const })),
           { id: String(state), role: emitted.length ? 'sorted' : usedFail ? 'compare' : 'active' },
         ],
-        line: 24,
+        line: emitted.length ? 22 : usedFail ? 20 : 18,
         cmp: 1,
         variables: {
           stream: text.slice(0, i + 1),
@@ -1185,7 +1185,7 @@ const suffixArray = buildEngine(
         arrayState: [...lcp],
         activePointers: { i, j },
         highlights: hl,
-        line: 14,
+        line: k > 0 ? 13 : 14,
         cmp: k - startK + 1,
         variables: {
           text: s,

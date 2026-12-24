@@ -289,7 +289,7 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
           <thead>
             <tr>
               <th className={`p-2 text-[11px] font-mono font-bold ${isDark ? 'text-[#7FD8FF]' : 'text-[#727780]'}`}>
-                dp
+                {matrix.rowHeaders[0] === 'r0' || matrix.rowHeaders[0] === 's0' ? 'r\\c' : 'dp'}
               </th>
               {matrix.colHeaders.map((col, j) => (
                 <th

@@ -18,17 +18,30 @@ import { CAT14_MATH_GEO_ENGINES } from './cat14_math_geo';
 
 export { GRAPH_PRESETS, KNAPSACK_PRESETS };
 
+function getMeaningfulLines(src: string): number[] {
+  const lines = src.split('\n');
+  const meaningful: number[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (trimmed.length === 0) continue;
+    if (/^[{}();,\]]+$/.test(trimmed)) continue;
+    meaningful.push(i + 1);
+  }
+  return meaningful.length > 0 ? meaningful : [1];
+}
+
 function enrichEngine(engine: AlgorithmEngine): AlgorithmEngine {
   const newCode = FULL_CODE_BANK[engine.meta.id];
   if (!newCode) return engine;
 
   const oldPyLen = engine.code.python.split('\n').length;
-  const newLens = {
-    python: newCode.python.split('\n').length,
-    rust: newCode.rust.split('\n').length,
-    c: newCode.c.split('\n').length,
-    csharp: newCode.csharp.split('\n').length,
-    java: newCode.java.split('\n').length,
+  const newPyLen = newCode.python.split('\n').length;
+  const meaningfulByLang: Record<LanguageKey, number[]> = {
+    python: getMeaningfulLines(newCode.python),
+    rust: getMeaningfulLines(newCode.rust),
+    c: getMeaningfulLines(newCode.c),
+    csharp: getMeaningfulLines(newCode.csharp),
+    java: getMeaningfulLines(newCode.java),
   };
 
   return {
@@ -43,13 +56,22 @@ function enrichEngine(engine: AlgorithmEngine): AlgorithmEngine {
           const oldPyLine = frame.lineMap.python[0] ?? 1;
           const ratio = (oldPyLine - 1) / Math.max(1, oldPyLen - 1);
           for (const lang of LANGUAGE_ORDER) {
-            mapped[lang] = [Math.round(ratio * Math.max(1, newLens[lang] - 1)) + 1];
+            if (lang === 'python' && oldPyLen === newPyLen) {
+              mapped[lang] = [oldPyLine];
+            } else {
+              const valid = meaningfulByLang[lang];
+              const idx = Math.round(ratio * Math.max(0, valid.length - 1));
+              mapped[lang] = [valid[idx] ?? 1];
+            }
           }
         } else {
           const ratio = total > 1 ? frame.stepIndex / (total - 1) : 0.35;
           for (const lang of LANGUAGE_ORDER) {
-            const hi = Math.max(2, newLens[lang] - 1);
-            mapped[lang] = [Math.min(hi, 2 + Math.round(ratio * (hi - 2)))];
+            const valid = meaningfulByLang[lang];
+            const lo = valid.length > 2 ? 1 : 0;
+            const hi = Math.max(lo, valid.length - 1);
+            const idx = Math.min(hi, lo + Math.round(ratio * (hi - lo)));
+            mapped[lang] = [valid[idx] ?? 1];
           }
         }
         return {

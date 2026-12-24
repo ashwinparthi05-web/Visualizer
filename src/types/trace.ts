@@ -139,6 +139,7 @@ export interface AlgorithmInputValues {
   target?: number;
   graphPreset?: GraphPresetKey;
   startNode?: string;
+  targetNode?: string;
   strA?: string;
   strB?: string;
   knapsackPreset?: KnapsackPresetKey;

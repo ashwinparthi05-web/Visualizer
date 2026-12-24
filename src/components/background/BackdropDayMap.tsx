@@ -9,36 +9,37 @@ interface DayMapCanvasProps {
   interactive?: boolean;
   paperTint?: 'sketch' | 'sepia';
   hideVeil?: boolean;
-  blueprintMode?: boolean;
+  nightMode?: boolean;
   controls?: MapControlState;
 }
 
 /**
- * Full-screen Detailed Vintage-Comic Savanna Wildlife Preserve Map on Weathered Oak Desk.
- * Supports optional Sepia tint & Dark-mode Blueprint filter inside the /map module!
+ * Full-screen Hand-Drawn Watercolor Savanna Wildlife Preserve Map on Weathered Oak Desk.
+ * Toggling Dark Mode transforms the savanna into a moonlit night expedition with glowing
+ * headlights, sleeping wildlife (zZz), moonlight, fireflies & dynamic drifting cloud shadows.
  */
 export const DayMapCanvas: React.FC<DayMapCanvasProps> = ({
   interactive = true,
   paperTint = 'sketch',
   hideVeil = false,
-  blueprintMode = false,
+  nightMode = false,
   controls,
 }) => (
   <>
-    <div className={blueprintMode ? 'sv-table-bg sv-table-bg--blueprint' : 'sv-table-bg'} />
-    {!blueprintMode && <div className="sv-paper-under" />}
+    <div className={nightMode ? 'sv-table-bg sv-table-bg--night' : 'sv-table-bg'} />
+    {!nightMode && <div className="sv-paper-under" />}
     <div
       className={`sv-map-wrap ${
-        blueprintMode ? 'sv-map-wrap--blueprint' : paperTint === 'sepia' ? 'sv-map-wrap--sepia' : ''
+        nightMode ? 'sv-map-wrap--night' : paperTint === 'sepia' ? 'sv-map-wrap--sepia' : ''
       }`}
     >
-      <div className={`ib-parallax ${blueprintMode ? 'sv-blueprint-svg' : ''}`} style={{ inset: '-10px' }}>
-        <SavannaMapArtwork />
-        <SavannaLivingLayer interactive={interactive} controls={controls} />
+      <div className="ib-parallax" style={{ inset: '-10px' }}>
+        <SavannaMapArtwork nightMode={nightMode} />
+        <SavannaLivingLayer interactive={interactive} nightMode={nightMode} controls={controls} />
       </div>
-      <div className={blueprintMode ? 'sv-folds sv-folds--blueprint' : 'sv-folds'} />
-      {!blueprintMode && <div className="sv-sunwash" />}
-      {!hideVeil && !blueprintMode && <div className="sv-readability-veil" />}
+      <div className={nightMode ? 'sv-folds sv-folds--night' : 'sv-folds'} />
+      {!nightMode && <div className="sv-sunwash" />}
+      {!hideVeil && !nightMode && <div className="sv-readability-veil" />}
     </div>
   </>
 );

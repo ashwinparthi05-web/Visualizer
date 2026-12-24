@@ -37,80 +37,97 @@ export const GraphVisualizer: React.FC<VisualizerProps> = ({
           <VisualizerSvgDefs prefix="g" isDark={isDark} />
 
           {/* Edges */}
-          {graph.edges.map((edge, idx) => {
-            const from = nodeMap.get(edge.from);
-            const to = nodeMap.get(edge.to);
-            if (!from || !to) return null;
+          {(() => {
+            const hasDirectedAnswer = graph.edges.some((e) => e.selected && e.directed && !e.active);
+            return graph.edges.map((edge, idx) => {
+              const from = nodeMap.get(edge.from);
+              const to = nodeMap.get(edge.to);
+              if (!from || !to) return null;
 
-            const dx = to.x - from.x;
-            const dy = to.y - from.y;
-            const distLen = Math.hypot(dx, dy) || 1;
-            const pad = edge.directed ? 36 : 0;
-            const x1 = from.x + (dx / distLen) * (edge.directed ? 31 : 0);
-            const y1 = from.y + (dy / distLen) * (edge.directed ? 31 : 0);
-            const x2 = to.x - (dx / distLen) * pad;
-            const y2 = to.y - (dy / distLen) * pad;
+              const dx = to.x - from.x;
+              const dy = to.y - from.y;
+              const distLen = Math.hypot(dx, dy) || 1;
+              const pad = edge.directed ? 36 : 0;
+              const x1 = from.x + (dx / distLen) * (edge.directed ? 31 : 0);
+              const y1 = from.y + (dy / distLen) * (edge.directed ? 31 : 0);
+              const x2 = to.x - (dx / distLen) * pad;
+              const y2 = to.y - (dy / distLen) * pad;
 
-            const mx = (from.x + to.x) / 2;
-            const my = (from.y + to.y) / 2;
-            const { stroke, marker } = getEdgeStroke(edge, isDark);
-            const strokeWidth = edge.active ? 3.5 : edge.selected ? 3 : 2;
-            const edgeText = edge.label ?? (edge.weight !== undefined ? String(edge.weight) : null);
+              const mx = (from.x + to.x) / 2;
+              const my = (from.y + to.y) / 2;
+              const { stroke, marker } = getEdgeStroke(edge, isDark);
+              const isAnswerEdge = Boolean(edge.selected && edge.directed && !edge.active);
+              const isDimmed = hasDirectedAnswer && !edge.selected && !edge.active;
+              const strokeWidth = isAnswerEdge ? 4.5 : edge.active ? 3.5 : edge.selected ? 3.2 : 2;
+              const edgeText = edge.label ?? (edge.weight !== undefined ? String(edge.weight) : null);
 
-            return (
-              <g key={`${edge.from}-${edge.to}-${idx}`}>
-                <line
-                  x1={x1}
-                  y1={y1}
-                  x2={x2}
-                  y2={y2}
-                  stroke={stroke}
-                  strokeWidth={strokeWidth}
-                  strokeDasharray={isDark && !edge.selected ? '6 4' : undefined}
-                  strokeLinecap="round"
-                  markerEnd={edge.directed ? `url(#g-arrow-${marker})` : undefined}
-                  className={edge.active ? 'animate-edge-pulse' : ''}
-                  style={{ transition: `stroke ${durationMs}ms ease, stroke-width ${durationMs}ms ease` }}
-                />
-                {edgeText !== null && (
-                  <g transform={`translate(${mx}, ${my})`}>
-                    <rect
-                      x={-Math.max(16, edgeText.length * 5 + 8)}
-                      y={-12}
-                      width={Math.max(32, edgeText.length * 10 + 16)}
-                      height={24}
-                      rx={isDark ? 4 : 8}
-                      fill={
-                        isDark
-                          ? edge.active
-                            ? '#133154'
-                            : edge.selected
-                            ? '#133B3B'
-                            : '#0E1F38'
-                          : edge.active
-                          ? '#F2D2C6'
-                          : edge.selected
-                          ? '#D3E3E3'
-                          : '#FFFDF8'
-                      }
+              return (
+                <g key={`${edge.from}-${edge.to}-${idx}`} opacity={isDimmed ? 0.34 : 1}>
+                  {isDark && isAnswerEdge && (
+                    <line
+                      x1={x1}
+                      y1={y1}
+                      x2={x2}
+                      y2={y2}
                       stroke={stroke}
-                      strokeWidth={1.6}
+                      strokeWidth={11}
+                      strokeOpacity={0.24}
+                      strokeLinecap="round"
                     />
-                    <text
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                      fontSize={11}
-                      fontWeight={700}
-                      fontFamily="JetBrains Mono, monospace"
-                      fill={isDark ? '#EAF4FF' : '#1C2129'}
-                    >
-                      {edgeText}
-                    </text>
-                  </g>
-                )}
-              </g>
-            );
-          })}
+                  )}
+                  <line
+                    x1={x1}
+                    y1={y1}
+                    x2={x2}
+                    y2={y2}
+                    stroke={stroke}
+                    strokeWidth={strokeWidth}
+                    strokeDasharray={isDark && !edge.selected ? '6 4' : undefined}
+                    strokeLinecap="round"
+                    markerEnd={edge.directed ? `url(#g-arrow-${marker})` : undefined}
+                    className={edge.active ? 'animate-edge-pulse' : ''}
+                    style={{ transition: `stroke ${durationMs}ms ease, stroke-width ${durationMs}ms ease, opacity ${durationMs}ms ease` }}
+                  />
+                  {edgeText !== null && (
+                    <g transform={`translate(${mx}, ${my})`}>
+                      <rect
+                        x={-Math.max(16, edgeText.length * 5 + 8)}
+                        y={-12}
+                        width={Math.max(32, edgeText.length * 10 + 16)}
+                        height={24}
+                        rx={isDark ? 4 : 8}
+                        fill={
+                          isDark
+                            ? edge.active
+                              ? '#133154'
+                              : edge.selected
+                              ? '#133B3B'
+                              : '#0E1F38'
+                            : edge.active
+                            ? '#F2D2C6'
+                            : edge.selected
+                            ? '#D3E3E3'
+                            : '#FFFDF8'
+                        }
+                        stroke={stroke}
+                        strokeWidth={isAnswerEdge ? 2.2 : 1.6}
+                      />
+                      <text
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fontSize={11}
+                        fontWeight={700}
+                        fontFamily="JetBrains Mono, monospace"
+                        fill={isDark ? '#EAF4FF' : '#1C2129'}
+                      >
+                        {edgeText}
+                      </text>
+                    </g>
+                  )}
+                </g>
+              );
+            });
+          })()}
 
           {/* Nodes */}
           {graph.nodes.map((node) => {

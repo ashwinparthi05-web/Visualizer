@@ -322,7 +322,127 @@
 
 .sv-comic-tag { transition: opacity 220ms ease; }
 
-/* Blueprint dark-mode stroke filter over map when viewing /map in Dark Mode */
+/* Night Savanna Dark-Mode Tabletop & Map Wrap */
+.sv-table-bg--night {
+  background-color: #070e1d;
+  background-image:
+    radial-gradient(ellipse at 76% 18%, rgba(122, 174, 240, 0.2), transparent 52%),
+    radial-gradient(ellipse at 45% 84%, rgba(226, 128, 48, 0.12), transparent 46%),
+    radial-gradient(ellipse at 50% 50%, #101b33 0%, #070d1c 70%, #03060f 100%);
+}
+
+.sv-map-wrap--night {
+  background: #081226;
+  box-shadow:
+    0 0 0 1.5px rgba(154, 198, 255, 0.34),
+    0 0 0 4px rgba(14, 28, 56, 0.65),
+    0 16px 42px rgba(2, 6, 16, 0.82),
+    inset 0 0 95px rgba(4, 10, 26, 0.72);
+}
+
+.sv-folds--night {
+  background:
+    linear-gradient(90deg, transparent 49.88%, rgba(158, 202, 255, 0.08) 50%, transparent 50.15%),
+    linear-gradient(180deg, transparent 49.88%, rgba(158, 202, 255, 0.08) 50%, transparent 50.15%);
+}
+
+/* Smooth day-to-night watercolor grading on the map painting */
+.sv-map-img-day {
+  transition: filter 420ms ease;
+}
+
+.sv-map-img-night {
+  filter: brightness(0.56) contrast(1.14) saturate(0.76) hue-rotate(-14deg);
+  transition: filter 420ms ease;
+}
+
+/* Moon pulse, twinkling stars, campfire night glow & fireflies */
+.sv-moon-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sv-moon-breathe 7.5s ease-in-out infinite;
+}
+@keyframes sv-moon-breathe {
+  0%, 100% { opacity: 0.85; transform: scale(0.97); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+.sv-star-twinkle {
+  animation: sv-twinkle 3.8s ease-in-out infinite;
+}
+@keyframes sv-twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.96; }
+}
+
+.sv-camp-glow-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sv-camp-breathe 1.7s ease-in-out infinite alternate;
+}
+@keyframes sv-camp-breathe {
+  from { opacity: 0.84; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+
+.sv-firefly {
+  animation: sv-firefly-drift 4.8s ease-in-out infinite;
+}
+@keyframes sv-firefly-drift {
+  0%, 100% { transform: translate(0, 0) scale(0.7); opacity: 0.1; }
+  35% { transform: translate(7px, -9px) scale(1.15); opacity: 0.95; }
+  70% { transform: translate(-5px, -14px) scale(0.9); opacity: 0.55; }
+}
+
+/* Dynamic multi-layer drifting cloud shadows across savanna */
+.sv-cloud-shadow-a {
+  animation: sv-cloud-sweep-a 38s linear infinite;
+}
+@keyframes sv-cloud-sweep-a {
+  0% { transform: translate(-340px, -18px); }
+  100% { transform: translate(420px, 24px); }
+}
+
+.sv-cloud-shadow-b {
+  animation: sv-cloud-sweep-b 26s linear infinite;
+}
+@keyframes sv-cloud-sweep-b {
+  0% { transform: translate(-280px, 10px); }
+  100% { transform: translate(360px, -14px); }
+}
+
+.sv-cloud-sky-drift {
+  animation: sv-cloud-sweep-a 38s linear infinite;
+}
+
+/* Sleeping animal gentle breathing + floating zZz letters */
+.sv-sleep-breathe {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: sv-breathe 3.4s ease-in-out infinite;
+}
+@keyframes sv-breathe {
+  0%, 100% { transform: scaleY(0.84) translateY(2.2px); }
+  50% { transform: scaleY(0.89) translateY(1.6px); }
+}
+
+.sv-zzz-1 {
+  animation: sv-zzz-rise 2.8s ease-out 0s infinite;
+}
+.sv-zzz-2 {
+  animation: sv-zzz-rise 2.8s ease-out 0.92s infinite;
+}
+.sv-zzz-3 {
+  animation: sv-zzz-rise 2.8s ease-out 1.84s infinite;
+}
+@keyframes sv-zzz-rise {
+  0% { transform: translate(0, 0) scale(0.65); opacity: 0; }
+  22% { opacity: 0.92; }
+  80% { opacity: 0.6; }
+  100% { transform: translate(9px, -17px) scale(1.18); opacity: 0; }
+}
+
+/* Blueprint dark-mode stroke filter (legacy fallback) */
 .sv-blueprint-svg {
   filter: saturate(0.2) invert(0.92) sepia(0.45) hue-rotate(174deg) saturate(2.4) contrast(1.08);
   opacity: 0.82;

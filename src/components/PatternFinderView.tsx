@@ -100,12 +100,15 @@ interface PatternFinderViewProps {
   onOpenTopic: (slug: string) => void;
   onOpenStudio: (algoId: string) => void;
   onOpenGame: (gameSlug: string) => void;
+  /** When embedded inside Labs, omits the outer scroll wrapper so Labs controls page scroll. */
+  embedded?: boolean;
 }
 
 export const PatternFinderView: React.FC<PatternFinderViewProps> = ({
   onOpenTopic,
   onOpenStudio,
   onOpenGame,
+  embedded = false,
 }) => {
   const { isDark } = useTheme();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -114,9 +117,8 @@ export const PatternFinderView: React.FC<PatternFinderViewProps> = ({
   const selected = PATTERN_TREE.find((p) => p.id === selectedId);
   const answer = selected && answerIdx !== null ? selected.followUps[answerIdx] : undefined;
 
-  return (
-    <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-8">
-      <div className="max-w-5xl mx-auto space-y-8 animate-fade-in">
+  const content = (
+    <div className={embedded ? 'space-y-8 animate-fade-in' : 'max-w-5xl mx-auto space-y-8 animate-fade-in'}>
         {/* Hero */}
         <div className="card relative p-6 sm:p-8 bg-[#ece6ff] flex flex-col md:flex-row md:items-center justify-between gap-5">
           <BlueprintTapeCorners />
@@ -251,7 +253,10 @@ export const PatternFinderView: React.FC<PatternFinderViewProps> = ({
             freezing while hunting for a trick.
           </p>
         </div>
-      </div>
     </div>
   );
+
+  if (embedded) return content;
+
+  return <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-8">{content}</div>;
 };

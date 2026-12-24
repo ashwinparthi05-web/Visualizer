@@ -5,6 +5,7 @@ import {
   EyeOff,
   Grid,
   Keyboard,
+  Moon,
   MousePointer2,
   Navigation,
   RotateCcw,
@@ -90,8 +91,8 @@ export const MapExplorerView: React.FC<MapExplorerViewProps> = ({
       <div className={`pointer-events-auto absolute top-4 left-4 px-3.5 py-2.5 max-w-[260px] ${cardCls}`}>
         <div className="flex items-center justify-between gap-3 mb-1.5">
           <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.12em] opacity-80">
-            <Compass className="w-3.5 h-3.5" />
-            {isDark ? 'Blueprint Survey' : 'Field Telemetry'}
+            {isDark ? <Moon className="w-3.5 h-3.5 text-[#a7d4ff]" /> : <Compass className="w-3.5 h-3.5" />}
+            {isDark ? 'Night Safari' : 'Field Telemetry'}
           </span>
           <button
             type="button"

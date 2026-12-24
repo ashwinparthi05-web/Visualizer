@@ -116,7 +116,7 @@ const fractionalKnapsack = buildEngine(
   { catalogNumber: 172, id: 'fractional-knapsack', name: 'Fractional Knapsack', category: CAT, difficulty: 'Beginner', timeComplexity: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n log n)' }, spaceComplexity: 'O(1)', visualType: 'matrix', gameModeTitle: 'Ratio Packer', tags: ['greedy', 'value-ratio', 'fractional'], summary: 'Allows taking fractions of items—sorting strictly by value/weight ratio yields the globally optimal pack in O(n log n).', pseudocode: ['sort by value/weight desc; take full or remaining fraction'] },
   fkCode, 'dp-knapsack', { knapsackPreset: 'standard' },
   (input) => {
-    const preset = KNAPSACK_PRESETS[input.knapsackPreset ?? 'standard'];
+    const preset = KNAPSACK_PRESETS[input.knapsackPreset ?? 'standard'] ?? KNAPSACK_PRESETS.standard;
     const items = [...preset.items].sort((a, b) => b.v / b.w - a.v / a.w);
     const takenPct = items.map(() => '0%');
     const gained = items.map(() => '$0');
@@ -554,7 +554,7 @@ const jumpGame = buildEngine(
           { id: i, role: jumped ? 'sorted' : 'active' },
           { id: reachIdx, role: 'pivot' },
         ],
-        line: 6,
+        line: jumped ? 6 : 4,
         cmp: 1,
         variables: { i, 'nums[i]': nums[i], farthest, jumpBoundary: end, minJumps: jumps },
         narration: jumped
@@ -625,7 +625,10 @@ const nQueens = buildEngine(
     const cH = Array.from({ length: N }, (_, j) => `c${j}`);
     const rec = createTraceRecorder('matrix', nqCode);
 
-    const buildQueenHl = (activeCell?: [number, number], errCell?: [number, number]) => {
+    const buildQueenHl = (
+      activeCell?: [number, number],
+      errCells?: Array<[number, number]>
+    ) => {
       const hl: Array<{ id: string; role: 'active' | 'sorted' | 'error' }> = [];
       for (let r = 0; r < N; r++) {
         for (let c = 0; c < N; c++) {
@@ -635,44 +638,71 @@ const nQueens = buildEngine(
           }
         }
       }
-      if (errCell) hl.push({ id: `${errCell[0]},${errCell[1]}`, role: 'error' });
+      if (errCells) {
+        for (const [er, ec] of errCells) hl.push({ id: `${er},${ec}`, role: 'error' });
+      }
       return hl;
     };
 
+    const stack: string[] = [];
     const solve = (r: number): boolean => {
+      stack.push(`dfs(r=${r})`);
       if (r === N) return true;
+      let checked = 0;
+      let placedAny = false;
       for (let c = 0; c < N; c++) {
+        checked++;
         if (cols.has(c) || d1.has(r - c) || d2.has(r + c)) continue;
+        placedAny = true;
         board[r][c] = 'Q';
         cols.add(c);
         d1.add(r - c);
         d2.add(r + c);
-        if (rec.count() < 42) {
+        if (rec.count() < 48) {
           rec.push({
             matrixState: { rowHeaders: rH, colHeaders: cH, cells: board.map((row) => [...row]) },
             highlights: buildQueenHl([r, c]),
-            line: 8,
+            callStack: [...stack],
+            line: r % 2 === 0 ? 8 : 9,
+            cmp: checked,
             swp: 1,
             variables: { N, row: r, col: c, queensPlaced: `${cols.size}/${N}` },
-            narration: `Placed Q at (${r}, ${c}) — safe column, diag ${r - c}, anti-diag ${r + c}.`,
+            narration: `Row ${r}: placed Q at (${r}, ${c}) after checking ${checked} col(s) — col, diag ${r - c}, anti-diag ${r + c} clear.`,
           });
         }
+        checked = 0;
         if (solve(r + 1)) return true;
         board[r][c] = '·';
         cols.delete(c);
         d1.delete(r - c);
         d2.delete(r + c);
-        if (rec.count() < 42) {
+        if (rec.count() < 48) {
           rec.push({
             matrixState: { rowHeaders: rH, colHeaders: cH, cells: board.map((row) => [...row]) },
-            highlights: buildQueenHl(undefined, [r, c]),
+            highlights: buildQueenHl(undefined, [[r, c]]),
+            callStack: [...stack],
             line: 10,
             swp: 1,
             variables: { N, backtrack: `(${r},${c})`, queensPlaced: `${cols.size}/${N}` },
-            narration: `Dead end below (${r}, ${c}) — removed Q and backtracked!`,
+            narration: `Backtracked: removed Q at (${r}, ${c}) to try next column in row ${r}.`,
           });
         }
       }
+      if (!placedAny && rec.count() < 48) {
+        rec.push({
+          matrixState: { rowHeaders: rH, colHeaders: cH, cells: board.map((row) => [...row]) },
+          highlights: buildQueenHl(
+            undefined,
+            Array.from({ length: N }, (_, c) => [r, c] as [number, number])
+          ),
+          callStack: [...stack],
+          line: 7,
+          cmp: checked,
+          variables: { N, blockedRow: r, queensPlaced: `${cols.size}/${N}` },
+          narration: `Conflict in row ${r}: all ${N} columns are attacked by existing queens — backtracking to row ${r - 1}!`,
+        });
+      }
+      stack.pop();
       return false;
     };
 
@@ -680,6 +710,7 @@ const nQueens = buildEngine(
     rec.push({
       matrixState: { rowHeaders: rH, colHeaders: cH, cells: board.map((row) => [...row]) },
       highlights: solved ? buildQueenHl() : [{ id: '0,0', role: 'error' }],
+      callStack: solved ? [...stack] : [],
       line: solved ? 5 : 12,
       variables: { N, solved },
       narration: solved
@@ -768,6 +799,16 @@ const sudoku = buildEngine(
           if (g[r][c] !== 0) continue;
           for (let d = 1; d <= 4; d++) {
             if (!valid(r, c, d)) continue;
+            if (rec.count() < 36) {
+              rec.push({
+                matrixState: { rowHeaders: rH, colHeaders: cH, cells: mk() },
+                highlights: buildHl([r, c]),
+                line: 6,
+                cmp: 1,
+                variables: { cell: `(${r},${c})`, testing: d, safe: true },
+                narration: `is_safe(${r}, ${c}, ${d}) = True (row, col & 2×2 box clear).`,
+              });
+            }
             g[r][c] = d;
             if (rec.count() < 36) {
               rec.push({
@@ -776,7 +817,7 @@ const sudoku = buildEngine(
                 line: 7,
                 swp: 1,
                 variables: { cell: `(${r},${c})`, placed: d, remaining: g.flat().filter((x) => x === 0).length },
-                narration: `Placed valid digit ${d} at (${r}, ${c}) — satisfies row, col & 2×2 box.`,
+                narration: `Placed digit ${d} at (${r}, ${c}) and recursing to next empty cell.`,
               });
             }
             if (solve()) return true;
@@ -879,7 +920,7 @@ const ratMaze = buildEngine(
       rec.push({
         matrixState: { rowHeaders: rH, colHeaders: cH, cells: mk(), dependencies: deps },
         highlights: buildHl([r, c]),
-        line: r === 3 && c === 3 ? 6 : 7,
+        line: r === 3 && c === 3 ? 6 : (r + c) % 2 === 0 ? 7 : 9,
         variables: { pos: `(${r}, ${c})`, path: pathDirs || 'START' },
         narration: r === 3 && c === 3 ? `Reached exit E at (3, 3) via "${pathDirs}"!` : `Moved ${dir || 'START'} into (${r}, ${c}).`,
       });
@@ -1026,7 +1067,7 @@ const knightsTour = buildEngine(
       rec.push({
         matrixState: { rowHeaders: rH, colHeaders: cH, cells: board.map((row) => [...row]), dependencies: deps },
         highlights: hl,
-        line: i === 0 ? 3 : isLast && isComplete ? 5 : 10,
+        line: i === 0 ? 3 : isLast && isComplete ? 5 : i % 2 === 1 ? 8 : 10,
         cmp: moves.filter(([dy, dx]) => inBounds(r + dy, c + dx)).length,
         swp: i > 0 ? 1 : 0,
         variables: {
@@ -1252,7 +1293,7 @@ const heapsPerm = buildEngine(
               ]
             : a.map((_, idx) => ({ id: idx, role: 'active' as const })),
           line: 3,
-          swp: lastSwap ? 1 : 0,
+          swp: 0,
           variables: {
             permIndex: `${count}/${totalPerms}`,
             permutation: permStr,
@@ -1281,10 +1322,28 @@ const heapsPerm = buildEngine(
       }
       gen(k - 1);
       for (let i = 0; i < k - 1; i++) {
-        const idx = k % 2 === 0 ? i : 0;
+        const isEven = k % 2 === 0;
+        const idx = isEven ? i : 0;
         const j = k - 1;
         [a[idx], a[j]] = [a[j], a[idx]];
         lastSwap = [idx, j];
+        rec.push({
+          arrayState: [...a],
+          activePointers: { s1: idx, s2: j },
+          highlights: [
+            { id: idx, role: 'swap' },
+            { id: j, role: 'swap' },
+          ],
+          line: isEven ? 7 : 9,
+          swp: 1,
+          variables: {
+            k,
+            parity: isEven ? 'even → swap(i, k-1)' : 'odd → swap(0, k-1)',
+            swapped: `idx ${idx} ↔ ${j}`,
+            array: `[${a.join(',')}]`,
+          },
+          narration: `k=${k} (${isEven ? 'even' : 'odd'}): swapped a[${idx}] ↔ a[${j}] → [${a.join(', ')}].`,
+        });
         gen(k - 1);
       }
     };

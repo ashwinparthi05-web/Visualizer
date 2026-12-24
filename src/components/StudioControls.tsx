@@ -227,27 +227,56 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
     if (kind === 'graph') {
       const presetKey: GraphPresetKey = input.graphPreset ?? 'classic';
       const nodes = GRAPH_PRESETS[presetKey].nodes;
+      const hasTarget = engine.defaultInput.targetNode !== undefined;
+      const currentStart = nodes.some((n) => n.id === input.startNode) ? input.startNode! : nodes[0].id;
+      const currentTarget =
+        input.targetNode === 'ALL'
+          ? 'ALL'
+          : nodes.some((n) => n.id === input.targetNode)
+          ? input.targetNode!
+          : nodes[nodes.length - 1].id;
+
       return (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-mono text-[#4a4760]">Topology</span>
-          {(Object.keys(GRAPH_PRESETS) as GraphPresetKey[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => onApplyInput({ graphPreset: key, startNode: GRAPH_PRESETS[key].nodes[0].id })}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors ${
-                presetKey === key
-                  ? 'bg-[#8fe3a8] border-[#1f1d2b] text-[#1f1d2b]'
-                  : 'bg-white border-[#1f1d2b] text-[#4a4760] hover:bg-[#fff4c2]'
-              }`}
-            >
-              {GRAPH_PRESETS[key].label}
-            </button>
-          ))}
+          {(Object.keys(GRAPH_PRESETS) as GraphPresetKey[]).map((key) => {
+            const pNodes = GRAPH_PRESETS[key].nodes;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() =>
+                  onApplyInput({
+                    graphPreset: key,
+                    startNode: pNodes[0].id,
+                    ...(hasTarget ? { targetNode: pNodes[pNodes.length - 1].id } : {}),
+                  })
+                }
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors ${
+                  presetKey === key
+                    ? 'bg-[#8fe3a8] border-[#1f1d2b] text-[#1f1d2b]'
+                    : 'bg-white border-[#1f1d2b] text-[#4a4760] hover:bg-[#fff4c2]'
+                }`}
+              >
+                {GRAPH_PRESETS[key].label}
+              </button>
+            );
+          })}
           <span className="text-[11px] font-mono text-[#4a4760] ml-1">Start</span>
           <select
-            value={input.startNode ?? nodes[0].id}
-            onChange={(e) => onApplyInput({ ...input, startNode: e.target.value })}
+            value={currentStart}
+            onChange={(e) => {
+              const nextStart = e.target.value;
+              let nextTarget = currentTarget;
+              if (hasTarget && nextTarget !== 'ALL' && nextTarget === nextStart) {
+                nextTarget = nodes[nodes.length - 1].id !== nextStart ? nodes[nodes.length - 1].id : nodes[0].id;
+              }
+              onApplyInput({
+                ...input,
+                startNode: nextStart,
+                ...(hasTarget ? { targetNode: nextTarget } : {}),
+              });
+            }}
             aria-label="Start node"
             className="px-2 py-1.5 rounded-lg bg-white border-2 border-[#1f1d2b] text-xs font-mono text-[#1f1d2b] focus:border-[#7DD3C0]/60 focus:outline-none"
           >
@@ -257,6 +286,24 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
               </option>
             ))}
           </select>
+          {hasTarget && (
+            <>
+              <span className="text-[11px] font-mono text-[#4a4760] ml-1">Target</span>
+              <select
+                value={currentTarget}
+                onChange={(e) => onApplyInput({ ...input, targetNode: e.target.value })}
+                aria-label="Target node"
+                className="px-2 py-1.5 rounded-lg bg-white border-2 border-[#1f1d2b] text-xs font-mono text-[#1f1d2b] focus:border-[#7DD3C0]/60 focus:outline-none"
+              >
+                {nodes.map((n) => (
+                  <option key={n.id} value={n.id}>
+                    {n.id}
+                  </option>
+                ))}
+                <option value="ALL">All (SPT)</option>
+              </select>
+            </>
+          )}
         </div>
       );
     }
@@ -376,34 +423,57 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
     }
 
     if (kind === 'bit-math') {
+      const showB = engine.defaultInput.numB !== undefined;
       const handleApplyNum = () => {
         onApplyInput({
           numA: Number.isFinite(Number(numAText)) ? Number(numAText) : 48,
-          numB: Number.isFinite(Number(numBText)) ? Number(numBText) : 18,
+          ...(showB ? { numB: Number.isFinite(Number(numBText)) ? Number(numBText) : 18 } : {}),
         });
       };
       return (
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-1.5 text-[11px] font-mono text-[#4a4760]">
-            Value A
+            {showB ? 'Value A' : 'Value'}
             <input
               type="number"
               value={numAText}
-              onChange={(e) => setNumAText(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setNumAText(val);
+                const parsed = Number(val);
+                if (val.trim() !== '' && Number.isFinite(parsed)) {
+                  onApplyInput({
+                    numA: parsed,
+                    ...(showB ? { numB: Number.isFinite(Number(numBText)) ? Number(numBText) : 18 } : {}),
+                  });
+                }
+              }}
               onKeyDown={(e) => e.key === 'Enter' && handleApplyNum()}
               className="w-20 px-2 py-1.5 rounded-lg bg-white border-2 border-[#1f1d2b] text-xs font-mono text-[#1f1d2b] tabular-nums focus:border-[#7DD3C0]/60 focus:outline-none"
             />
           </label>
-          <label className="flex items-center gap-1.5 text-[11px] font-mono text-[#4a4760]">
-            Value B
-            <input
-              type="number"
-              value={numBText}
-              onChange={(e) => setNumBText(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleApplyNum()}
-              className="w-20 px-2 py-1.5 rounded-lg bg-white border-2 border-[#1f1d2b] text-xs font-mono text-[#1f1d2b] tabular-nums focus:border-[#7DD3C0]/60 focus:outline-none"
-            />
-          </label>
+          {showB && (
+            <label className="flex items-center gap-1.5 text-[11px] font-mono text-[#4a4760]">
+              Value B
+              <input
+                type="number"
+                value={numBText}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setNumBText(val);
+                  const parsed = Number(val);
+                  if (val.trim() !== '' && Number.isFinite(parsed)) {
+                    onApplyInput({
+                      numA: Number.isFinite(Number(numAText)) ? Number(numAText) : 48,
+                      numB: parsed,
+                    });
+                  }
+                }}
+                onKeyDown={(e) => e.key === 'Enter' && handleApplyNum()}
+                className="w-20 px-2 py-1.5 rounded-lg bg-white border-2 border-[#1f1d2b] text-xs font-mono text-[#1f1d2b] tabular-nums focus:border-[#7DD3C0]/60 focus:outline-none"
+              />
+            </label>
+          )}
           <button
             type="button"
             onClick={handleApplyNum}

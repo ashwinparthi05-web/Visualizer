@@ -71,7 +71,7 @@ export const InteractiveBackdrop: React.FC<InteractiveBackdropProps> = ({
             interactive
             hideVeil
             paperTint={paperTint}
-            blueprintMode={isDark}
+            nightMode={isDark}
             controls={mapControls}
           />
         ) : isDark ? (

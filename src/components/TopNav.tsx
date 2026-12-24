@@ -41,7 +41,6 @@ const NAV_ITEMS: Array<{
   { id: 'lab', label: 'Labs', lightHoverBg: '#D3E3E3', lightDot: '#5B8A8C', darkAccent: '#5CE1C6', tiltDeg: '1.5deg' },
   { id: 'studio', label: 'Studio', lightHoverBg: '#F2D2C6', lightDot: '#D16A4C', darkAccent: '#FF9466', tiltDeg: '-1.4deg' },
   { id: 'games', label: 'Play', lightHoverBg: '#EAE4F2', lightDot: '#8B6FB0', darkAccent: '#C4B5FD', tiltDeg: '1.8deg' },
-  { id: 'patterns', label: 'Patterns', lightHoverBg: '#DFE9EE', lightDot: '#4E7D96', darkAccent: '#7FD8FF', tiltDeg: '-1.5deg' },
   { id: 'oops', label: 'OOPs', lightHoverBg: '#F5DFCD', lightDot: '#D98E5C', darkAccent: '#F2B84B', tiltDeg: '1.6deg' },
   { id: 'cheatsheet', label: 'Sheet', lightHoverBg: '#F8ECD0', lightDot: '#B08938', darkAccent: '#A8E6CF', tiltDeg: '-1.3deg' },
   { id: 'map', label: 'Map', lightHoverBg: '#EAE7DF', lightDot: '#5A5851', darkAccent: '#7FD8FF', tiltDeg: '1.4deg' },
@@ -107,7 +106,11 @@ export const TopNav: React.FC<TopNavProps> = ({
 
   const isNavActive = useCallback(
     (id: AppMode) =>
-      id === 'games' ? mode === 'games' || mode === 'playground' || mode === 'arena' : mode === id,
+      id === 'games'
+        ? mode === 'games' || mode === 'playground' || mode === 'arena'
+        : id === 'lab'
+        ? mode === 'lab' || mode === 'patterns'
+        : mode === id,
     [mode]
   );
 

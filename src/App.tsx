@@ -9,7 +9,7 @@ import {
   saveAdventureSave,
 } from './arena/adventureData';
 import { WorldActionFeedback } from './arena/worlds/WorldCanvasEngine';
-import { AlgoLabView } from './components/AlgoLabView';
+import { AlgoLabView, LabSubTab } from './components/AlgoLabView';
 import { InteractiveBackdrop } from './components/background/InteractiveBackdrop';
 import { MapControlState, MapDriveMode, MapTelemetry } from './components/background/savanna/SavannaLivingLayer';
 import { MapExplorerView, MapPaperTint } from './components/MapExplorerView';
@@ -20,7 +20,6 @@ import { EditorialHomeView } from './components/EditorialHomeView';
 import { MarginMascotLayer } from './components/mascots/MarginMascotLayer';
 import { emitMascotTrigger } from './components/mascots/mascotEvents';
 import { OopsView } from './components/OopsView';
-import { PatternFinderView } from './components/PatternFinderView';
 import { PlayHubView, PlaySubTab } from './components/PlayHubView';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { StudioControls } from './components/StudioControls';
@@ -133,6 +132,9 @@ export const App: React.FC = () => {
     if (initialRoute.mode === 'arena') return 'badges';
     return 'arcade';
   });
+  const [labSubTab, setLabSubTab] = useState<LabSubTab>(() =>
+    initialRoute.mode === 'patterns' ? 'patterns' : 'experiments'
+  );
   const [completedTopics, setCompletedTopics] = useState<string[]>(() => loadCompletedTopics());
   const [language, setLanguage] = useState<LanguageKey>(() => loadPreferredLanguage());
   const [customInputs, setCustomInputs] = useState<Record<string, AlgorithmInputValues>>({});
@@ -237,6 +239,8 @@ export const App: React.FC = () => {
       if (r.mode === 'playground') setPlaySubTab('code');
       else if (r.mode === 'arena') setPlaySubTab('badges');
       else if (r.mode === 'games') setPlaySubTab('arcade');
+      if (r.mode === 'patterns') setLabSubTab('patterns');
+      else if (r.mode === 'lab') setLabSubTab('experiments');
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -255,7 +259,12 @@ export const App: React.FC = () => {
         pushRoute({ mode: 'topics' });
       } else if (nextMode === 'lab') {
         setActiveLabSlug(null);
+        setLabSubTab('experiments');
         pushRoute({ mode: 'lab' });
+      } else if (nextMode === 'patterns') {
+        setActiveLabSlug(null);
+        setLabSubTab('patterns');
+        pushRoute({ mode: 'patterns' });
       } else if (nextMode === 'playground') {
         setActiveProblemSlug(null);
         setActiveGameSlug(null);
@@ -323,8 +332,21 @@ export const App: React.FC = () => {
 
   const handleSelectLab = useCallback((slug: string | null) => {
     setActiveLabSlug(slug);
+    setLabSubTab('experiments');
     setMode('lab');
     pushRoute({ mode: 'lab', labSlug: slug ?? undefined });
+  }, []);
+
+  const handleSelectLabSubTab = useCallback((tab: LabSubTab) => {
+    setLabSubTab(tab);
+    setActiveLabSlug(null);
+    if (tab === 'patterns') {
+      setMode('patterns');
+      pushRoute({ mode: 'patterns' });
+    } else {
+      setMode('lab');
+      pushRoute({ mode: 'lab' });
+    }
   }, []);
 
   const handleSelectProblem = useCallback((slug: string | null) => {
@@ -658,16 +680,14 @@ export const App: React.FC = () => {
           onOpenLab={(slug) => handleSelectLab(slug)}
           onOpenGame={(slug) => handleSelectGame(slug)}
         />
-      ) : mode === 'lab' ? (
+      ) : mode === 'lab' || mode === 'patterns' ? (
         <AlgoLabView
+          activeSubTab={labSubTab}
+          onSelectSubTab={handleSelectLabSubTab}
           activeLabSlug={activeLabSlug}
           onSelectLab={handleSelectLab}
           onOpenStudio={(id) => handleInspectInStudio(id, 0)}
-        />
-      ) : mode === 'patterns' ? (
-        <PatternFinderView
           onOpenTopic={(slug) => handleSelectTopic(slug)}
-          onOpenStudio={(id) => handleInspectInStudio(id, 0)}
           onOpenGame={(slug) => handleSelectGame(slug)}
         />
       ) : mode === 'oops' ? (

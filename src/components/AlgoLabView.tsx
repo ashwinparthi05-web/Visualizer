@@ -1,9 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, FlaskConical, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Compass, FlaskConical, Play } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { playPointerTick, playSuccessFanfare } from '../utils/audio';
 import { themeSurface } from '../utils/themeColor';
+import { PatternFinderView } from './PatternFinderView';
 import { BlueprintTapeCorners } from './ThemeDecorations';
+
+export type LabSubTab = 'experiments' | 'patterns';
 
 export interface LabApproachMeta {
   name: string;
@@ -310,15 +313,23 @@ function runLabRace(slug: string, param: number, grid: number[][]): RaceResult[]
 }
 
 interface AlgoLabViewProps {
+  activeSubTab: LabSubTab;
+  onSelectSubTab: (tab: LabSubTab) => void;
   activeLabSlug: string | null;
   onSelectLab: (slug: string | null) => void;
   onOpenStudio: (algoId: string) => void;
+  onOpenTopic: (slug: string) => void;
+  onOpenGame: (gameSlug: string) => void;
 }
 
 export const AlgoLabView: React.FC<AlgoLabViewProps> = ({
+  activeSubTab,
+  onSelectSubTab,
   activeLabSlug,
   onSelectLab,
   onOpenStudio,
+  onOpenTopic,
+  onOpenGame,
 }) => {
   const { isDark } = useTheme();
   const [param, setParam] = useState(40);
@@ -477,58 +488,108 @@ export const AlgoLabView: React.FC<AlgoLabViewProps> = ({
   }
 
   return (
-    <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-8">
-      <div className="max-w-6xl mx-auto space-y-8 animate-fade-in">
-        <div className="card p-6 sm:p-8 bg-[#ddf0ff] space-y-3">
-          <span className="pill bg-white px-3 py-1 text-xs font-mono inline-block">
-            🧪 THE ALGO LAB
+    <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 sm:py-8">
+      <div className="max-w-6xl mx-auto space-y-6 animate-fade-in">
+        {/* Sub-tab Switcher: Approach Labs vs Pattern Finder */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl border-2 border-[#1f1d2b] bg-[#fffdf7] shadow-[3px_3px_0_#1f1d2b]">
+            <button
+              type="button"
+              onClick={() => onSelectSubTab('experiments')}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+                activeSubTab === 'experiments'
+                  ? 'bg-[#ffd84d] text-[#1f1d2b] border-2 border-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b]'
+                  : 'text-[#4a4760] border-2 border-transparent hover:bg-[#f4f1ea]'
+              }`}
+            >
+              <FlaskConical className="w-4 h-4" />
+              Approach Labs
+              <span className="pill bg-white px-2 py-0.5 text-[10px] font-mono">
+                {ALGO_LABS.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectSubTab('patterns')}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+                activeSubTab === 'patterns'
+                  ? 'bg-[#ece6ff] text-[#1f1d2b] border-2 border-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b]'
+                  : 'text-[#4a4760] border-2 border-transparent hover:bg-[#f4f1ea]'
+              }`}
+            >
+              <Compass className="w-4 h-4" />
+              Pattern Finder
+            </button>
+          </div>
+          <span className="text-xs font-mono text-[#6e6a82] hidden sm:inline">
+            {activeSubTab === 'experiments'
+              ? 'Compare brute force vs optimal live'
+              : 'Identify the right algorithm in 2 clicks'}
           </span>
-          <h1 className="text-3xl sm:text-5xl font-bold text-[#1f1d2b] leading-tight">
-            Same problem, different algorithms
-          </h1>
-          <p className="text-base text-[#4a4760] max-w-2xl">
-            Run every approach on the exact same input, watch real operation counts explode for
-            brute force vs optimal, and jump straight into the 5-language Visualizer Studio.
-          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {ALGO_LABS.map((lab) => (
-            <button
-              key={lab.slug}
-              type="button"
-              onClick={() => {
-                setParam(lab.slug === 'climbing-stairs' ? 12 : lab.slug === 'coin-change' ? 14 : 40);
-                onSelectLab(lab.slug);
-              }}
-              className="card card-hover p-5 text-left flex flex-col justify-between gap-4"
-              style={{ backgroundColor: themeSurface(lab.bg, isDark) }}
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-3xl">{lab.icon}</span>
-                  <span className="pill bg-white px-2.5 py-0.5 text-[10px] font-mono">{lab.difficulty}</span>
-                </div>
-                <div>
-                  <h2 className="text-xl font-bold text-[#1f1d2b]">{lab.title}</h2>
-                  <p className="text-xs font-mono text-[#4a4760] mt-0.5">{lab.topic}</p>
-                </div>
-                <p className="text-sm text-[#4a4760]">{lab.prompt}</p>
-                <div className="space-y-1.5">
-                  {lab.approaches.map((a) => (
-                    <div key={a.name} className="flex items-center justify-between text-xs bg-white/85 border border-[#1f1d2b] rounded-lg px-2.5 py-1">
-                      <span className="font-medium truncate">{a.name}</span>
-                      <span className="font-mono font-bold shrink-0 ml-2">{a.bigO}</span>
+        {activeSubTab === 'patterns' ? (
+          <PatternFinderView
+            embedded
+            onOpenTopic={onOpenTopic}
+            onOpenStudio={onOpenStudio}
+            onOpenGame={onOpenGame}
+          />
+        ) : (
+          <div className="space-y-8 animate-fade-in">
+            <div className="card relative p-6 sm:p-8 bg-[#ddf0ff] space-y-3">
+              <BlueprintTapeCorners />
+              <span className="pill bg-white px-3 py-1 text-xs font-mono inline-block">
+                🧪 THE ALGO LAB
+              </span>
+              <h1 className="text-3xl sm:text-5xl font-bold text-[#1f1d2b] leading-tight">
+                Same problem, different algorithms
+              </h1>
+              <p className="text-base text-[#4a4760] max-w-2xl">
+                Run every approach on the exact same input, watch real operation counts explode for
+                brute force vs optimal, and jump straight into the 5-language Visualizer Studio.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {ALGO_LABS.map((lab) => (
+                <button
+                  key={lab.slug}
+                  type="button"
+                  onClick={() => {
+                    setParam(lab.slug === 'climbing-stairs' ? 12 : lab.slug === 'coin-change' ? 14 : 40);
+                    onSelectLab(lab.slug);
+                  }}
+                  className="card card-hover p-5 text-left flex flex-col justify-between gap-4"
+                  style={{ backgroundColor: themeSurface(lab.bg, isDark) }}
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-3xl">{lab.icon}</span>
+                      <span className="pill bg-white px-2.5 py-0.5 text-[10px] font-mono">{lab.difficulty}</span>
                     </div>
-                  ))}
-                </div>
-              </div>
-              <div className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1f1d2b]">
-                Open Lab <ArrowRight className="w-4 h-4" />
-              </div>
-            </button>
-          ))}
-        </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-[#1f1d2b]">{lab.title}</h2>
+                      <p className="text-xs font-mono text-[#4a4760] mt-0.5">{lab.topic}</p>
+                    </div>
+                    <p className="text-sm text-[#4a4760]">{lab.prompt}</p>
+                    <div className="space-y-1.5">
+                      {lab.approaches.map((a) => (
+                        <div key={a.name} className="flex items-center justify-between text-xs bg-white/85 border border-[#1f1d2b] rounded-lg px-2.5 py-1">
+                          <span className="font-medium truncate">{a.name}</span>
+                          <span className="font-mono font-bold shrink-0 ml-2">{a.bigO}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1f1d2b]">
+                    Open Lab <ArrowRight className="w-4 h-4" />
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
