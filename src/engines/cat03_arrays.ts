@@ -75,22 +75,33 @@ const differenceArray = buildEngine(
   { catalogNumber: 37, id: 'difference-array', name: 'Difference Array (Range Updates)', category: CAT, difficulty: 'Intermediate', timeComplexity: { best: 'O(1)', average: 'O(1)', worst: 'O(1)' }, spaceComplexity: 'O(n)', visualType: 'array', gameModeTitle: 'Delta Painter', tags: ['range-update', 'prefix-inverse', 'o1-update'], summary: 'Performs bulk range additions [l..r] += v in O(1) by only nudging diff[l] += v and diff[r+1] -= v, then reconstructs with one prefix sum.', pseudocode: ['diff[l] += val', 'diff[r+1] -= val', 'reconstruct A via prefix sum(diff)'] },
   diffCode, 'array', { array: [0, 0, 0, 0, 0, 0, 0] },
   (input) => {
-    const n = 7;
+    const base = sanitizeNumberArray(input.array, [0, 0, 0, 0, 0, 0, 0], 4, 10, true);
+    const n = base.length;
     const diff = new Array(n).fill(0);
+    diff[0] = base[0];
+    for (let i = 1; i < n; i++) diff[i] = base[i] - base[i - 1];
     const rec = createTraceRecorder('array', diffCode);
-    const updates: Array<[number, number, number]> = [[1, 4, 10], [2, 5, 6]];
-    rec.push({ arrayState: diff, line: 1, variables: { updates: '(1..4)+=10, (2..5)+=6' }, narration: 'Apply O(1) range updates using difference markers.' });
+    const v1 = 10;
+    const v2 = 6;
+    const u1R = Math.max(1, n - 3);
+    const u2L = Math.min(2, n - 2);
+    const u2R = n - 2;
+    const updates: Array<[number, number, number]> = [[1, u1R, v1], [u2L, u2R, v2]];
+    rec.push({ arrayState: diff, line: 1, variables: { initial: `[${base.join(', ')}]`, updates: `(1..${u1R})+=${v1}, (${u2L}..${u2R})+=${v2}` }, narration: `Built initial difference array diff[] from [${base.join(', ')}].` });
     for (const [l, r, v] of updates) {
       diff[l] += v; if (r + 1 < n) diff[r + 1] -= v;
       rec.push({
         arrayState: diff, highlights: [{ id: l, role: 'sorted' }, ...(r + 1 < n ? [{ id: r + 1, role: 'swap' as const }] : [])], line: 2, swp: 2,
-        variables: { l, r, val: v }, narration: `Update [${l}..${r}] += ${v}: diff[${l}]+=${v}, diff[${r + 1}]-=${v}.`,
-        gameStep: l === 1 ? { instruction: `To add +${v} to indices [${l}..${r}], where do we subtract -${v}?`, type: 'select-node', targets: [r + 1], hint: `Mark the cancellation at r + 1 = ${r + 1}.`, xpReward: 30 } : undefined,
+        variables: { l, r, val: v }, narration: `Update [${l}..${r}] += ${v}: diff[${l}]+=${v}${r + 1 < n ? `, diff[${r + 1}]-=${v}` : ''}.`,
+        gameStep: l === 1 && r + 1 < n ? { instruction: `To add +${v} to indices [${l}..${r}], where do we subtract -${v}?`, type: 'select-node', targets: [r + 1], hint: `Mark the cancellation at r + 1 = ${r + 1}.`, xpReward: 30 } : undefined,
       });
     }
     const rebuilt = [...diff];
-    for (let i = 1; i < n; i++) rebuilt[i] += rebuilt[i - 1];
-    rec.push({ arrayState: rebuilt, highlights: rebuilt.map((_, i) => ({ id: i, role: 'active' })), line: 4, variables: { reconstructed: `[${rebuilt.join(', ')}]`, note: String(input.array?.length ?? n) }, narration: `Prefix sum reconstructs final array: [${rebuilt.join(', ')}].` });
+    for (let i = 1; i < n; i++) {
+      rebuilt[i] += rebuilt[i - 1];
+      rec.push({ arrayState: rebuilt, activePointers: { i }, highlights: [{ id: i, role: 'active' }, { id: i - 1, role: 'sorted' }], line: 4, variables: { i, reconstructed: `[${rebuilt.slice(0, i + 1).join(', ')}]` }, narration: `Prefix sum [${i}]: ${rebuilt[i - 1]} + ${diff[i]} = ${rebuilt[i]}.` });
+    }
+    rec.push({ arrayState: rebuilt, highlights: rebuilt.map((_, i) => ({ id: i, role: 'sorted' })), line: 4, variables: { reconstructed: `[${rebuilt.join(', ')}]` }, narration: `Final array reconstructed: [${rebuilt.join(', ')}].` });
     return rec.getFrames();
   }
 );

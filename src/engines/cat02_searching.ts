@@ -394,16 +394,40 @@ const quickselect = makeSearchEngine(
   (arr, target, rec) => {
     const k = Math.max(0, Math.min(arr.length - 1, Math.abs(target) % arr.length));
     let lo = 0, hi = arr.length - 1;
+    let asked = false;
     while (lo <= hi) {
-      const piv = arr[hi]; let i = lo - 1;
-      for (let j = lo; j < hi; j++) if (arr[j] <= piv) { i++; [arr[i], arr[j]] = [arr[j], arr[i]]; }
-      const p = i + 1; [arr[p], arr[hi]] = [arr[hi], arr[p]];
+      const piv = arr[hi];
+      let i = lo - 1;
       rec.push({
-        arrayState: arr, activePointers: { p, k }, highlights: [{ id: p, role: p === k ? 'sorted' : 'pivot' }], line: 4, cmp: hi - lo, swp: 1,
+        arrayState: arr, activePointers: { lo, hi }, highlights: [{ id: hi, role: 'pivot' }, { id: k, role: 'frontier' }], line: 3,
+        variables: { lo, hi, k, pivot: piv }, narration: `Partition [${lo}..${hi}] around pivot arr[${hi}]=${piv} seeking rank k=${k}.`,
+      });
+      for (let j = lo; j < hi; j++) {
+        const move = arr[j] <= piv;
+        rec.push({
+          arrayState: arr, activePointers: { j, hi }, highlights: [{ id: j, role: move ? 'active' : 'compare' }, { id: hi, role: 'pivot' }], line: 3, cmp: 1,
+          variables: { j, 'arr[j]': arr[j], pivot: piv, boundary: i }, narration: move ? `arr[${j}]=${arr[j]} <= ${piv} → move left of pivot.` : `arr[${j}]=${arr[j]} > ${piv} → keep right of pivot.`,
+        });
+        if (move) {
+          i++;
+          if (i !== j) {
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+            rec.push({ arrayState: arr, activePointers: { i, j }, highlights: [{ id: i, role: 'swap' }, { id: j, role: 'swap' }, { id: hi, role: 'pivot' }], line: 3, swp: 1, variables: { swapped: `${i} ↔ ${j}` }, narration: `Swapped arr[${i}] and arr[${j}].` });
+          }
+        }
+      }
+      const p = i + 1;
+      [arr[p], arr[hi]] = [arr[hi], arr[p]];
+      const shouldAsk = !asked || p === k;
+      if (shouldAsk) asked = true;
+      rec.push({
+        arrayState: arr, activePointers: { p, k }, highlights: [{ id: p, role: p === k ? 'sorted' : 'pivot' }], line: 4, swp: 1,
         variables: { k, pivotIdx: p, 'arr[p]': arr[p] }, narration: p === k ? `Found k=${k} smallest element: ${arr[p]}!` : `Pivot settled at ${p}; discard ${p < k ? 'left' : 'right'} side.`,
-        gameStep: p !== k
-          ? { instruction: `Target rank k=${k}, pivot landed at p=${p}. Which side do we keep?`, type: 'choose-option', targets: [p], options: [{ id: 'left', label: `Left [${lo}..${p - 1}]` }, { id: 'right', label: `Right [${p + 1}..${hi}]` }], correctOptionId: p < k ? 'right' : 'left', hint: `Compare k (${k}) with p (${p}).`, xpReward: 30 }
-          : { instruction: `Target rank k=${k}, pivot landed at p=${p}. Next action?`, type: 'choose-option', targets: [p], options: [{ id: 'done', label: `Return arr[${p}] = ${arr[p]}!` }, { id: 'rec', label: 'Keep partitioning' }], correctOptionId: 'done', hint: 'Exact match p == k terminates Quickselect immediately!', xpReward: 30 },
+        gameStep: shouldAsk
+          ? (p !== k
+            ? { instruction: `Target rank k=${k}, pivot landed at p=${p}. Which side do we keep?`, type: 'choose-option', targets: [p], options: [{ id: 'left', label: `Left [${lo}..${p - 1}]` }, { id: 'right', label: `Right [${p + 1}..${hi}]` }], correctOptionId: p < k ? 'right' : 'left', hint: `Compare k (${k}) with p (${p}).`, xpReward: 30 }
+            : { instruction: `Target rank k=${k}, pivot landed at p=${p}. Next action?`, type: 'choose-option', targets: [p], options: [{ id: 'done', label: `Return arr[${p}] = ${arr[p]}!` }, { id: 'rec', label: 'Keep partitioning' }], correctOptionId: 'done', hint: 'Exact match p == k terminates Quickselect immediately!', xpReward: 30 })
+          : undefined,
       });
       if (p === k) return;
       if (p < k) lo = p + 1; else hi = p - 1;
@@ -427,15 +451,56 @@ const introselect = makeSearchEngine(
   ),
   false, 2,
   (arr, target, rec) => {
-    const k = Math.abs(target) % arr.length;
-    const sorted = [...arr].sort((a, b) => a - b);
+    const k = Math.max(0, Math.min(arr.length - 1, Math.abs(target) % arr.length));
+    let lo = 0, hi = arr.length - 1;
+    let budget = Math.max(1, Math.floor(Math.log2(arr.length)));
+    let asked = false;
     rec.push({
-      arrayState: arr, line: 1, variables: { k, depthBudget: 4 }, narration: `Introselect searching for rank k=${k} with fallback budget = 4.`,
+      arrayState: arr, activePointers: { lo, hi, k }, line: 1,
+      variables: { k, depthBudget: budget, range: `[${lo}..${hi}]` },
+      narration: `Introselect searching for rank k=${k} with Quickselect depth budget = ${budget}.`,
       gameStep: { instruction: 'When Introselect exhausts its Quickselect depth budget, what does it fall back to?', type: 'choose-option', targets: [], options: [{ id: 'bfprt', label: 'Median of Medians (worst-case O(n))' }, { id: 'bubble', label: 'Bubble Sort' }], correctOptionId: 'bfprt', hint: 'To guarantee linear worst-case time.', xpReward: 30 },
     });
-    const ans = sorted[k];
-    const idx = arr.indexOf(ans);
-    rec.push({ arrayState: arr, highlights: [{ id: idx, role: 'sorted' }], line: 5, cmp: arr.length, variables: { k, kthValue: ans, budgetUsed: 2 }, narration: `Selected k=${k} element: ${ans} before exhausting budget.` });
+    while (lo <= hi) {
+      if (lo === hi) {
+        rec.push({ arrayState: arr, highlights: [{ id: lo, role: 'sorted' }], line: 5, variables: { k, kthValue: arr[lo], depthBudget: budget }, narration: `Narrowed to single element arr[${lo}] = ${arr[lo]}!` });
+        return;
+      }
+      let pivotVal = arr[hi];
+      let mode = 'Quickselect';
+      if (budget <= 0) {
+        mode = 'BFPRT Fallback';
+        const meds: number[] = [];
+        for (let g = lo; g <= hi; g += 5) {
+          const grp = arr.slice(g, Math.min(hi + 1, g + 5)).sort((a, b) => a - b);
+          meds.push(grp[grp.length >> 1]);
+        }
+        meds.sort((a, b) => a - b);
+        pivotVal = meds[meds.length >> 1];
+        const pIdx = arr.indexOf(pivotVal, lo);
+        if (pIdx >= lo && pIdx <= hi) [arr[pIdx], arr[hi]] = [arr[hi], arr[pIdx]];
+        rec.push({
+          arrayState: arr, activePointers: { lo, hi, k }, highlights: [{ id: hi, role: 'pivot' }], line: 3, cmp: hi - lo + 1,
+          variables: { mode, depthBudget: 0, medians: `[${meds.join(',')}]`, pivot: pivotVal },
+          narration: `Budget exhausted! Switched to BFPRT Median-of-Medians pivot = ${pivotVal}.`,
+        });
+      }
+      let i = lo - 1;
+      for (let j = lo; j < hi; j++) {
+        if (arr[j] <= pivotVal) { i++; [arr[i], arr[j]] = [arr[j], arr[i]]; }
+      }
+      const p = i + 1;
+      [arr[p], arr[hi]] = [arr[hi], arr[p]];
+      if (budget > 0) budget--;
+      rec.push({
+        arrayState: arr, activePointers: { p, k }, highlights: [{ id: p, role: p === k ? 'sorted' : 'compare' }], line: 4, cmp: hi - lo, swp: 1,
+        variables: { mode, pivotIdx: p, 'arr[p]': arr[p], k, depthBudget: budget },
+        narration: p === k ? `Found rank k=${k} element: ${arr[p]} (${mode})!` : `${mode} placed pivot ${arr[p]} at [${p}]; keep ${p < k ? 'right' : 'left'} half.`,
+      });
+      if (!asked) asked = true;
+      if (p === k) return;
+      if (p < k) lo = p + 1; else hi = p - 1;
+    }
   }
 );
 
@@ -455,19 +520,52 @@ const medianOfMedians = makeSearchEngine(
   ),
   false, 3,
   (arr, target, rec) => {
-    const groups: number[][] = [];
-    for (let i = 0; i < arr.length; i += 5) groups.push([...arr.slice(i, i + 5)].sort((a, b) => a - b));
-    const meds = groups.map((g) => g[g.length >> 1]);
-    const pivot = [...meds].sort((a, b) => a - b)[meds.length >> 1];
-    const pIdx = arr.indexOf(pivot);
-    rec.push({
-      arrayState: arr, highlights: meds.map((m) => ({ id: arr.indexOf(m), role: 'compare' })), line: 3, cmp: arr.length,
-      variables: { groupSize: 5, medians: `[${meds.join(', ')}]`, chosenPivot: pivot }, narration: `Found group-of-5 medians [${meds.join(', ')}] → pivot = ${pivot}.`,
-      gameStep: { instruction: 'Which group size guarantees the classic T(n) <= T(n/5) + T(7n/10) + O(n) recurrence?', type: 'choose-option', targets: [pIdx], options: [{ id: '5', label: 'Groups of 5' }, { id: '3', label: 'Groups of 3' }], correctOptionId: '5', hint: '1/5 + 7/10 = 9/10 < 1 gives linear O(n).', xpReward: 35 },
-    });
-    const k = Math.abs(target) % arr.length;
-    const sorted = [...arr].sort((a, b) => a - b);
-    rec.push({ arrayState: arr, highlights: [{ id: pIdx, role: 'pivot' }, { id: arr.indexOf(sorted[k]), role: 'sorted' }], line: 7, variables: { k, result: sorted[k] }, narration: `Guaranteed linear partition isolates k=${k} element: ${sorted[k]}.` });
+    const k = Math.max(0, Math.min(arr.length - 1, Math.abs(target) % arr.length));
+    let lo = 0, hi = arr.length - 1;
+    let asked = false;
+    while (lo <= hi) {
+      if (hi - lo + 1 <= 1) {
+        rec.push({ arrayState: arr, highlights: [{ id: lo, role: 'sorted' }], line: 7, variables: { k, result: arr[lo] }, narration: `Isolated k=${k} smallest element: ${arr[lo]}!` });
+        return;
+      }
+      const groups: number[][] = [];
+      for (let i = lo; i <= hi; i += 5) {
+        const g = arr.slice(i, Math.min(hi + 1, i + 5)).sort((a, b) => a - b);
+        groups.push(g);
+      }
+      const meds = groups.map((g) => g[g.length >> 1]);
+      rec.push({
+        arrayState: arr, activePointers: { lo, hi }, highlights: meds.map((m) => ({ id: arr.indexOf(m, lo), role: 'compare' })), line: 2, cmp: hi - lo + 1,
+        variables: { range: `[${lo}..${hi}]`, groups: groups.map((g) => `[${g.join(',')}]`).join(' '), k },
+        narration: `Split [${lo}..${hi}] into ${groups.length} group(s) of up to 5 and found medians [${meds.join(', ')}].`,
+      });
+      const pivot = [...meds].sort((a, b) => a - b)[meds.length >> 1];
+      const pIdx = arr.indexOf(pivot, lo);
+      rec.push({
+        arrayState: arr, activePointers: { pivot: pIdx, k }, highlights: [{ id: pIdx, role: 'pivot' }], line: 4, cmp: meds.length,
+        variables: { medians: `[${meds.join(', ')}]`, chosenPivot: pivot, k },
+        narration: `Selected median of medians = ${pivot} as guaranteed-balanced pivot.`,
+        gameStep: !asked ? { instruction: 'Which group size guarantees the classic T(n) <= T(n/5) + T(7n/10) + O(n) recurrence?', type: 'choose-option', targets: [pIdx], options: [{ id: '5', label: 'Groups of 5' }, { id: '3', label: 'Groups of 3' }], correctOptionId: '5', hint: '1/5 + 7/10 = 9/10 < 1 gives linear O(n).', xpReward: 35 } : undefined,
+      });
+      asked = true;
+      // 3-way partition in-place on [lo..hi]
+      let lt = lo, i = lo, gt = hi;
+      while (i <= gt) {
+        if (arr[i] < pivot) { [arr[lt], arr[i]] = [arr[i], arr[lt]]; lt++; i++; }
+        else if (arr[i] > pivot) { [arr[i], arr[gt]] = [arr[gt], arr[i]]; gt--; }
+        else i++;
+      }
+      rec.push({
+        arrayState: arr, activePointers: { lt, gt, k }, highlights: Array.from({ length: gt - lt + 1 }, (_, t) => ({ id: lt + t, role: 'sorted' as const })), line: 6, cmp: hi - lo + 1, swp: 1,
+        variables: { pivot, equalBand: `[${lt}..${gt}]`, k },
+        narration: `3-way partitioned [${lo}..${hi}] around ${pivot}: equal band [${lt}..${gt}].`,
+      });
+      if (k >= lt && k <= gt) {
+        rec.push({ arrayState: arr, highlights: [{ id: k, role: 'sorted' }], line: 7, variables: { k, result: arr[k] }, narration: `Found k=${k} element: ${arr[k]} inside equal band!` });
+        return;
+      }
+      if (k < lt) hi = lt - 1; else lo = gt + 1;
+    }
   }
 );
 
