@@ -19,9 +19,23 @@ export const StringVisualizer: React.FC<VisualizerProps> = ({
   const auxLabel = String(frame.variables.auxLabel ?? 'Auxiliary Table (LPS / Z / LCP / Radii)');
 
   const highlightMap = new Map<string, HighlightRole>();
+  let hasAuxHighlights = false;
   for (const h of frame.highlights) {
-    highlightMap.set(String(h.id), h.role);
+    const key = String(h.id);
+    highlightMap.set(key, h.role);
+    if (key.startsWith('a')) hasAuxHighlights = true;
   }
+
+  const pointerLabelsByIdx = new Map<number, string[]>();
+  for (const [k, v] of Object.entries(frame.activePointers)) {
+    if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < text.length) {
+      const list = pointerLabelsByIdx.get(v) ?? [];
+      list.push(k);
+      pointerLabelsByIdx.set(v, list);
+    }
+  }
+
+  const safeOffset = Math.max(0, Number.isFinite(offset) ? offset : 0);
 
   return (
     <div className="w-full h-full flex flex-col items-center justify-center gap-6 px-4 sm:px-8 py-6 overflow-x-auto select-none">
@@ -34,19 +48,36 @@ export const StringVisualizer: React.FC<VisualizerProps> = ({
         >
           Text Stream (len={text.length})
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-end gap-1.5 pt-6">
           {text.split('').map((ch, idx) => {
             const isErr = errorTargetId === idx || errorTargetId === String(idx);
             const role = isErr ? 'error' : highlightMap.get(String(idx));
             const palette = getRolePalette(role, isDark);
+            const ptrLabels = pointerLabelsByIdx.get(idx) ?? [];
             return (
               <button
                 key={idx}
                 type="button"
                 disabled={!interactive}
                 onClick={() => interactive && onTargetClick?.(idx)}
-                className={`flex flex-col items-center gap-1 focus:outline-none ${interactive ? 'cursor-pointer' : 'cursor-default'}`}
+                className={`relative flex flex-col items-center gap-1 focus:outline-none ${interactive ? 'cursor-pointer' : 'cursor-default'}`}
               >
+                {ptrLabels.length > 0 && (
+                  <div className="absolute -top-6 left-1/2 -translate-x-1/2 flex items-center gap-0.5 pointer-events-none z-10">
+                    {ptrLabels.map((lbl) => (
+                      <span
+                        key={lbl}
+                        className={`px-1 py-0.25 text-[9px] font-mono font-bold leading-tight whitespace-nowrap ${
+                          isDark
+                            ? 'rounded-[3px] bg-[#0E1F38] text-[#7FD8FF] border border-[#7FD8FF]'
+                            : 'rounded-[4px] bg-[#E6A832] text-[#1C2129] border border-[#1C2129]'
+                        }`}
+                      >
+                        {lbl}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <div
                   style={{
                     backgroundColor: palette.fill,
@@ -78,15 +109,15 @@ export const StringVisualizer: React.FC<VisualizerProps> = ({
                 isDark ? 'text-[#7FD8FF]' : 'text-[#5B8A8C]'
               }`}
             >
-              Pattern Alignment (shift={Math.max(0, Number.isFinite(offset) ? offset : 0)})
+              Pattern Alignment (shift={safeOffset})
             </span>
             <div
               className={`flex items-center gap-1.5 ${
                 isDark ? 'pt-1 border-t border-dashed border-[#7FD8FF]/70' : ''
               }`}
               style={{
-                transform: `translateX(${Math.max(0, Number.isFinite(offset) ? offset : 0) * 46}px)`,
-                transition: `transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+                marginLeft: `${safeOffset * 46}px`,
+                transition: `margin-left ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`,
               }}
             >
               {pattern.split('').map((ch, j) => {
@@ -136,7 +167,9 @@ export const StringVisualizer: React.FC<VisualizerProps> = ({
           </div>
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {auxArr.map((v, idx) => {
-              const role = highlightMap.get(`a${idx}`) ?? highlightMap.get(String(idx));
+              const role = hasAuxHighlights
+                ? highlightMap.get(`a${idx}`)
+                : highlightMap.get(`a${idx}`) ?? highlightMap.get(String(idx));
               const palette = getRolePalette(role, isDark);
               return (
                 <div key={idx} className="flex flex-col items-center shrink-0">

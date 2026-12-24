@@ -16,6 +16,10 @@ export const BitMathVisualizer: React.FC<VisualizerProps> = ({
   const matrix = frame.matrixState;
   const formula = frame.variables.formula ? String(frame.variables.formula) : null;
   const binary = frame.variables.binary ? String(frame.variables.binary) : null;
+  const arrayLabels =
+    typeof frame.variables.arrayLabels === 'string'
+      ? frame.variables.arrayLabels.split(',').map((s) => s.trim())
+      : null;
 
   const highlightMap = new Map<string, HighlightRole>();
   for (const h of frame.highlights) {
@@ -50,21 +54,29 @@ export const BitMathVisualizer: React.FC<VisualizerProps> = ({
           <div className="flex items-center gap-1.5">
             {binary.split('').map((bit, idx) => {
               const isOne = bit === '1';
-              const palette = getRolePalette(isOne ? 'sorted' : 'idle', isDark);
+              const customRole = highlightMap.get(`b${idx}`);
+              const palette = getRolePalette(customRole ?? (isOne ? 'sorted' : 'idle'), isDark);
+              const bitPos = binary.length - 1 - idx;
               return (
-                <div
-                  key={idx}
-                  style={{
-                    backgroundColor: palette.fill,
-                    borderColor: palette.stroke,
-                    color: palette.text,
-                    boxShadow: isOne ? palette.shadow : 'none',
-                  }}
-                  className={`w-10 h-11 border-2 font-mono text-lg font-bold flex items-center justify-center tabular-nums transition-all ${
-                    isDark ? 'rounded-[4px] bp-hatch-fill' : 'rounded-[8px]'
-                  }`}
-                >
-                  {bit}
+                <div key={idx} className="flex flex-col items-center gap-1">
+                  <div
+                    style={{
+                      backgroundColor: palette.fill,
+                      borderColor: palette.stroke,
+                      color: palette.text,
+                      boxShadow: customRole || isOne ? palette.shadow : 'none',
+                      transform: palette.lift ? 'translateY(-3px)' : 'none',
+                      transition: `all ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+                    }}
+                    className={`w-10 h-11 border-2 font-mono text-lg font-bold flex items-center justify-center tabular-nums ${
+                      isDark ? 'rounded-[4px] bp-hatch-fill' : 'rounded-[8px]'
+                    }`}
+                  >
+                    {bit}
+                  </div>
+                  <span className={`text-[9px] font-mono font-bold tabular-nums ${isDark ? 'text-[#6C89A8]' : 'text-[#434A54]'}`}>
+                    b{bitPos}
+                  </span>
                 </div>
               );
             })}
@@ -100,7 +112,9 @@ export const BitMathVisualizer: React.FC<VisualizerProps> = ({
                 }`}
               >
                 <span className="text-sm font-bold leading-none">{val}</span>
-                <span className="text-[9px] mt-1 font-bold opacity-75">[{idx}]</span>
+                <span className="text-[9px] mt-1 font-bold opacity-75">
+                  {arrayLabels && arrayLabels[idx] ? arrayLabels[idx] : `[${idx}]`}
+                </span>
               </button>
             );
           })}

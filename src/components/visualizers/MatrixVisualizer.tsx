@@ -1,15 +1,46 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { HighlightRole } from '../../types/trace';
 import { VisualizerProps } from './ArrayVisualizer';
 import { getRolePalette } from './visualizerTheme';
 
 interface ArrowGeom {
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
+  d: string;
+  labelX: number;
+  labelY: number;
   label?: string;
+  isSkip: boolean;
+}
+
+interface CellBox {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  cx: number;
+  cy: number;
+}
+
+function isSkipLabel(label?: string): boolean {
+  if (!label) return false;
+  const low = label.toLowerCase();
+  return low === 'skip' || low === 'copy' || low === 'top' || low === 'left';
+}
+
+function clipRayToBoxEdge(
+  ox: number,
+  oy: number,
+  dx: number,
+  dy: number,
+  box: CellBox,
+  pad = 2
+): { x: number; y: number } {
+  const hw = (box.right - box.left) / 2 + pad;
+  const hh = (box.bottom - box.top) / 2 + pad;
+  const tx = Math.abs(dx) > 1e-4 ? hw / Math.abs(dx) : Infinity;
+  const ty = Math.abs(dy) > 1e-4 ? hh / Math.abs(dy) : Infinity;
+  const t = Math.min(tx, ty);
+  return { x: ox + dx * t, y: oy + dy * t };
 }
 
 export const MatrixVisualizer: React.FC<VisualizerProps> = ({
@@ -20,6 +51,7 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
   onTargetClick,
 }) => {
   const { isDark } = useTheme();
+  const uid = useId().replace(/:/g, '');
   const matrix = frame.matrixState;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const cellRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
@@ -30,6 +62,9 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
   for (const h of frame.highlights) {
     highlightMap.set(String(h.id), h.role);
   }
+
+  const isCompact =
+    !!matrix && matrix.cells.length <= 6 && matrix.colHeaders.length <= 8;
 
   const measureArrows = () => {
     const container = containerRef.current;
@@ -42,18 +77,122 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
     const deps = matrix.dependencies ?? [];
     const nextArrows: ArrowGeom[] = [];
 
+    const boxFor = (r: number, c: number): CellBox | null => {
+      const el = cellRefs.current.get(`${r},${c}`);
+      if (!el) return null;
+      const rect = el.getBoundingClientRect();
+      const left = rect.left - cRect.left;
+      const top = rect.top - cRect.top;
+      const right = left + rect.width;
+      const bottom = top + rect.height;
+      return {
+        left,
+        top,
+        right,
+        bottom,
+        cx: left + rect.width / 2,
+        cy: top + rect.height / 2,
+      };
+    };
+
+    // Track cells receiving multiple adjacent-row dependencies so arrowheads never pile up
+    const incomingCounts = new Map<string, { vertical: number; diag: number }>();
     for (const dep of deps) {
-      const fromEl = cellRefs.current.get(`${dep.from[0]},${dep.from[1]}`);
-      const toEl = cellRefs.current.get(`${dep.to[0]},${dep.to[1]}`);
-      if (!fromEl || !toEl) continue;
-      const fRect = fromEl.getBoundingClientRect();
-      const tRect = toEl.getBoundingClientRect();
+      const key = `${dep.to[0]},${dep.to[1]}`;
+      const entry = incomingCounts.get(key) ?? { vertical: 0, diag: 0 };
+      if (dep.from[0] === dep.to[0] - 1) {
+        if (dep.from[1] === dep.to[1]) entry.vertical += 1;
+        else entry.diag += 1;
+      }
+      incomingCounts.set(key, entry);
+    }
+
+    for (const dep of deps) {
+      const [fr, fc] = dep.from;
+      const [tr, tc] = dep.to;
+      const f = boxFor(fr, fc);
+      const t = boxFor(tr, tc);
+      if (!f || !t) continue;
+
+      const skip = isSkipLabel(dep.label);
+      const counts = incomingCounts.get(`${tr},${tc}`) ?? { vertical: 0, diag: 0 };
+      const sharedTarget = counts.vertical > 0 && counts.diag > 0;
+
+      // Case 1: Adjacent row, straight vertical (skip / copy) — sits cleanly inside the gutter!
+      if (fr === tr - 1 && fc === tc) {
+        const x = t.cx + (sharedTarget ? 10 : 0);
+        const y1 = f.bottom + 1;
+        const y2 = t.top - 2;
+        const gy = (f.bottom + t.top) / 2;
+        nextArrows.push({
+          d: `M ${x} ${y1} L ${x} ${y2}`,
+          labelX: x + 22,
+          labelY: gy,
+          label: dep.label,
+          isSkip: skip,
+        });
+        continue;
+      }
+
+      // Case 2: Adjacent row, multi-column diagonal (e.g. +$9) — glides horizontally through the row gutter
+      // so zero digits in intermediate cells are ever crossed or obscured!
+      if (fr === tr - 1 && fc !== tc) {
+        const startX = f.cx;
+        const startY = f.bottom + 1;
+        const endX = t.cx + (sharedTarget ? (fc < tc ? -10 : 10) : 0);
+        const endY = t.top - 2;
+        const gy = (f.bottom + t.top) / 2;
+        const dir = endX >= startX ? 1 : -1;
+        const rad = Math.max(2, Math.min(6, Math.abs(endX - startX) / 2, Math.abs(gy - startY)));
+        const d =
+          `M ${startX} ${startY} ` +
+          `L ${startX} ${gy - rad} ` +
+          `Q ${startX} ${gy} ${startX + dir * rad} ${gy} ` +
+          `L ${endX - dir * rad} ${gy} ` +
+          `Q ${endX} ${gy} ${endX} ${gy + rad} ` +
+          `L ${endX} ${endY}`;
+        const span = Math.abs(endX - startX);
+        const labelX = span > 70 ? (startX + endX) / 2 : startX + dir * Math.max(14, span * 0.45);
+        nextArrows.push({
+          d,
+          labelX,
+          labelY: gy,
+          label: dep.label,
+          isSkip: skip,
+        });
+        continue;
+      }
+
+      // Case 3: Same-row dependency — smooth arc curving cleanly above the row
+      if (fr === tr && fc !== tc) {
+        const startX = f.cx;
+        const startY = f.top - 1;
+        const endX = t.cx;
+        const endY = t.top - 2;
+        const mx = (startX + endX) / 2;
+        const arcHeight = Math.min(34, 16 + Math.abs(endX - startX) * 0.08);
+        const cy = Math.min(startY, endY) - arcHeight;
+        nextArrows.push({
+          d: `M ${startX} ${startY} Q ${mx} ${cy} ${endX} ${endY}`,
+          labelX: mx,
+          labelY: (startY + endY) / 4 + cy / 2,
+          label: dep.label,
+          isSkip: skip,
+        });
+        continue;
+      }
+
+      // Case 4: General multi-row jump — clip strictly to outer cell borders (never cover digits)
+      const dx = t.cx - f.cx;
+      const dy = t.cy - f.cy;
+      const start = clipRayToBoxEdge(f.cx, f.cy, dx, dy, f, 2);
+      const end = clipRayToBoxEdge(t.cx, t.cy, -dx, -dy, t, 3);
       nextArrows.push({
-        x1: fRect.left - cRect.left + fRect.width / 2,
-        y1: fRect.top - cRect.top + fRect.height / 2,
-        x2: tRect.left - cRect.left + tRect.width / 2,
-        y2: tRect.top - cRect.top + tRect.height / 2,
+        d: `M ${start.x} ${start.y} L ${end.x} ${end.y}`,
+        labelX: (start.x + end.x) / 2,
+        labelY: (start.y + end.y) / 2,
         label: dep.label,
+        isSkip: skip,
       });
     }
     setArrows(nextArrows);
@@ -73,12 +212,15 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
 
   if (!matrix) return null;
 
-  const arrowColor = isDark ? '#7FD8FF' : '#D16A4C';
+  const skipColor = isDark ? '#7FD8FF' : '#5B8A8C';
+  const takeColor = isDark ? '#F2B84B' : '#D16A4C';
+  const skipMarkerId = `dp-arrow-skip-${uid}`;
+  const takeMarkerId = `dp-arrow-take-${uid}`;
 
   return (
-    <div className="w-full h-full flex items-center justify-center p-4 overflow-auto select-none">
+    <div className="w-full h-full flex items-center justify-center px-8 py-6 overflow-auto select-none">
       <div ref={containerRef} className="relative inline-block">
-        {/* DP Dependency Arrows Overlay */}
+        {/* Non-overlapping DP Dependency Arrows routed strictly through gutters & box edges */}
         {arrows.length > 0 && size.w > 0 && (
           <svg
             width={size.w}
@@ -86,44 +228,48 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
             className="absolute inset-0 pointer-events-none z-20 overflow-visible"
           >
             <defs>
-              <marker id="dp-arrow-head" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
-                <path d="M0,0 L8,4 L0,8 Z" fill={arrowColor} />
+              <marker id={skipMarkerId} markerWidth="6.5" markerHeight="6.5" refX="5.5" refY="3.25" orient="auto">
+                <path d="M0,0.4 L6.2,3.25 L0,6.1 Z" fill={skipColor} />
+              </marker>
+              <marker id={takeMarkerId} markerWidth="6.5" markerHeight="6.5" refX="5.5" refY="3.25" orient="auto">
+                <path d="M0,0.4 L6.2,3.25 L0,6.1 Z" fill={takeColor} />
               </marker>
             </defs>
             {arrows.map((a, idx) => {
-              const mx = (a.x1 + a.x2) / 2;
-              const my = (a.y1 + a.y2) / 2;
+              const stroke = a.isSkip ? skipColor : takeColor;
+              const markerId = a.isSkip ? skipMarkerId : takeMarkerId;
+              const pillW = a.label ? Math.max(26, a.label.length * 5.6 + 8) : 0;
               return (
                 <g key={idx}>
-                  <line
-                    x1={a.x1}
-                    y1={a.y1}
-                    x2={a.x2}
-                    y2={a.y2}
-                    stroke={arrowColor}
-                    strokeWidth={2.2}
-                    strokeDasharray="5 3"
-                    markerEnd="url(#dp-arrow-head)"
+                  <path
+                    d={a.d}
+                    fill="none"
+                    stroke={stroke}
+                    strokeWidth={a.isSkip ? 1.9 : 2.1}
+                    strokeDasharray={a.isSkip ? '3 2.5' : 'none'}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    markerEnd={`url(#${markerId})`}
                   />
                   {a.label && (
-                    <g transform={`translate(${mx}, ${my})`}>
+                    <g transform={`translate(${a.labelX}, ${a.labelY})`}>
                       <rect
-                        x={-18}
-                        y={-9}
-                        width={36}
-                        height={18}
-                        rx={isDark ? 3 : 6}
-                        fill={isDark ? '#0B172A' : '#F7E5BC'}
-                        stroke={isDark ? '#F2B84B' : '#1C2129'}
-                        strokeWidth={1.3}
+                        x={-pillW / 2}
+                        y={-6.5}
+                        width={pillW}
+                        height={13}
+                        rx={isDark ? 3 : 5}
+                        fill={isDark ? '#0B172A' : a.isSkip ? '#E9F2F2' : '#FBF0D9'}
+                        stroke={stroke}
+                        strokeWidth={1.2}
                       />
                       <text
                         textAnchor="middle"
                         dominantBaseline="central"
-                        fontSize={10}
+                        fontSize={8.5}
                         fontWeight={700}
                         fontFamily="JetBrains Mono, monospace"
-                        fill={isDark ? '#F2B84B' : '#1C2129'}
+                        fill={isDark ? stroke : '#1C2129'}
                       >
                         {a.label}
                       </text>
@@ -135,7 +281,11 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
           </svg>
         )}
 
-        <table className="border-separate border-spacing-1.5 relative z-10">
+        <table
+          className={`border-separate relative z-10 ${
+            isCompact ? 'border-spacing-x-2 border-spacing-y-4' : 'border-spacing-1.5'
+          }`}
+        >
           <thead>
             <tr>
               <th className={`p-2 text-[11px] font-mono font-bold ${isDark ? 'text-[#7FD8FF]' : 'text-[#727780]'}`}>
@@ -191,7 +341,7 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
                           boxShadow: role ? palette.shadow : 'none',
                           transition: `all ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`,
                         }}
-                        className={`w-full min-w-[48px] h-[44px] border-2 font-mono text-sm font-bold tabular-nums flex items-center justify-center ${
+                        className={`w-full min-w-[48px] h-[42px] border-2 font-mono text-sm font-bold tabular-nums flex items-center justify-center ${
                           isDark ? 'rounded-[4px]' : 'rounded-[8px]'
                         } ${role && isDark ? 'bp-hatch-fill' : ''} ${
                           isError ? 'animate-shake-error' : ''

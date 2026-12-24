@@ -324,101 +324,367 @@ const ratMaze = buildEngine(
   }
 );
 
-// #180 Knight's Tour (real Warnsdorff heuristic on 5×5!)
-const ktCode = c5(['def warnsdorff_tour(r, c):', '    for step in range(1, N*N + 1):', '        board[r][c] = step', '        next = neighbor with FEWEST onward valid moves'], '// Warnsdorff rule visits cramped edge squares first');
+// #180 Knight's Tour (complete 25-square Warnsdorff + backtracking on 5×5!)
+const ktCode = c5(
+  [
+    'MOVES = [(2,1),(1,2),(-1,2),(-2,1),(-2,-1),(-1,-2),(1,-2),(2,-1)]',
+    '',
+    'def knights_tour(board, r, c, step, n):',
+    '    if step == n * n:',
+    '        return True',
+    '    nxt = [(r + dr, c + dc) for dr, dc in MOVES',
+    '           if 0 <= r + dr < n and 0 <= c + dc < n and board[r + dr][c + dc] == -1]',
+    '    nxt.sort(key=lambda p: sum(0 <= p[0]+dr < n and 0 <= p[1]+dc < n and board[p[0]+dr][p[1]+dc] == -1 for dr, dc in MOVES))',
+    '    for nr, nc in nxt:',
+    '        board[nr][nc] = step',
+    '        if knights_tour(board, nr, nc, step + 1, n): return True',
+    '        board[nr][nc] = -1',
+    '    return False',
+  ],
+  '// Warnsdorff rule visits cramped edge squares first'
+);
 const knightsTour = buildEngine(
-  { catalogNumber: 180, id: 'knights-tour', name: "Knight's Tour Problem", category: CAT, difficulty: 'Expert', timeComplexity: { best: 'O(8^(n²))', average: 'O(8^(n²))', worst: 'O(8^(n²))' }, spaceComplexity: 'O(n²)', visualType: 'matrix', gameModeTitle: 'Warnsdorff Jumper', tags: ['backtracking', 'warnsdorff', 'chess'], summary: 'Visits every chessboard square exactly once with L-shaped knight moves—dramatically accelerated by Warnsdorff’s heuristic (pick move with fewest onward exits).', pseudocode: ['move to unvisited knight jump with fewest onward neighbors'] },
+  { catalogNumber: 180, id: 'knights-tour', name: "Knight's Tour Problem", category: CAT, difficulty: 'Expert', timeComplexity: { best: 'O(8^(n²))', average: 'O(8^(n²))', worst: 'O(8^(n²))' }, spaceComplexity: 'O(n²)', visualType: 'matrix', gameModeTitle: 'Warnsdorff Jumper', tags: ['backtracking', 'warnsdorff', 'chess'], summary: 'Visits every chessboard square exactly once with L-shaped knight moves—dramatically accelerated by Warnsdorff’s heuristic (pick move with fewest onward exits).', pseudocode: ['move to unvisited knight jump with fewest onward neighbors', 'backtrack if stranded; on 5×5 a full 25-move tour needs (r+c) even'] },
   ktCode, 'bit-math', { numA: 0, numB: 0 },
   (input) => {
     const N = 5;
-    let r = Math.abs(Math.round(input.numA ?? 0)) % N;
-    let c = Math.abs(Math.round(input.numB ?? 0)) % N;
+    const startR = ((Math.round(input.numA ?? 0) % N) + N) % N;
+    const startC = ((Math.round(input.numB ?? 0) % N) + N) % N;
+    const moves: Array<[number, number]> = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+    const inBounds = (y: number, x: number) => y >= 0 && x >= 0 && y < N && x < N;
+
+    const vis: number[][] = Array.from({ length: N }, () => new Array(N).fill(-1));
+    const degree = (y: number, x: number) =>
+      moves.filter(([dy, dx]) => inBounds(y + dy, x + dx) && vis[y + dy][x + dx] === -1).length;
+
+    const canFinish = (startR + startC) % 2 === 0;
+    let solution: Array<[number, number]> = [];
+    let bestPath: Array<[number, number]> = [];
+    let budget = 25000;
+    const curPath: Array<[number, number]> = [[startR, startC]];
+    vis[startR][startC] = 1;
+
+    const solve = (r: number, c: number, step: number): boolean => {
+      if (curPath.length > bestPath.length) bestPath = curPath.map((p) => [p[0], p[1]]);
+      if (step === N * N) {
+        solution = curPath.map((p) => [p[0], p[1]]);
+        return true;
+      }
+      if (--budget <= 0) return false;
+      const cands = moves
+        .map(([dy, dx]) => [r + dy, c + dx] as [number, number])
+        .filter(([y, x]) => inBounds(y, x) && vis[y][x] === -1)
+        .sort((a, b) => degree(a[0], a[1]) - degree(b[0], b[1]));
+      for (const [nr, nc] of cands) {
+        vis[nr][nc] = step + 1;
+        curPath.push([nr, nc]);
+        if (solve(nr, nc, step + 1)) return true;
+        curPath.pop();
+        vis[nr][nc] = -1;
+      }
+      return false;
+    };
+
+    if (canFinish) solve(startR, startC, 1);
+    else {
+      // Odd parity on 5×5 cannot visit all 25 squares; run Warnsdorff greedy for best partial tour
+      let r = startR, c = startC;
+      bestPath = [[r, c]];
+      for (let step = 2; step <= N * N; step++) {
+        const cands = moves
+          .map(([dy, dx]) => [r + dy, c + dx] as [number, number])
+          .filter(([y, x]) => inBounds(y, x) && vis[y][x] === -1)
+          .sort((a, b) => degree(a[0], a[1]) - degree(b[0], b[1]));
+        if (!cands.length) break;
+        [r, c] = cands[0];
+        vis[r][c] = step;
+        bestPath.push([r, c]);
+      }
+    }
+
+    const path = solution.length === N * N ? solution : bestPath;
+    const isComplete = path.length === N * N;
     const board: Array<Array<number | string>> = Array.from({ length: N }, () => new Array(N).fill('·'));
-    const moves = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
-    const valid = (y: number, x: number) => y >= 0 && x >= 0 && y < N && x < N && board[y][x] === '·';
-    const degree = (y: number, x: number) => moves.filter(([dy, dx]) => valid(y + dy, x + dx)).length;
-    const rH = Array.from({ length: N }, (_, i) => `r${i}`), cH = Array.from({ length: N }, (_, j) => `c${j}`);
+    const rH = Array.from({ length: N }, (_, i) => `r${i}`);
+    const cH = Array.from({ length: N }, (_, j) => `c${j}`);
     const rec = createTraceRecorder('matrix', ktCode);
-    for (let step = 1; step <= 12; step++) {
+
+    for (let i = 0; i < path.length; i++) {
+      const [r, c] = path[i];
+      const step = i + 1;
       board[r][c] = step;
-      const cands = moves.map(([dy, dx]) => [r + dy, c + dx] as [number, number]).filter(([y, x]) => valid(y, x));
+      const isLast = i === path.length - 1;
+      const prev = i > 0 ? path[i - 1] : null;
+      const hl: Array<{ id: string; role: 'active' | 'sorted' | 'compare' | 'visited' }> = [];
+      for (let k = 0; k < i; k++) {
+        const [pr, pc] = path[k];
+        hl.push({ id: `${pr},${pc}`, role: k === i - 1 ? 'compare' : 'visited' });
+      }
+      hl.push({ id: `${r},${c}`, role: isLast && isComplete ? 'sorted' : 'active' });
+
+      const deps = prev ? [{ from: prev as [number, number], to: [r, c] as [number, number], label: `#${step}` }] : undefined;
       rec.push({
-        matrixState: { rowHeaders: rH, colHeaders: cH, cells: board.map((row) => [...row]) },
-        highlights: [{ id: `${r},${c}`, role: step === 12 ? 'sorted' : 'active' }], line: 3, cmp: cands.length,
-        variables: { move: step, square: `(${r}, ${c})`, onwardOptions: cands.length },
-        narration: `Knight move #${step} landed on (${r}, ${c}). ${cands.length} onward jump(s).`,
-        gameStep: step === 12 ? { instruction: "Warnsdorff's Heuristic chooses the next knight move that has the:", type: 'choose-option', targets: [], options: [{ id: 'few', label: 'FEWEST onward valid moves' }, { id: 'many', label: 'MOST onward valid moves' }], correctOptionId: 'few', hint: 'Visiting cramped corner/edge squares early prevents stranding them later!', xpReward: 35 } : undefined,
+        matrixState: { rowHeaders: rH, colHeaders: cH, cells: board.map((row) => [...row]), dependencies: deps },
+        highlights: hl,
+        line: i === 0 ? 3 : isLast && isComplete ? 5 : 10,
+        cmp: moves.filter(([dy, dx]) => inBounds(r + dy, c + dx)).length,
+        swp: i > 0 ? 1 : 0,
+        variables: {
+          start: `(${startR},${startC})`,
+          move: `${step}/${N * N}`,
+          square: `(${r}, ${c})`,
+          status: isLast ? (isComplete ? 'COMPLETE 25/25' : `PARTIAL ${path.length}/25 (odd parity)`) : 'exploring',
+        },
+        narration: isLast
+          ? isComplete
+            ? `Complete 5×5 Knight's Tour achieved in 25 moves starting at (${startR}, ${startC})!`
+            : `Stopped at ${path.length}/25 squares: starting at (${startR}, ${startC}) has odd parity (r+c=${startR + startC}), so a full 25-move tour on 5×5 is impossible!`
+          : i === 0
+          ? `Start at (${startR}, ${startC}) [move #1]. Picking Warnsdorff lowest-degree jumps.`
+          : `Knight jump #${step}: (${prev![0]},${prev![1]}) → (${r},${c}).`,
+        gameStep: isLast
+          ? {
+              instruction: "Warnsdorff's Heuristic chooses the next knight move that has the:",
+              type: 'choose-option',
+              targets: [],
+              options: [
+                { id: 'few', label: 'FEWEST onward valid moves' },
+                { id: 'many', label: 'MOST onward valid moves' },
+              ],
+              correctOptionId: 'few',
+              hint: 'Visiting cramped corner/edge squares early prevents stranding them later!',
+              xpReward: 35,
+            }
+          : undefined,
       });
-      if (!cands.length) break;
-      cands.sort((a, b) => degree(a[0], a[1]) - degree(b[0], b[1]));
-      [r, c] = cands[0];
     }
     return rec.getFrames();
   }
 );
 
-// #181 M-Coloring (real backtracking 3-coloring on GRAPH_PRESETS!)
-const mcCode = c5(['def m_coloring(idx):', '    if idx == V: return True', '    for c in range(1, M + 1):', '        if safe(node[idx], c):', '            color[node[idx]] = c', '            if m_coloring(idx + 1): return True', '            color[node[idx]] = 0  # backtrack'], '// Assign valid colors ensuring no adjacent vertices match');
+// #181 M-Coloring (real backtracking M-coloring respecting startNode!)
+const mcCode = c5(
+  [
+    'def m_coloring(graph, m, n):',
+    '    color = [0] * n',
+    '    def safe(u, c):',
+    '        return all(color[v] != c for v in graph[u])',
+    '    def dfs(u):',
+    '        if u == n: return True',
+    '        for c in range(1, m + 1):',
+    '            if safe(u, c):',
+    '                color[u] = c',
+    '                if dfs(u + 1): return True',
+    '                color[u] = 0',
+    '        return False',
+    '    return color if dfs(0) else None',
+  ],
+  '// Assign valid colors ensuring no adjacent vertices match'
+);
 const mColoring = buildEngine(
   { catalogNumber: 181, id: 'm-coloring', name: 'M-Coloring Problem', category: CAT, difficulty: 'Intermediate', timeComplexity: { best: 'O(m^V)', average: 'O(m^V)', worst: 'O(m^V)' }, spaceComplexity: 'O(V)', visualType: 'graph', gameModeTitle: 'Chromatic Painter', tags: ['backtracking', 'csp', 'graph-coloring'], summary: 'Assigns one of M colors to every vertex so no adjacent vertices share a color—backtracking whenever no valid color remains.', pseudocode: ['try color c in 1..M if no neighbor has c; recurse; backtrack'] },
   mcCode, 'graph', { graphPreset: 'classic', startNode: 'A' },
   (input) => {
     const preset = GRAPH_PRESETS[input.graphPreset ?? 'classic'];
     const adj = getPresetAdj(preset);
-    const ids = preset.nodes.map((n) => n.id);
-    const palette = ['RED', 'BLU', 'GRN', 'YLW'];
+    const startId = preset.nodes.some((n) => n.id === input.startNode) ? input.startNode! : preset.nodes[0].id;
+    const rawIds = preset.nodes.map((n) => n.id);
+    const startIdx = rawIds.indexOf(startId);
+    const ids = [...rawIds.slice(startIdx), ...rawIds.slice(0, startIdx)];
+    const roleFor = (c?: string): 'swap' | 'active' | 'sorted' | 'compare' =>
+      c === 'RED' ? 'swap' : c === 'BLU' ? 'active' : c === 'YLW' ? 'compare' : 'sorted';
     const color: Record<string, string> = {};
     const rec = createTraceRecorder('graph', mcCode);
-    const solve = (idx: number): boolean => {
-      if (idx === ids.length) return true;
-      const u = ids[idx];
-      for (const c of palette) {
-        if (adj[u].some(({ to: v }) => color[v] === c)) continue;
-        color[u] = c;
-        rec.push({
-          graphState: { nodes: preset.nodes.map((n) => ({ ...n, badge: color[n.id] })), edges: preset.edges.map((e) => ({ from: e.from, to: e.to, selected: Boolean(color[e.from] && color[e.to]) })), visited: Object.keys(color) },
-          highlights: [{ id: u, role: c === 'RED' ? 'swap' : c === 'BLU' ? 'active' : 'sorted' }], line: 5, cmp: adj[u].length,
-          variables: { vertex: u, color: c, coloredCount: Object.keys(color).length }, narration: `Colored ${u} = ${c} (zero conflict with neighbors).`,
-        });
-        if (solve(idx + 1)) return true;
-        delete color[u];
+
+    const buildHl = (extra?: Array<{ id: string; role: 'error' | 'swap' | 'active' | 'sorted' | 'compare' }>) => {
+      const map = new Map<string, 'error' | 'swap' | 'active' | 'sorted' | 'compare'>();
+      for (const id of ids) {
+        if (color[id]) map.set(id, roleFor(color[id]));
       }
-      return false;
+      if (extra) for (const e of extra) map.set(e.id, e.role);
+      return Array.from(map.entries()).map(([id, role]) => ({ id, role }));
     };
-    solve(0);
+
+    const mkGraph = (conflict?: [string, string]) => ({
+      nodes: preset.nodes.map((n) => ({ ...n, badge: color[n.id] })),
+      edges: preset.edges.map((e) => {
+        const isClash =
+          conflict &&
+          ((e.from === conflict[0] && e.to === conflict[1]) || (e.from === conflict[1] && e.to === conflict[0]));
+        return {
+          from: e.from,
+          to: e.to,
+          active: Boolean(isClash),
+          selected: !isClash && Boolean(color[e.from] && color[e.to]),
+        };
+      }),
+      visited: Object.keys(color),
+    });
+
+    const runWithPalette = (palette: string[]): boolean => {
+      const M = palette.length;
+      rec.push({
+        graphState: mkGraph(),
+        activePointers: { start: startId },
+        line: 2,
+        variables: { startNode: startId, M, order: ids.join('→') },
+        narration: `Trying ${M}-coloring (${palette.join(', ')}) starting from node ${startId}.`,
+      });
+      const solve = (idx: number): boolean => {
+        if (idx === ids.length) return true;
+        const u = ids[idx];
+        for (const c of palette) {
+          const clashEdge = adj[u].find(({ to: v }) => color[v] === c);
+          if (clashEdge) {
+            if (rec.count() < 24) {
+              rec.push({
+                graphState: mkGraph([u, clashEdge.to]),
+                highlights: buildHl([{ id: u, role: 'error' }]),
+                line: 4,
+                cmp: 1,
+                variables: { vertex: u, tried: c, conflictWith: clashEdge.to, M },
+                narration: `Conflict! Cannot paint ${u} ${c} because neighbor ${clashEdge.to} is already ${c}.`,
+              });
+            }
+            continue;
+          }
+          color[u] = c;
+          rec.push({
+            graphState: mkGraph(),
+            highlights: buildHl(),
+            line: 9,
+            cmp: adj[u].length,
+            swp: 1,
+            variables: { vertex: u, color: c, coloredCount: `${Object.keys(color).length}/${ids.length}`, M },
+            narration: `Painted ${u} = ${c} (safe with all ${adj[u].length} neighbor(s)).`,
+          });
+          if (solve(idx + 1)) return true;
+          delete color[u];
+          rec.push({
+            graphState: mkGraph(),
+            highlights: buildHl([{ id: u, role: 'error' }]),
+            line: 11,
+            swp: 1,
+            variables: { vertex: u, backtrack: `clear ${c}`, M },
+            narration: `Dead end after ${u}=${c} — backtracking!`,
+          });
+        }
+        return false;
+      };
+      return solve(0);
+    };
+
+    const solved3 = runWithPalette(['RED', 'BLU', 'GRN']);
+    if (!solved3) {
+      for (const k of Object.keys(color)) delete color[k];
+      runWithPalette(['RED', 'BLU', 'GRN', 'YLW']);
+    }
+
+    const used = new Set(Object.values(color)).size;
     rec.push({
-      graphState: { nodes: preset.nodes.map((n) => ({ ...n, badge: color[n.id] })), edges: preset.edges.map((e) => ({ from: e.from, to: e.to, selected: true })), visited: ids },
-      highlights: ids.map((id) => ({ id, role: 'sorted' })), line: 2, variables: { colorsUsed: new Set(Object.values(color)).size, valid: true }, narration: `Valid graph coloring found using ${new Set(Object.values(color)).size} color(s)!`,
-      gameStep: { instruction: 'The smallest number of colors M needed to color a graph safely is called its:', type: 'choose-option', targets: [], options: [{ id: 'chr', label: 'Chromatic Number χ(G)' }, { id: 'deg', label: 'Minimum Degree δ(G)' }], correctOptionId: 'chr', hint: 'Every planar map requires at most χ(G) <= 4 colors!', xpReward: 30 },
+      graphState: mkGraph(),
+      highlights: buildHl(),
+      line: 6,
+      variables: { colorsUsed: used, valid: true, assignment: ids.map((id) => `${id}:${color[id]}`).join(' ') },
+      narration: `Valid graph coloring complete using ${used} color(s)! Zero adjacent vertices share a color.`,
+      gameStep: {
+        instruction: 'The smallest number of colors M needed to color a graph safely is called its:',
+        type: 'choose-option',
+        targets: [],
+        options: [
+          { id: 'chr', label: 'Chromatic Number χ(G)' },
+          { id: 'deg', label: 'Minimum Degree δ(G)' },
+        ],
+        correctOptionId: 'chr',
+        hint: 'Every planar map requires at most χ(G) <= 4 colors!',
+        xpReward: 30,
+      },
     });
     return rec.getFrames();
   }
 );
 
-// #182 Heap's Algorithm (real minimal single-swap permutations!)
-const hpCode = c5(['def heaps_perm(k, a):', '    if k == 1: emit(a); return', '    for i in range(k):', '        heaps_perm(k - 1, a)', '        swap(a[0 if k % 2 else i], a[k - 1])'], '// Generates all n! permutations with exactly 1 swap each');
+// #182 Heap's Algorithm (real minimal single-swap permutations up to 4 elems!)
+const hpCode = c5(
+  [
+    'def heaps_permute(a, k, out):',
+    '    if k == 1:',
+    '        out.append(a[:]); return',
+    '    heaps_permute(a, k - 1, out)',
+    '    for i in range(k - 1):',
+    '        if k % 2 == 0:',
+    '            a[i], a[k - 1] = a[k - 1], a[i]',
+    '        else:',
+    '            a[0], a[k - 1] = a[k - 1], a[0]',
+    '        heaps_permute(a, k - 1, out)',
+  ],
+  '// Generates all n! permutations with exactly 1 swap each'
+);
 const heapsPerm = buildEngine(
   { catalogNumber: 182, id: 'subsets-permutations-heaps', name: "Subsets, Permutations & Combinations (Heap's Algorithm)", category: CAT, difficulty: 'Intermediate', timeComplexity: { best: 'O(n!)', average: 'O(n!)', worst: 'O(n!)' }, spaceComplexity: 'O(n)', visualType: 'array', gameModeTitle: 'Combinatorial Engine', tags: ['backtracking', 'heaps-algo', 'combinatorics'], summary: "Generates all n! permutations with exactly ONE swap per permutation (Heap's Algorithm), plus power-set subsets in O(2^n).", pseudocode: ['generate(k): swap(A[0 or i], A[k-1]) based on parity of k'] },
   hpCode, 'array', { array: [10, 20, 30] },
   (input) => {
-    const a = sanitizeNumberArray(input.array, [10, 20, 30], 3, 4).slice(0, 3);
+    const raw = sanitizeNumberArray(input.array, [10, 20, 30], 3, 12);
+    const capped = raw.length > 4;
+    const a = raw.slice(0, 4);
+    let totalPerms = 1;
+    for (let x = 2; x <= a.length; x++) totalPerms *= x;
     const rec = createTraceRecorder('array', hpCode);
     let count = 0;
+    let lastSwap: [number, number] | null = null;
+    const emittedList: string[] = [];
+
     const gen = (k: number) => {
       if (k === 1) {
         count++;
+        const permStr = `[${a.join(',')}]`;
+        emittedList.push(permStr);
+        const isLast = count === totalPerms;
         rec.push({
-          arrayState: [...a], highlights: a.map((_, idx) => ({ id: idx, role: count === 6 ? 'sorted' : 'active' })), line: 2,
-          variables: { permIndex: `${count}/6`, permutation: `[${a.join(', ')}]` },
-          narration: `Emitted permutation #${count}: [${a.join(', ')}].`,
-          gameStep: count === 6 ? { instruction: "How many elements does Heap's Algorithm swap between consecutive permutations?", type: 'choose-option', targets: [], options: [{ id: '1', label: 'Exactly 1 swap' }, { id: 'n', label: 'Up to n swaps' }], correctOptionId: '1', hint: 'Optimal minimal-change permutation generation!', xpReward: 30 } : undefined,
+          arrayState: [...a],
+          activePointers: lastSwap ? { s1: lastSwap[0], s2: lastSwap[1] } : {},
+          highlights: isLast
+            ? a.map((_, idx) => ({ id: idx, role: 'sorted' as const }))
+            : lastSwap
+            ? [
+                { id: lastSwap[0], role: 'swap' as const },
+                { id: lastSwap[1], role: 'swap' as const },
+              ]
+            : a.map((_, idx) => ({ id: idx, role: 'active' as const })),
+          line: 3,
+          swp: lastSwap ? 1 : 0,
+          variables: {
+            permIndex: `${count}/${totalPerms}`,
+            permutation: permStr,
+            lastSwap: lastSwap ? `idx ${lastSwap[0]} ↔ ${lastSwap[1]}` : 'initial',
+            ...(capped ? { note: `Capped ${raw.length} → 4 elems (${totalPerms} perms)` } : {}),
+          },
+          narration: lastSwap
+            ? `1-swap (${lastSwap[0]}↔${lastSwap[1]}) → Permutation #${count}/${totalPerms}: ${permStr}.`
+            : `Initial permutation #1/${totalPerms}: ${permStr}${capped ? ` (capped to 4 of ${raw.length} inputs)` : ''}.`,
+          gameStep: isLast
+            ? {
+                instruction: "How many elements does Heap's Algorithm swap between consecutive permutations?",
+                type: 'choose-option',
+                targets: [],
+                options: [
+                  { id: '1', label: 'Exactly 1 swap' },
+                  { id: 'n', label: 'Up to n swaps' },
+                ],
+                correctOptionId: '1',
+                hint: 'Optimal minimal-change permutation generation!',
+                xpReward: 30,
+              }
+            : undefined,
         });
         return;
       }
       gen(k - 1);
       for (let i = 0; i < k - 1; i++) {
         const idx = k % 2 === 0 ? i : 0;
-        [a[idx], a[k - 1]] = [a[k - 1], a[idx]];
+        const j = k - 1;
+        [a[idx], a[j]] = [a[j], a[idx]];
+        lastSwap = [idx, j];
         gen(k - 1);
       }
     };

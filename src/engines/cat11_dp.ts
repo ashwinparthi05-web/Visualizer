@@ -130,7 +130,18 @@ const coinChangeWays = buildEngine(
 
 // #155 0/1 Knapsack
 const knapCode = c5(
-  ['def knapsack(wt, val, W):', '    dp = [[0]*(W+1) for _ in range(len(wt)+1)]', '    for i in range(1, len(wt)+1):', '        for w in range(1, W+1):', '            dp[i][w] = dp[i-1][w]', '            if wt[i-1] <= w:', '                dp[i][w] = max(dp[i][w], val[i-1] + dp[i-1][w-wt[i-1]])', '    return dp[-1][-1]'],
+  [
+    'def knapsack_01(wt, val, cap):',
+    '    n = len(wt)',
+    '    dp = [[0] * (cap + 1) for _ in range(n + 1)]',
+    '    for i in range(1, n + 1):',
+    '        for w in range(1, cap + 1):',
+    '            dp[i][w] = dp[i - 1][w]',
+    '            if wt[i - 1] <= w:',
+    '                take = val[i - 1] + dp[i - 1][w - wt[i - 1]]',
+    '                dp[i][w] = max(dp[i][w], take)',
+    '    return dp[n][cap]',
+  ],
   '// Classic 2D DP include-or-exclude'
 );
 const knapsack01 = buildEngine(
@@ -138,31 +149,129 @@ const knapsack01 = buildEngine(
   knapCode, 'dp-knapsack', { knapsackPreset: 'standard' },
   (input) => {
     const preset = KNAPSACK_PRESETS[input.knapsackPreset ?? 'standard'];
-    const { capacity: W, items } = preset; const n = items.length;
-    const dp: Array<Array<number | null>> = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: W + 1 }, (_, w) => (i === 0 || w === 0 ? 0 : null)));
+    const { capacity: W, items } = preset;
+    const n = items.length;
+    const dp: Array<Array<number | null>> = Array.from({ length: n + 1 }, (_, i) =>
+      Array.from({ length: W + 1 }, (_, w) => (i === 0 || w === 0 ? 0 : null))
+    );
     const rec = createTraceRecorder('matrix', knapCode);
     const rH = ['∅', ...items.map((it) => `${it.name}(${it.w},$${it.v})`)];
     const cH = Array.from({ length: W + 1 }, (_, w) => `${w}kg`);
+
+    const baseHighlights = [
+      ...Array.from({ length: W + 1 }, (_, w) => ({ id: `0,${w}`, role: 'visited' as const })),
+      ...Array.from({ length: n }, (_, idx) => ({ id: `${idx + 1},0`, role: 'visited' as const })),
+    ];
+    rec.push({
+      matrixState: { rowHeaders: rH, colHeaders: cH, cells: dp },
+      highlights: baseHighlights,
+      line: 3,
+      ops: n + W + 1,
+      variables: { items: n, capacity: `${W}kg`, bestSoFar: '$0' },
+      narration: `Initialize base cases: 0 items or 0kg capacity always gives $0. Next, evaluate every cell (${n} × ${W} = ${n * W} subproblems).`,
+    });
+
     let g = 0;
     for (let i = 1; i <= n; i++) {
       const it = items[i - 1];
       for (let w = 1; w <= W; w++) {
         const skip = dp[i - 1][w] as number;
         const fits = it.w <= w;
-        const inc = fits ? it.v + (dp[i - 1][w - it.w] as number) : -1;
-        const take = fits && inc > skip;
-        dp[i][w] = take ? inc : skip;
-        const deps: MatrixDependency[] = [{ from: [i - 1, w], to: [i, w], label: 'skip' }];
-        if (fits) deps.push({ from: [i - 1, w - it.w], to: [i, w], label: `+$${it.v}` });
-        if (fits && (g < 6 || (i === n && w === W))) {
-          rec.push({
-            matrixState: { rowHeaders: rH, colHeaders: cH, cells: dp, dependencies: deps }, highlights: [{ id: `${i},${w}`, role: take ? 'sorted' : 'active' }], line: 7, cmp: 1,
-            variables: { item: it.name, cap: w, skip, include: inc }, narration: `${it.name} @ ${w}kg: skip=${skip} vs include=${inc} → ${dp[i][w]}.`,
-            gameStep: g++ < 3 ? { instruction: `${it.name} @ ${w}kg: Skip ($${skip}) or Include ($${inc})?`, type: 'choose-option', targets: [`${i},${w}`], options: [{ id: 'inc', label: `Include ($${inc})` }, { id: 'skip', label: `Skip ($${skip})` }], correctOptionId: take ? 'inc' : 'skip', hint: `Pick max(${skip}, ${inc}).`, xpReward: 30 } : undefined,
-          });
+        const prevRem = fits ? (dp[i - 1][w - it.w] as number) : 0;
+        const inc = fits ? it.v + prevRem : null;
+        const take = fits && (inc as number) > skip;
+        const tied = fits && (inc as number) === skip;
+        dp[i][w] = take ? (inc as number) : skip;
+
+        const deps: MatrixDependency[] = [
+          { from: [i - 1, w], to: [i, w], label: fits ? 'skip' : 'copy' },
+        ];
+        if (fits) {
+          deps.push({ from: [i - 1, w - it.w], to: [i, w], label: `+$${it.v}` });
         }
+
+        const highlights: Array<{ id: string; role: 'sorted' | 'active' | 'visited' | 'compare' }> = [
+          { id: `${i - 1},${w}`, role: 'visited' },
+          { id: `${i},${w}`, role: take ? 'sorted' : 'active' },
+        ];
+        if (fits) {
+          highlights.push({ id: `${i - 1},${w - it.w}`, role: 'compare' });
+        }
+
+        const askNow = fits && !tied && skip > 0 && g < 3;
+        if (askNow) g++;
+
+        const narration = !fits
+          ? `${it.name} (${it.w}kg) exceeds ${w}kg — cannot fit, copy skip = $${skip}.`
+          : tied
+          ? `${it.name} @ ${w}kg: skip=$${skip} ties include=$${inc} ($${it.v} + dp[${i - 1}][${w - it.w}]=$${prevRem}) → $${dp[i][w]}.`
+          : take
+          ? `${it.name} @ ${w}kg: include=$${inc} ($${it.v} + dp[${i - 1}][${w - it.w}]=$${prevRem}) > skip=$${skip} → take $${dp[i][w]}.`
+          : `${it.name} @ ${w}kg: skip=$${skip} > include=$${inc} ($${it.v} + dp[${i - 1}][${w - it.w}]=$${prevRem}) → keep $${dp[i][w]}.`;
+
+        rec.push({
+          matrixState: { rowHeaders: rH, colHeaders: cH, cells: dp, dependencies: deps },
+          highlights,
+          line: fits ? 9 : 6,
+          cmp: fits ? 1 : 0,
+          variables: {
+            item: `${it.name} (${it.w}kg,$${it.v})`,
+            cap: `${w}kg`,
+            skip: `$${skip}`,
+            include: fits ? `$${inc}` : '— (too heavy)',
+            choice: !fits ? 'copy' : tied ? 'tie (skip)' : take ? 'INCLUDE' : 'SKIP',
+          },
+          narration,
+          gameStep: askNow
+            ? {
+                instruction: `${it.name} @ ${w}kg: Skip ($${skip}) or Include ($${inc})?`,
+                type: 'choose-option',
+                targets: [`${i},${w}`],
+                options: [
+                  { id: 'inc', label: `Include ($${inc})` },
+                  { id: 'skip', label: `Skip ($${skip})` },
+                ],
+                correctOptionId: take ? 'inc' : 'skip',
+                hint: `Pick max(skip=$${skip}, $${it.v} + dp[${i - 1}][${w - it.w}]=$${prevRem}).`,
+                xpReward: 30,
+              }
+            : undefined,
+        });
       }
     }
+
+    // Backtrack from (n, W) to highlight optimal item combination
+    const chosen: Array<{ name: string; w: number; v: number }> = [];
+    const pathHighlights: Array<{ id: string; role: 'sorted' | 'active' | 'visited' }> = [
+      { id: `${n},${W}`, role: 'active' },
+    ];
+    let remW = W;
+    for (let i = n; i >= 1; i--) {
+      if (dp[i][remW] !== dp[i - 1][remW]) {
+        const it = items[i - 1];
+        chosen.push(it);
+        pathHighlights.push({ id: `${i},${remW}`, role: 'sorted' });
+        remW -= it.w;
+      } else if (i < n || remW !== W) {
+        pathHighlights.push({ id: `${i},${remW}`, role: 'visited' });
+      }
+    }
+    chosen.reverse();
+    const usedW = chosen.reduce((acc, it) => acc + it.w, 0);
+    const maxVal = dp[n][W] as number;
+
+    rec.push({
+      matrixState: { rowHeaders: rH, colHeaders: cH, cells: dp },
+      highlights: pathHighlights,
+      line: 10,
+      variables: {
+        maxValue: `$${maxVal}`,
+        weightUsed: `${usedW}kg / ${W}kg`,
+        selected: chosen.length > 0 ? chosen.map((it) => it.name).join(' + ') : 'none',
+      },
+      narration: `Done! Maximum vault value is $${maxVal} taking [${chosen.map((it) => `${it.name}(${it.w}kg,$${it.v})`).join(' + ') || 'none'}] (${usedW}kg / ${W}kg).`,
+    });
+
     return rec.getFrames();
   }
 );
