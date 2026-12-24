@@ -68,6 +68,7 @@ interface GamesHubViewProps {
 type OriginFilter = 'All' | MiniGameOrigin;
 
 const CARD_BG = ['#fff4c2', '#ddf0ff', '#dcf8e5', '#ece6ff', '#ffe8d6', '#ffe1ee'];
+const DARK_ACCENT_POOL = ['#f2b84b', '#7fd8ff', '#5ce1c6', '#b9a8ff', '#ff9466', '#ff7b9a'];
 
 function renderGameBySlug(slug: MiniGameSlug, onWin: (score: number, optimal?: boolean) => void) {
   switch (slug) {
@@ -290,24 +291,31 @@ export const GamesHubView: React.FC<GamesHubViewProps> = ({
           const rec = saveState.records[g.slug];
           const miniXpEarned = rec ? (rec.totalXpEarned ?? rec.bestScore) : 0;
           const isCleared = g.worldId ? worldCleared : Boolean(rec && rec.wins > 0);
+          const darkAccent = DARK_ACCENT_POOL[i % DARK_ACCENT_POOL.length];
           return (
             <button
               key={g.slug}
               type="button"
               onClick={() => onSelectGame(g.slug)}
-              className="card card-hover overflow-hidden p-0 text-left flex flex-col justify-between group"
+              className={`card pc-card ${isDark ? 'pc-card--dark' : 'pc-card--light'} overflow-hidden p-0 text-left flex flex-col justify-between group`}
+              style={isDark ? ({ '--pc-accent': darkAccent } as React.CSSProperties) : undefined}
             >
-              {/* Top Animated Comic Stage */}
-              <div
-                className="relative h-[88px] w-full border-b-2 border-[#1f1d2b] bg-[#fffdf7] overflow-hidden shrink-0"
-                style={{
-                  backgroundImage: 'radial-gradient(rgba(31,29,43,0.09) 1px, transparent 1px)',
-                  backgroundSize: '14px 14px',
-                }}
-              >
+              {/* Top Dual-Mode Animated Cartoon Stage */}
+              <div className={`pc-stage ${isDark ? 'pc-stage--dark' : 'pc-stage--light'}`}>
+                {isDark && (
+                  <>
+                    <span className="pc-bp-tick pc-bp-tick--tl" aria-hidden="true" />
+                    <span className="pc-bp-tick pc-bp-tick--tr" aria-hidden="true" />
+                    <span className="pc-bp-tick pc-bp-tick--bl" aria-hidden="true" />
+                    <span className="pc-bp-tick pc-bp-tick--br" aria-hidden="true" />
+                  </>
+                )}
+                <span className={`pc-mode-pip ${isDark ? 'pc-mode-pip--dark' : 'pc-mode-pip--light'}`} aria-hidden="true">
+                  {isDark ? 'NIGHT LAB' : 'COMIC'}
+                </span>
                 <PlayCardAnimationPreview slug={g.slug} category={g.category} />
                 {isCleared && (
-                  <span className="absolute top-2 right-2 pill bg-[#8fe3a8] px-2 py-0.5 text-[9.5px] font-mono font-bold text-[#1f1d2b] inline-flex items-center gap-1 shadow-[1.5px_1.5px_0_#1f1d2b]">
+                  <span className="absolute top-2 right-2 pill bg-[#8fe3a8] px-2 py-0.5 text-[9.5px] font-mono font-bold text-[#1f1d2b] inline-flex items-center gap-1 shadow-[1.5px_1.5px_0_#1f1d2b] z-10">
                     <CheckCircle2 className="w-3 h-3 text-[#0f8a5f]" /> Cleared
                   </span>
                 )}
@@ -321,7 +329,7 @@ export const GamesHubView: React.FC<GamesHubViewProps> = ({
                 <div className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
-                      <span className="w-11 h-11 rounded-[12px] bg-white border-2 border-[#1f1d2b] shadow-[1.5px_1.5px_0_#1f1d2b] flex items-center justify-center text-2xl shrink-0 transition-transform group-hover:scale-110 group-hover:-rotate-6">
+                      <span className="pc-icon-badge w-11 h-11 rounded-[12px] bg-white border-2 border-[#1f1d2b] shadow-[1.5px_1.5px_0_#1f1d2b] flex items-center justify-center text-2xl shrink-0">
                         {g.icon}
                       </span>
                       <div>
@@ -353,7 +361,7 @@ export const GamesHubView: React.FC<GamesHubViewProps> = ({
                       </span>
                     )}
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[#1f1d2b] shrink-0 group-hover:translate-x-1 transition-transform">
+                  <span className="pc-play-cta inline-flex items-center gap-1 text-[#1f1d2b] shrink-0">
                     Play <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
