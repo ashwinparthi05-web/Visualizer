@@ -1,17 +1,8 @@
 import React from 'react';
+import { useTheme } from '../../context/ThemeContext';
 import { HighlightRole } from '../../types/trace';
 import { VisualizerProps } from './ArrayVisualizer';
-
-const CHAR_STYLE: Record<HighlightRole, string> = {
-  active: 'bg-[#8ecbff] border-[#1f1d2b] text-[#1f1d2b] -translate-y-1 shadow-[3px_3px_0_#1f1d2b]',
-  pivot: 'bg-[#8ecbff] border-[#1f1d2b] text-[#1f1d2b] shadow-[3px_3px_0_#1f1d2b]',
-  compare: 'bg-[#ffd84d] border-[#1f1d2b] text-[#1f1d2b] shadow-[3px_3px_0_#1f1d2b]',
-  swap: 'bg-[#ff8c8c] border-[#1f1d2b] text-[#1f1d2b] shadow-[3px_3px_0_#1f1d2b]',
-  sorted: 'bg-[#8fe3a8] border-[#1f1d2b] text-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b]',
-  visited: 'bg-[#ece6ff] border-[#1f1d2b] text-[#4a4760]',
-  frontier: 'bg-[#ffb37a] border-[#1f1d2b] text-[#1f1d2b]',
-  error: 'bg-[#ff7a7a] border-[#b91c1c] text-[#1f1d2b] animate-shake-error',
-};
+import { getRolePalette } from './visualizerTheme';
 
 export const StringVisualizer: React.FC<VisualizerProps> = ({
   frame,
@@ -20,6 +11,7 @@ export const StringVisualizer: React.FC<VisualizerProps> = ({
   errorTargetId = null,
   onTargetClick,
 }) => {
+  const { isDark } = useTheme();
   const text = String(frame.variables.text ?? '');
   const pattern = String(frame.variables.pattern ?? '');
   const offset = typeof frame.variables.offset === 'number' ? frame.variables.offset : Number(frame.activePointers.i ?? 0);
@@ -35,14 +27,18 @@ export const StringVisualizer: React.FC<VisualizerProps> = ({
     <div className="w-full h-full flex flex-col items-center justify-center gap-6 px-4 sm:px-8 py-6 overflow-x-auto select-none">
       {/* Text Tape */}
       <div className="flex flex-col items-start gap-2">
-        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#4a4760]">
+        <span
+          className={`text-[11px] font-mono font-bold uppercase tracking-wider ${
+            isDark ? 'text-[#9FB9D3]' : 'text-[#434A54]'
+          }`}
+        >
           Text Stream (len={text.length})
         </span>
         <div className="flex items-center gap-1.5">
           {text.split('').map((ch, idx) => {
             const isErr = errorTargetId === idx || errorTargetId === String(idx);
             const role = isErr ? 'error' : highlightMap.get(String(idx));
-            const cls = role ? CHAR_STYLE[role] : 'bg-white border-[#1f1d2b] text-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b]';
+            const palette = getRolePalette(role, isDark);
             return (
               <button
                 key={idx}
@@ -52,12 +48,23 @@ export const StringVisualizer: React.FC<VisualizerProps> = ({
                 className={`flex flex-col items-center gap-1 focus:outline-none ${interactive ? 'cursor-pointer' : 'cursor-default'}`}
               >
                 <div
-                  style={{ transition: `all ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)` }}
-                  className={`w-10 h-11 rounded-lg border-2 font-mono text-base font-bold flex items-center justify-center ${cls}`}
+                  style={{
+                    backgroundColor: palette.fill,
+                    borderColor: palette.stroke,
+                    color: palette.text,
+                    boxShadow: palette.shadow,
+                    transform: palette.lift ? 'translateY(-4px)' : 'none',
+                    transition: `all ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+                  }}
+                  className={`w-10 h-11 border-2 font-mono text-base font-bold flex items-center justify-center ${
+                    isDark ? 'rounded-[4px] bp-hatch-fill' : 'rounded-[8px]'
+                  }`}
                 >
                   {ch}
                 </div>
-                <span className="text-[10px] font-mono font-bold text-[#4a4760] tabular-nums">{idx}</span>
+                <span className={`text-[10px] font-mono font-bold tabular-nums ${isDark ? 'text-[#6C89A8]' : 'text-[#434A54]'}`}>
+                  {idx}
+                </span>
               </button>
             );
           })}
@@ -66,11 +73,17 @@ export const StringVisualizer: React.FC<VisualizerProps> = ({
         {/* Aligned Pattern Tape */}
         {pattern.length > 0 && (
           <div className="mt-2 flex flex-col items-start gap-1.5">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2563eb]">
+            <span
+              className={`text-[11px] font-mono font-bold uppercase tracking-wider ${
+                isDark ? 'text-[#7FD8FF]' : 'text-[#5B8A8C]'
+              }`}
+            >
               Pattern Alignment (shift={Math.max(0, Number.isFinite(offset) ? offset : 0)})
             </span>
             <div
-              className="flex items-center gap-1.5"
+              className={`flex items-center gap-1.5 ${
+                isDark ? 'pt-1 border-t border-dashed border-[#7FD8FF]/70' : ''
+              }`}
               style={{
                 transform: `translateX(${Math.max(0, Number.isFinite(offset) ? offset : 0) * 46}px)`,
                 transition: `transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`,
@@ -78,17 +91,25 @@ export const StringVisualizer: React.FC<VisualizerProps> = ({
             >
               {pattern.split('').map((ch, j) => {
                 const role = highlightMap.get(`p${j}`);
-                const cls = role
-                  ? CHAR_STYLE[role]
-                  : 'bg-[#ddf0ff] border-[#1f1d2b] text-[#1f1d2b]';
+                const palette = getRolePalette(role ?? 'visited', isDark);
                 return (
                   <div key={j} className="flex flex-col items-center gap-1">
                     <div
-                      className={`w-10 h-10 rounded-lg border-2 font-mono text-base font-bold flex items-center justify-center ${cls}`}
+                      style={{
+                        backgroundColor: palette.fill,
+                        borderColor: palette.stroke,
+                        color: palette.text,
+                        boxShadow: palette.shadow,
+                      }}
+                      className={`w-10 h-10 border-2 font-mono text-base font-bold flex items-center justify-center ${
+                        isDark ? 'rounded-[4px] bp-hatch-fill' : 'rounded-[8px]'
+                      }`}
                     >
                       {ch}
                     </div>
-                    <span className="text-[10px] font-mono font-bold text-[#2563eb] tabular-nums">p[{j}]</span>
+                    <span className={`text-[10px] font-mono font-bold tabular-nums ${isDark ? 'text-[#7FD8FF]' : 'text-[#5B8A8C]'}`}>
+                      p[{j}]
+                    </span>
                   </div>
                 );
               })}
@@ -97,26 +118,43 @@ export const StringVisualizer: React.FC<VisualizerProps> = ({
         )}
       </div>
 
-      {/* Optional Auxiliary Array (LPS, Z-values, Suffix Array, Manacher Radii, etc.) */}
+      {/* Optional Auxiliary Array */}
       {auxArr && auxArr.length > 0 && (
-        <div className="w-full max-w-3xl rounded-xl bg-white border-2 border-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b] px-4 py-3">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-[#b45309] font-bold mb-2">
+        <div
+          className={`w-full max-w-3xl px-4 py-3 ${
+            isDark
+              ? 'rounded-[5px] bg-[#0E1F38] border border-[#5A87A8]'
+              : 'rounded-[11px] bg-[#FFFDF8] border-2 border-[#1C2129] shadow-[2.5px_2.5px_0_#1C2129]'
+          }`}
+        >
+          <div
+            className={`text-[10px] font-mono uppercase tracking-wider font-bold mb-2 ${
+              isDark ? 'text-[#F2B84B]' : 'text-[#D16A4C]'
+            }`}
+          >
             {auxLabel}
           </div>
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {auxArr.map((v, idx) => {
               const role = highlightMap.get(`a${idx}`) ?? highlightMap.get(String(idx));
-              const cls = role
-                ? CHAR_STYLE[role]
-                : 'bg-[#fffdf7] border-[#1f1d2b] text-[#1f1d2b]';
+              const palette = getRolePalette(role, isDark);
               return (
                 <div key={idx} className="flex flex-col items-center shrink-0">
                   <div
-                    className={`w-10 h-9 rounded-md border-2 font-mono text-sm font-bold tabular-nums flex items-center justify-center ${cls}`}
+                    style={{
+                      backgroundColor: palette.fill,
+                      borderColor: palette.stroke,
+                      color: palette.text,
+                    }}
+                    className={`w-10 h-9 border-2 font-mono text-sm font-bold tabular-nums flex items-center justify-center ${
+                      isDark ? 'rounded-[3px]' : 'rounded-[6px]'
+                    }`}
                   >
                     {v}
                   </div>
-                  <span className="mt-1 text-[10px] font-mono font-bold text-[#4a4760] tabular-nums">[{idx}]</span>
+                  <span className={`mt-1 text-[10px] font-mono font-bold tabular-nums ${isDark ? 'text-[#6C89A8]' : 'text-[#434A54]'}`}>
+                    [{idx}]
+                  </span>
                 </div>
               );
             })}
@@ -124,9 +162,15 @@ export const StringVisualizer: React.FC<VisualizerProps> = ({
         </div>
       )}
 
-      {/* Optional Output / Encoded Banner */}
+      {/* Optional Output Banner */}
       {frame.variables.output !== undefined && (
-        <div className="px-4 py-2 rounded-lg bg-[#dcf8e5] border-2 border-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b] font-mono text-xs text-[#1f1d2b]">
+        <div
+          className={`px-4 py-2 font-mono text-xs ${
+            isDark
+              ? 'rounded-[5px] bg-[#133B3B] border border-[#5CE1C6] text-[#5CE1C6]'
+              : 'rounded-[9px] bg-[#D3E3E3] border-2 border-[#1C2129] shadow-[2px_2px_0_#1C2129] text-[#1C2129]'
+          }`}
+        >
           Output: <span className="font-bold">{String(frame.variables.output)}</span>
         </div>
       )}

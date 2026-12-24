@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, FlaskConical, Play } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import { playPointerTick, playSuccessFanfare } from '../utils/audio';
+import { themeSurface } from '../utils/themeColor';
+import { BlueprintTapeCorners } from './ThemeDecorations';
 
 export interface LabApproachMeta {
   name: string;
@@ -317,6 +320,7 @@ export const AlgoLabView: React.FC<AlgoLabViewProps> = ({
   onSelectLab,
   onOpenStudio,
 }) => {
+  const { isDark } = useTheme();
   const [param, setParam] = useState(40);
   const [grid, setGrid] = useState<number[][]>([
     [1, 1, 0, 0, 0, 1, 1],
@@ -364,7 +368,8 @@ export const AlgoLabView: React.FC<AlgoLabViewProps> = ({
             </button>
           </div>
 
-          <div className="card p-6 sm:p-7" style={{ backgroundColor: activeLab.bg }}>
+          <div className="card relative p-6 sm:p-7" style={{ backgroundColor: themeSurface(activeLab.bg, isDark) }}>
+            <BlueprintTapeCorners />
             <div className="flex items-center gap-3 mb-2">
               <span className="text-4xl">{activeLab.icon}</span>
               <div>
@@ -497,7 +502,7 @@ export const AlgoLabView: React.FC<AlgoLabViewProps> = ({
                 onSelectLab(lab.slug);
               }}
               className="card card-hover p-5 text-left flex flex-col justify-between gap-4"
-              style={{ backgroundColor: lab.bg }}
+              style={{ backgroundColor: themeSurface(lab.bg, isDark) }}
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">

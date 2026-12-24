@@ -19,7 +19,9 @@ import {
   MiniGameSlug,
 } from '../games/gameCatalog';
 import { ArenaProgress, LanguageKey } from '../types/trace';
+import { useTheme } from '../context/ThemeContext';
 import { getRankTitle } from '../utils/storage';
+import { themeSurface } from '../utils/themeColor';
 import { BigOOwl, ByteBot, NodeFox, StackCat } from './CartoonCharacters';
 import { GameArenaView } from './GameArenaView';
 import { GamesHubView } from './GamesHubView';
@@ -87,6 +89,7 @@ export const PlayHubView: React.FC<PlayHubViewProps> = ({
   isCodeDrawerOpenMobile,
   onCloseCodeDrawerMobile,
 }) => {
+  const { isDark } = useTheme();
   const [quizActive, setQuizActive] = useState(false);
 
   // Full-viewport pass-through whenever a game, coding workbench, adventure world, or quiz session is open
@@ -287,7 +290,7 @@ export const PlayHubView: React.FC<PlayHubViewProps> = ({
                   className={`card-flat px-3 py-2.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#1f1d2b] group ${
                     selected ? 'shadow-[3px_3px_0_#1f1d2b] ring-2 ring-[#1f1d2b]' : 'opacity-90 hover:opacity-100'
                   }`}
-                  style={{ backgroundColor: card.bg }}
+                  style={{ backgroundColor: themeSurface(card.bg, isDark) }}
                 >
                   <div className="text-[10px] font-mono font-bold uppercase text-[#4a4760] truncate flex items-center gap-1">
                     <span className="inline-block transition-transform group-hover:scale-125 group-hover:-rotate-12">

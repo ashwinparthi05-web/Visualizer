@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, FlaskConical, Gamepad2, RotateCcw } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { themeSurface } from '../utils/themeColor';
+import { BlueprintTapeCorners } from './ThemeDecorations';
 
 interface PatternNode {
   id: string;
@@ -104,6 +107,7 @@ export const PatternFinderView: React.FC<PatternFinderViewProps> = ({
   onOpenStudio,
   onOpenGame,
 }) => {
+  const { isDark } = useTheme();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [answerIdx, setAnswerIdx] = useState<number | null>(null);
 
@@ -114,7 +118,8 @@ export const PatternFinderView: React.FC<PatternFinderViewProps> = ({
     <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-8">
       <div className="max-w-5xl mx-auto space-y-8 animate-fade-in">
         {/* Hero */}
-        <div className="card p-6 sm:p-8 bg-[#ece6ff] flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="card relative p-6 sm:p-8 bg-[#ece6ff] flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <BlueprintTapeCorners />
           <div className="space-y-2 max-w-2xl">
             <span className="pill bg-white px-3 py-1 text-xs font-mono inline-block">
               🧭 WHICH ALGO?
@@ -229,7 +234,7 @@ export const PatternFinderView: React.FC<PatternFinderViewProps> = ({
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {LADDER.map((step) => (
-              <div key={step.title} className="card p-5 space-y-2" style={{ backgroundColor: step.bg }}>
+              <div key={step.title} className="card p-5 space-y-2" style={{ backgroundColor: themeSurface(step.bg, isDark) }}>
                 <div className="text-3xl">{step.icon}</div>
                 <h3 className="font-bold text-lg text-[#1f1d2b]">{step.title}</h3>
                 <p className="text-sm text-[#4a4760] leading-relaxed">{step.desc}</p>

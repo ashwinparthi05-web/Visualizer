@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, Code2, Eye, Layers, Sparkles } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import { AlgorithmEngine, ExecutionFrame, LanguageKey } from '../types/trace';
 import { renderInlineCode } from '../utils/formatInlineCode';
 import { explainExecutionStep } from '../utils/stepCodeExplainer';
 import { TOKEN_COLOR_CLASSES, tokenizeLine } from '../utils/syntaxHighlight';
+import { themeSurface } from '../utils/themeColor';
 
 interface AdvCodingPanelProps {
   engine: AlgorithmEngine;
@@ -32,6 +34,7 @@ export const AdvCodingPanel: React.FC<AdvCodingPanelProps> = ({
   isPlaying = false,
   onSelectStep,
 }) => {
+  const { isDark } = useTheme();
   const [autoFollow, setAutoFollow] = useState(true);
   const activeCardRef = useRef<HTMLDivElement | null>(null);
 
@@ -139,7 +142,7 @@ export const AdvCodingPanel: React.FC<AdvCodingPanelProps> = ({
                     </span>
                     <span
                       className="px-2 py-0.5 rounded-[6px] border border-[#1f1d2b] text-[9.5px] font-mono font-bold uppercase text-[#1f1d2b]"
-                      style={{ backgroundColor: exp.phaseBg }}
+                      style={{ backgroundColor: themeSurface(exp.phaseBg, isDark) }}
                     >
                       {exp.phase}
                     </span>

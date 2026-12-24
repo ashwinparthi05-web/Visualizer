@@ -1,26 +1,42 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ALGOVISTA × DSA Quest — Learn DSA by Watching, Racing &amp; Playing</title>
+    <title>Algo.Quest — Dual-Mode DSA Visualizer Studio &amp; Game Arena</title>
     <meta
       name="description"
-      content="Cartoon-style DSA playground combining 22 topics, 6 interactive racing labs, 200 5-language visualizer engines, 24 interactive games, and 10 canvas adventure worlds."
+      content="Dual-mode DSA playground combining Sunday Comic newsprint illustrations and Vintage Blueprint Lab drafting visuals across 22 topics, 6 racing labs, 200 5-language visualizers, and 24 games."
     />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='30' height='30' x='1' y='1' rx='8' fill='%23ffd84d' stroke='%231f1d2b' stroke-width='2.5'/%3E%3Cpath d='M7 22L12.5 10L18 18.5L24.5 11' stroke='%231f1d2b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='12.5' cy='10' r='2.5' fill='%23ff7a7a' stroke='%231f1d2b' stroke-width='1.5'/%3E%3Ccircle cx='24.5' cy='11' r='2.5' fill='%238fe3a8' stroke='%231f1d2b' stroke-width='1.5'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='30' height='30' x='1' y='1' rx='8' fill='%23E6A832' stroke='%231C2129' stroke-width='2.5'/%3E%3Cpath d='M7 22L12.5 10L18 18.5L24.5 11' stroke='%231C2129' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='12.5' cy='10' r='2.5' fill='%23D16A4C' stroke='%231C2129' stroke-width='1.5'/%3E%3Ccircle cx='24.5' cy='11' r='2.5' fill='%235B8A8C' stroke='%231C2129' stroke-width='1.5'/%3E%3C/svg%3E"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('algovista_theme_v1');
+          var t = saved === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', t);
+          if (t === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Patrick+Hand&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@500;600;700&family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Patrick+Hand&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="bg-white text-[#1f1d2b] antialiased selection:bg-[#ffd84d] selection:text-[#1f1d2b]">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

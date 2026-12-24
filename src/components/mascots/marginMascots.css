@@ -1,0 +1,620 @@
+/* ==========================================================================
+   MARGIN MASCOT LAYER — SMOOTH TRANSITION CHOREOGRAPHY & REFERENCE SIZING
+   Zero-slop architecture:
+     .mascot-slot                 -> fixed outer margin anchor (tucked cleanly)
+       .mascot-lifecycle          -> pure GPU CSS transitions via data-phase
+         .mascot-tilt             -> RAF pointer tilt (±10°, zero re-renders)
+           .mascot-hitbox         -> ONLY element with pointer-events: auto
+             .mascot-reaction-layer -> crisp spring hover/click reactions
+               .mascot-idle-layer   -> paused during entry/exit; alive on enter!
+   ========================================================================== */
+
+.margin-mascot-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+  --m-size: 132px;
+}
+
+@media (max-width: 1279px) {
+  .margin-mascot-layer {
+    --m-size: 114px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .margin-mascot-layer {
+    --m-size: 94px;
+  }
+}
+
+.margin-mascot-layer[data-theme='comic'],
+html[data-theme='comic'] .margin-mascot-layer {
+  --m-ink: #231f20;
+  --m-paper: #fffdf7;
+  --m-bubble-bg: #fffdf7;
+  --m-bubble-fg: #231f20;
+  --m-bubble-border: #231f20;
+  --m-bubble-shadow: 3px 3px 0 #231f20;
+  --m-bubble-radius: 13px 15px 12px 14px;
+  --m-bubble-font: var(--font-hand, 'Patrick Hand', cursive);
+  --m-fx-color: #d16a4c;
+  --m-fx-alt: #e6a832;
+  --m-filter: drop-shadow(0 3px 0 rgba(35, 31, 32, 0.22));
+}
+
+.margin-mascot-layer[data-theme='blueprint'],
+html[data-theme='blueprint'] .margin-mascot-layer {
+  --m-ink: #eaf4ff;
+  --m-paper: #0b172a;
+  --m-bubble-bg: rgba(11, 23, 42, 0.94);
+  --m-bubble-fg: #eaf4ff;
+  --m-bubble-border: #7fd8ff;
+  --m-bubble-shadow: 0 0 14px rgba(127, 216, 255, 0.28);
+  --m-bubble-radius: 4px;
+  --m-bubble-font: var(--font-mono, 'JetBrains Mono', monospace);
+  --m-fx-color: #7fd8ff;
+  --m-fx-alt: #b8e3ff;
+  --m-filter: drop-shadow(0 0 4px rgba(184, 227, 255, 0.34));
+}
+
+/* 1. Outer Edge Slot Anchor (tucked snugly along the viewport edge) */
+.mascot-slot {
+  position: fixed;
+  width: var(--m-size);
+  height: var(--m-size);
+  pointer-events: none;
+  z-index: 35;
+}
+
+.mascot-slot.mascot-edge-top {
+  top: 56px; /* Peeks cleanly from behind sticky 62px z-40 TopNav */
+  transform: translateX(-50%);
+  --edge-start-x: 0px;
+  --edge-start-y: calc(var(--m-size) * -1.25);
+  --edge-exit-x: 0px;
+  --edge-exit-y: calc(var(--m-size) * -1.28);
+  --edge-tangent-x: 28px;
+  --edge-tangent-y: 0px;
+  --hoist-x: 0px;
+  --hoist-y: calc(var(--m-size) * -1.35);
+}
+
+.mascot-slot.mascot-edge-bottom {
+  bottom: -8px;
+  transform: translateX(-50%);
+  --edge-start-x: 0px;
+  --edge-start-y: calc(var(--m-size) * 1.25);
+  --edge-exit-x: 0px;
+  --edge-exit-y: calc(var(--m-size) * 1.28);
+  --edge-tangent-x: -28px;
+  --edge-tangent-y: 0px;
+  --hoist-x: 0px;
+  --hoist-y: calc(var(--m-size) * 1.32);
+}
+
+.mascot-slot.mascot-edge-left {
+  left: -10px;
+  transform: translateY(-50%);
+  --edge-start-x: calc(var(--m-size) * -1.25);
+  --edge-start-y: 0px;
+  --edge-exit-x: calc(var(--m-size) * -1.28);
+  --edge-exit-y: 0px;
+  --edge-tangent-x: 0px;
+  --edge-tangent-y: -26px;
+  --hoist-x: -22px;
+  --hoist-y: calc(var(--m-size) * -1.35);
+}
+
+.mascot-slot.mascot-edge-right {
+  right: -10px;
+  transform: translateY(-50%);
+  --edge-start-x: calc(var(--m-size) * 1.25);
+  --edge-start-y: 0px;
+  --edge-exit-x: calc(var(--m-size) * 1.28);
+  --edge-exit-y: 0px;
+  --edge-tangent-x: 0px;
+  --edge-tangent-y: -26px;
+  --hoist-x: 22px;
+  --hoist-y: calc(var(--m-size) * -1.35);
+}
+
+/* 2. Lifecycle Layer — Pure GPU CSS Transitions (zero keyframe snaps) */
+.mascot-lifecycle {
+  position: relative;
+  width: var(--m-size);
+  height: var(--m-size);
+  pointer-events: none;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transform-origin: center center;
+}
+
+.mascot-lifecycle.entry-rope-pendulum-drop {
+  transform-origin: 50% -8px;
+}
+
+/* Off-screen starting poses (instant, no transition) */
+.mascot-lifecycle[data-phase='pre-enter'] {
+  opacity: 0;
+  transition: none;
+}
+
+.mascot-lifecycle[data-phase='pre-enter'].entry-edge-peek-ease {
+  transform: translate3d(var(--edge-start-x), var(--edge-start-y), 0) scale(0.95);
+}
+.mascot-lifecycle[data-phase='pre-enter'].entry-rope-pendulum-drop {
+  transform: translate3d(0, calc(var(--m-size) * -1.3), 0) rotate(-10deg);
+}
+.mascot-lifecycle[data-phase='pre-enter'].entry-parachute-drift-in {
+  transform: translate3d(-24px, calc(var(--m-size) * -1.32), 0) rotate(-8deg) scale(0.94);
+}
+.mascot-lifecycle[data-phase='pre-enter'].entry-scurry-dash-in {
+  transform: translate3d(var(--edge-start-x), var(--edge-start-y), 0) scaleX(1.06);
+}
+.mascot-lifecycle[data-phase='pre-enter'].entry-hop-perch-in {
+  transform: translate3d(var(--edge-start-x), calc(var(--edge-start-y) + 18px), 0) scale(0.94, 1.05);
+}
+.mascot-lifecycle[data-phase='pre-enter'].entry-swoop-bank-in {
+  transform: translate3d(calc(var(--edge-start-x) - var(--edge-tangent-x)), calc(var(--edge-start-y) - var(--edge-tangent-y)), 0) rotate(-11deg) scale(0.92);
+}
+
+/* Stage 1 (peep) & Stage 2 (enter) share exact resting transform -> zero snap! */
+.mascot-lifecycle[data-phase='peep'],
+.mascot-lifecycle[data-phase='enter'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  transition:
+    transform 0.92s cubic-bezier(0.25, 1, 0.5, 1),
+    opacity 0.52s ease-out;
+}
+
+/* Stage 3 (exiting): smooth ease-in departure + 350ms tail fade-out */
+.mascot-lifecycle[data-phase='exiting'] {
+  opacity: 0;
+  transition:
+    transform 0.72s cubic-bezier(0.5, 0, 0.75, 0),
+    opacity 0.35s ease-in 0.32s;
+}
+
+.mascot-lifecycle[data-phase='exiting'].exit-retreat-tiptoe {
+  transform: translate3d(var(--edge-exit-x), var(--edge-exit-y), 0) scale(0.92);
+}
+.mascot-lifecycle[data-phase='exiting'].exit-hoist-up-rope {
+  transform: translate3d(var(--hoist-x), var(--hoist-y), 0) rotate(5deg) scale(0.92);
+}
+.mascot-lifecycle[data-phase='exiting'].exit-glide-away {
+  transform: translate3d(calc(var(--edge-exit-x) + var(--edge-tangent-x)), calc(var(--edge-exit-y) - 24px), 0) rotate(10deg) scale(0.9);
+}
+.mascot-lifecycle[data-phase='exiting'].exit-scurry-dash-out {
+  transform: translate3d(var(--edge-exit-x), var(--edge-exit-y), 0) scaleX(1.06);
+}
+.mascot-lifecycle[data-phase='exiting'].exit-leap-drop-out {
+  transform: translate3d(var(--edge-exit-x), calc(var(--edge-exit-y) + 18px), 0) rotate(9deg) scale(0.92);
+}
+
+/* Freeze idle body/part wobble during entry & exit so motion stays crisp & intentional */
+.mascot-lifecycle:not([data-phase='enter']) .mascot-idle-layer,
+.mascot-lifecycle:not([data-phase='enter']) .mascot-idle-layer * {
+  animation-play-state: paused !important;
+}
+
+/* 3. RAF Pointer Tilt Layer */
+.mascot-tilt {
+  width: var(--m-size);
+  height: var(--m-size);
+  pointer-events: none;
+  --tilt-deg: 0deg;
+  --look-x: 0px;
+  --look-y: 0px;
+  transform: translate3d(var(--look-x), var(--look-y), 0) rotate(var(--tilt-deg));
+  transform-origin: center center;
+  will-change: transform;
+}
+
+/* 4. Interactive Hitbox (ONLY element with pointer-events: auto) */
+.mascot-hitbox {
+  width: var(--m-size);
+  height: var(--m-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mascot-reaction-layer,
+.mascot-idle-layer {
+  width: var(--m-size);
+  height: var(--m-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.mascot-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: var(--m-filter);
+  transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.mascot-hitbox:hover .mascot-svg {
+  transform: scale(1.04);
+}
+
+/* ==========================================================================
+   24 BESPOKE ARTICULATED CHARACTER ANIMATIONS (12 Comic + 12 Blueprint)
+   Active smoothly during Stage 2 (enter) after landing cleanly at rest.
+   ========================================================================== */
+
+/* --- COMIC #1: Tiny Detective --- */
+.anim-detective { animation: id-detective-body 3.2s ease-in-out infinite; }
+.anim-detective .part-lens { transform-origin: 78px 82px; animation: part-det-lens 2.8s ease-in-out infinite; }
+@keyframes id-detective-body { 0%,100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.8deg) translateY(-2px); } }
+@keyframes part-det-lens { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(9deg); } }
+
+/* --- COMIC #2: Chalk-Eraser Pigeon --- */
+.anim-pigeon { animation: id-pigeon-bob 2s ease-in-out infinite; }
+.anim-pigeon .part-wing { transform-origin: 62px 54px; animation: part-wing-flap 0.9s ease-in-out infinite; }
+.anim-pigeon .part-cloth { transform-origin: 29px 44px; animation: part-cloth-shake 1.5s ease-in-out infinite; }
+.anim-pigeon .part-dust { animation: part-dust-puff 1.9s ease-out infinite; }
+@keyframes id-pigeon-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes part-wing-flap { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-11deg); } }
+@keyframes part-cloth-shake { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(8deg); } }
+@keyframes part-dust-puff { 0% { opacity: 0.9; transform: translate(0,0) scale(0.85); } 100% { opacity: 0.1; transform: translate(-8px,-5px) scale(1.25); } }
+
+/* --- COMIC #3: Newspaper-Boy Frog --- */
+.anim-frog { animation: id-frog-nod 2.8s ease-in-out infinite; }
+.anim-frog .part-leg-l { transform-origin: 36px 74px; animation: part-leg-swing-a 1.6s ease-in-out infinite; }
+.anim-frog .part-leg-r { transform-origin: 56px 74px; animation: part-leg-swing-b 1.6s ease-in-out infinite; }
+.anim-frog .part-paper { transform-origin: 65px 56px; animation: part-paper-wave 2.2s ease-in-out infinite; }
+@keyframes id-frog-nod { 0%,100% { transform: rotate(-1deg); } 50% { transform: rotate(2deg) translateY(-2px); } }
+@keyframes part-leg-swing-a { 0%,100% { transform: rotate(-10deg); } 50% { transform: rotate(12deg); } }
+@keyframes part-leg-swing-b { 0%,100% { transform: rotate(12deg); } 50% { transform: rotate(-10deg); } }
+@keyframes part-paper-wave { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(8deg); } }
+
+/* --- COMIC #4: Coffee-Mug Character --- */
+.anim-mug { animation: id-mug-jaunt 1.6s ease-in-out infinite; }
+.anim-mug .part-steam { animation: part-steam-rise 2.2s ease-in-out infinite; }
+.anim-mug .part-sign { transform-origin: 75px 62px; animation: part-sign-wave 1.9s ease-in-out infinite; }
+@keyframes id-mug-jaunt { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+@keyframes part-steam-rise { 0%,100% { transform: translateY(0); opacity: 0.65; } 50% { transform: translateY(-5px); opacity: 1; } }
+@keyframes part-sign-wave { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(7deg); } }
+
+/* --- COMIC #5: Fountain-Pen Knight --- */
+.anim-knight { animation: id-knight-march 2.9s ease-in-out infinite; }
+.anim-knight .part-plume { transform-origin: 35px 28px; animation: part-plume-flutter 1.6s ease-in-out infinite; }
+.anim-knight .part-lance { transform-origin: 87px 70px; animation: part-lance-ready 2.8s ease-in-out infinite; }
+@keyframes id-knight-march { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px) rotate(1.2deg); } }
+@keyframes part-plume-flutter { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(7deg); } }
+@keyframes part-lance-ready { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(5deg); } }
+
+/* --- COMIC #6: Paper-Airplane Pilot Duck --- */
+.anim-duck { animation: id-duck-bank 2.5s ease-in-out infinite; }
+.anim-duck .part-scarf { transform-origin: 35px 66px; animation: part-scarf-rip 0.95s ease-in-out infinite; }
+.anim-duck .part-wing { transform-origin: 32px 78px; animation: part-wing-flap 1.25s ease-in-out infinite; }
+.anim-duck .part-plane { transform-origin: 92px 86px; animation: part-plane-glide 2.2s ease-in-out infinite; }
+@keyframes id-duck-bank { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2.6deg); } }
+@keyframes part-scarf-rip { 0%,100% { transform: skewY(-5deg); } 50% { transform: skewY(6deg); } }
+@keyframes part-plane-glide { 0%,100% { transform: translate(0, 0) rotate(-3deg); } 50% { transform: translate(4px, -6px) rotate(4deg); } }
+
+/* --- COMIC #7: Compass Fox --- */
+.anim-fox { animation: id-fox-peek 2.9s ease-in-out infinite; }
+.anim-fox .part-ears { transform-origin: 64px 30px; animation: part-ear-twitch 3.2s ease-in-out infinite; }
+.anim-fox .part-tail { transform-origin: 58px 86px; animation: part-tail-wag 1.6s ease-in-out infinite; }
+.anim-fox .part-compass { transform-origin: 67px 64px; animation: part-compass-pivot 2.6s ease-in-out infinite; }
+@keyframes id-fox-peek { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-2deg) translateX(-2px); } }
+@keyframes part-ear-twitch { 0%,78%,100% { transform: rotate(0deg); } 84% { transform: rotate(-6deg); } 92% { transform: rotate(4deg); } }
+@keyframes part-tail-wag { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(9deg); } }
+@keyframes part-compass-pivot { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(7deg); } }
+
+/* --- COMIC #8: Stopwatch Snail --- */
+.anim-snail { animation: id-snail-creep 3.4s ease-in-out infinite; }
+.anim-snail .part-stalks { transform-origin: 58px 46px; animation: part-stalk-sway 2.4s ease-in-out infinite; }
+.anim-snail .part-hand { transform-origin: 71px 76px; animation: part-clock-tick 6s steps(12, end) infinite; }
+@keyframes id-snail-creep { 0%,100% { transform: scaleX(1) translateY(0); } 50% { transform: scaleX(1.03) translateY(-1.5px); } }
+@keyframes part-stalk-sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes part-clock-tick { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* --- COMIC #9: Monocled Bookworm --- */
+.anim-bookworm { animation: id-worm-read 3s ease-in-out infinite; }
+.anim-bookworm .part-page { transform-origin: 60px 90px; animation: part-page-flutter 2.4s ease-in-out infinite; }
+@keyframes id-worm-read { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-3px) rotate(1.6deg); } }
+@keyframes part-page-flutter { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-9deg); } }
+
+/* --- COMIC #10: Rubber-Stamp Badger --- */
+.anim-badger { animation: id-badger-breathe 2.6s ease-in-out infinite; }
+.anim-badger .part-stamp-arm { transform-origin: 62px 67px; animation: part-stamp-thump 2s cubic-bezier(0.25, 1, 0.5, 1) infinite; }
+@keyframes id-badger-breathe { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes part-stamp-thump { 0%,55%,100% { transform: rotate(10deg) translateY(-5px); } 70%,82% { transform: rotate(-4deg) translateY(6px); } }
+
+/* --- COMIC #11: Typewriter Gremlin --- */
+.anim-typewriter { animation: id-tw-clack 1.2s ease-in-out infinite; }
+.anim-typewriter .part-carriage { animation: part-carriage-slide 3s ease-in-out infinite; }
+.anim-typewriter .part-arms { transform-origin: 60px 68px; animation: part-arms-type 0.8s ease-in-out infinite; }
+@keyframes id-tw-clack { 0%,100% { transform: translateY(0); } 25% { transform: translateY(-2px); } 50% { transform: translateY(1px); } }
+@keyframes part-carriage-slide { 0%,100% { transform: translateX(-6px); } 72% { transform: translateX(6px); } 82% { transform: translateX(-6px); } }
+@keyframes part-arms-type { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+
+/* --- COMIC #12: Sticky-Note Ninja --- */
+.anim-ninja { animation: id-ninja-crouch 2.4s ease-in-out infinite; }
+.anim-ninja .part-headband { transform-origin: 88px 46px; animation: part-scarf-rip 1.1s ease-in-out infinite; }
+@keyframes id-ninja-crouch { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-4px) rotate(1.5deg); } }
+
+/* --- BLUEPRINT #1: Mad Scientist --- */
+.anim-scientist { animation: id-sci-eureka 2.9s ease-in-out infinite; }
+.anim-scientist .part-lens { transform-origin: 72px 82px; animation: part-det-lens 2.4s ease-in-out infinite; }
+.anim-scientist .part-sparks { animation: part-spark-blink 1.5s ease-in-out infinite; }
+@keyframes id-sci-eureka { 0%,100% { transform: rotate(-1deg); } 50% { transform: rotate(2.2deg) translateY(-2.5px); } }
+@keyframes part-spark-blink { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+/* --- BLUEPRINT #2: Drafting Goblin (top-anchored pendulum swing) --- */
+.anim-goblin { transform-origin: 50% 0%; animation: id-goblin-pendulum 3s ease-in-out infinite; }
+.anim-goblin .part-wrench { transform-origin: 73px 78px; animation: part-wrench-twist 1.5s ease-in-out infinite; }
+@keyframes id-goblin-pendulum { 0%,100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+@keyframes part-wrench-twist { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(12deg); } }
+
+/* --- BLUEPRINT #3: Parachutist --- */
+.anim-parachutist { transform-origin: 50% 15%; animation: id-chute-drift 3.4s ease-in-out infinite; }
+.anim-parachutist .part-legs { transform-origin: 60px 92px; animation: part-leg-swing-a 1.8s ease-in-out infinite; }
+@keyframes id-chute-drift { 0%,100% { transform: translate(-4px, 0) rotate(-5deg); } 50% { transform: translate(4px, -5px) rotate(5deg); } }
+
+/* --- BLUEPRINT #4: Chalk Robot --- */
+.anim-robot { animation: id-robot-step 2.7s ease-in-out infinite; }
+.anim-robot .part-arm { transform-origin: 78px 75px; animation: part-robot-wave 1.5s ease-in-out infinite; }
+.anim-robot .part-antenna { animation: part-spark-blink 1.6s ease-in-out infinite; }
+@keyframes id-robot-step { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes part-robot-wave { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(13deg); } }
+
+/* --- BLUEPRINT #5: Blueprint Mouse --- */
+.anim-mouse { animation: id-mouse-dart 2s ease-in-out infinite; }
+.anim-mouse .part-tail { transform-origin: 36px 74px; animation: part-tail-wag 1.3s ease-in-out infinite; }
+.anim-mouse .part-whiskers { transform-origin: 94px 71px; animation: part-whisker-twitch 0.9s ease-in-out infinite; }
+@keyframes id-mouse-dart { 0%,100% { transform: translateX(0); } 50% { transform: translateX(4px) translateY(-2px); } }
+@keyframes part-whisker-twitch { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+
+/* --- BLUEPRINT #6: Blueprint Cat --- */
+.anim-cat { animation: id-cat-purr 2.9s ease-in-out infinite; }
+.anim-cat .part-tail { transform-origin: 36px 96px; animation: part-tail-wag 2.2s ease-in-out infinite; }
+.anim-cat .part-ears { transform-origin: 64px 36px; animation: part-ear-twitch 3.5s ease-in-out infinite; }
+@keyframes id-cat-purr { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+
+/* --- BLUEPRINT #7: Caliper Owl --- */
+.anim-owl { animation: id-owl-perch 3s ease-in-out infinite; }
+.anim-owl .part-jaw { animation: part-caliper-slide 2.1s ease-in-out infinite; }
+@keyframes id-owl-perch { 0%,100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.5deg); } }
+@keyframes part-caliper-slide { 0%,100% { transform: translateX(0); } 50% { transform: translateX(10px); } }
+
+/* --- BLUEPRINT #8: T-Square Dog --- */
+.anim-dog { animation: id-dog-pant 1.8s ease-in-out infinite; }
+.anim-dog .part-tail { transform-origin: 84px 82px; animation: part-tail-wag 0.65s ease-in-out infinite; }
+.anim-dog .part-ruler { transform-origin: 23px 78px; animation: part-ruler-bob 2.2s ease-in-out infinite; }
+@keyframes id-dog-pant { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes part-ruler-bob { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+
+/* --- BLUEPRINT #9: Flag-Bearer Imp --- */
+.anim-flag-imp { animation: id-imp-cheer 1.7s ease-in-out infinite; }
+.anim-flag-imp .part-flag { transform-origin: 27px 96px; animation: part-flag-wave 1.15s ease-in-out infinite; }
+@keyframes id-imp-cheer { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes part-flag-wave { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+
+/* --- BLUEPRINT #10: Hoist Helper --- */
+.anim-hoist { transform-origin: 50% 0%; animation: id-hoist-bob 2.9s ease-in-out infinite; }
+.anim-hoist .part-pulley { transform-origin: 60px 28px; animation: part-pulley-spin 4s linear infinite; }
+@keyframes id-hoist-bob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
+@keyframes part-pulley-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* --- BLUEPRINT #11: Magnifier Sprite --- */
+.anim-sprite { animation: id-sprite-float 3.1s ease-in-out infinite; }
+.anim-sprite .part-reticle { transform-origin: 56px 54px; animation: part-pulley-spin 10s linear infinite; }
+@keyframes id-sprite-float { 0%,100% { transform: translate(0, 0) rotate(-2deg); } 50% { transform: translate(3px, -5px) rotate(2.5deg); } }
+
+/* --- BLUEPRINT #12: Wrench Gremlin --- */
+.anim-wrench-gremlin { animation: id-wrg-lean 2.4s ease-in-out infinite; }
+.anim-wrench-gremlin .part-wrench { transform-origin: 92px 29px; animation: part-ratchet 1.4s ease-in-out infinite; }
+@keyframes id-wrg-lean { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes part-ratchet { 0%,100% { transform: rotate(-16deg); } 50% { transform: rotate(10deg); } }
+
+/* ==========================================================================
+   8 NON-REPEATING MOUSE REACTION CLIPS (zero SVG remount on trigger)
+   ========================================================================== */
+
+.mascot-react-dodge-scurry { animation: m-react-dodge 0.62s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+.mascot-react-startle-hop { animation: m-react-hop 0.58s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+.mascot-react-salute { animation: m-react-salute 0.64s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+.mascot-react-spin-flip { animation: m-react-spin 0.72s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+.mascot-react-bonk-wobble { animation: m-react-wobble 0.66s ease-in-out forwards; }
+.mascot-react-confetti-stamp { animation: m-react-stamp 0.65s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+.mascot-react-duck-under { animation: m-react-duck 0.68s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+.mascot-react-dizzy-orbit { animation: m-react-orbit 0.76s ease-in-out forwards; }
+
+@keyframes m-react-dodge {
+  0% { transform: translate(0, 0); }
+  24% { transform: translate(-10px, -12px) rotate(-7deg); }
+  54% { transform: translate(8px, 6px) rotate(6deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes m-react-hop {
+  0% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(4px) scale(1.08, 0.9); }
+  48% { transform: translateY(-18px) scale(0.95, 1.07) rotate(-5deg); }
+  78% { transform: translateY(2px) scale(1.03, 0.97); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes m-react-salute {
+  0% { transform: rotate(0deg) translateY(0); }
+  25% { transform: rotate(-9deg) translateY(-4px) scale(1.05); }
+  62% { transform: rotate(5deg) translateY(-2px) scale(1.05); }
+  100% { transform: rotate(0deg) translateY(0) scale(1); }
+}
+@keyframes m-react-spin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.08); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@keyframes m-react-wobble {
+  0% { transform: rotate(0deg); }
+  18% { transform: rotate(-12deg) scale(0.95, 1.05); }
+  38% { transform: rotate(10deg) scale(1.05, 0.95); }
+  60% { transform: rotate(-7deg); }
+  80% { transform: rotate(4deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes m-react-stamp {
+  0% { transform: translateY(0) scale(1); }
+  24% { transform: translateY(-11px) scale(1.07); }
+  46% { transform: translateY(5px) scale(1.1, 0.86); }
+  70% { transform: translateY(-3px) scale(0.98, 1.03); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes m-react-duck {
+  0% { transform: translateY(0) scale(1, 1); }
+  32% { transform: translateY(16px) scale(1.06, 0.82); }
+  68% { transform: translateY(11px) scale(1.03, 0.86); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes m-react-orbit {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(8px, -6px) rotate(9deg); }
+  50% { transform: translate(0, -11px) rotate(-9deg); }
+  75% { transform: translate(-8px, -4px) rotate(7deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* ==========================================================================
+   INWARD SPEECH / CHALK BUBBLES & MICRO FX BURSTS
+   ========================================================================== */
+
+.mascot-bubble {
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 5px 12px;
+  background: var(--m-bubble-bg);
+  color: var(--m-bubble-fg);
+  border: 2px solid var(--m-bubble-border);
+  border-radius: var(--m-bubble-radius);
+  box-shadow: var(--m-bubble-shadow);
+  font-family: var(--m-bubble-font);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  z-index: 38;
+  animation: mascot-bubble-pop 1.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.margin-mascot-layer[data-theme='blueprint'] .mascot-bubble {
+  border-width: 1.3px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.mascot-bubble-left { left: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+.mascot-bubble-right { right: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+.mascot-bubble-top { top: calc(100% + 4px); left: 50%; transform: translateX(-50%); }
+.mascot-bubble-bottom { bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); }
+
+@keyframes mascot-bubble-pop {
+  0% { opacity: 0; scale: 0.74; }
+  16% { opacity: 1; scale: 1.05; }
+  28%, 80% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 0.88; }
+}
+
+.mascot-fx {
+  position: absolute;
+  inset: -12px;
+  pointer-events: none;
+  z-index: 36;
+}
+
+.mascot-fx-ring::before {
+  content: '';
+  position: absolute;
+  inset: 16px;
+  border-radius: 9999px;
+  border: 2px solid var(--m-fx-color);
+  animation: mascot-fx-ring-anim 0.65s ease-out forwards;
+}
+@keyframes mascot-fx-ring-anim {
+  0% { transform: scale(0.5); opacity: 0.95; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+.mascot-fx-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--m-fx-alt);
+  animation: mascot-fx-burst 0.62s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+.mascot-fx-puff .mascot-fx-dot {
+  width: 14px;
+  height: 14px;
+  background: var(--m-paper);
+  border: 1.6px solid var(--m-ink);
+}
+.mascot-fx-paper .mascot-fx-dot {
+  width: 12px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--m-paper);
+  border: 1.5px solid var(--m-ink);
+}
+.mascot-fx-spark .mascot-fx-dot,
+.mascot-fx-stars .mascot-fx-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--m-fx-color);
+  transform: rotate(45deg);
+}
+.mascot-fx-stamp::after {
+  content: 'OK!';
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%) rotate(-10deg);
+  padding: 2px 7px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #b84b37;
+  border: 2px solid #b84b37;
+  border-radius: 3px;
+  background: rgba(255, 253, 247, 0.94);
+  animation: mascot-fx-stamp-anim 0.72s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+@keyframes mascot-fx-stamp-anim {
+  0% { opacity: 0; transform: translateX(-50%) rotate(-16deg) scale(1.65); }
+  25% { opacity: 1; transform: translateX(-50%) rotate(-10deg) scale(0.95); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) rotate(-10deg) scale(1.02); }
+}
+@keyframes mascot-fx-burst {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--fx-dx, 28px)), calc(-50% + var(--fx-dy, -26px))) scale(1.1) rotate(35deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .margin-mascot-layer {
+    display: none !important;
+  }
+}

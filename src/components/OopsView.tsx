@@ -9,6 +9,8 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { themeSurface } from '../utils/themeColor';
 import { BigOOwl } from './CartoonCharacters';
 import { OopCardAnimationPreview } from './OopCardMiniAnimations';
 import { OopExecutionWireDiagram } from './OopExecutionWireDiagram';
@@ -56,6 +58,7 @@ export const OopsView: React.FC<OopsViewProps> = ({
   preferredLanguage,
   onOpenStudio,
 }) => {
+  const { isDark } = useTheme();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [exploredSlugs, setExploredSlugs] = useState<string[]>(() => loadOopExplored());
   const [userNotes, setUserNotes] = useState<Record<string, string>>(() => loadOopUserNotes());
@@ -162,7 +165,7 @@ export const OopsView: React.FC<OopsViewProps> = ({
               </button>
               <span
                 className="hidden sm:inline-flex w-9 h-9 rounded-[11px] border-2 border-[#1E1B24] items-center justify-center text-lg shrink-0"
-                style={{ backgroundColor: tier.badgeBg }}
+                style={{ backgroundColor: themeSurface(tier.badgeBg, isDark) }}
               >
                 {activeTopic.badge}
               </span>
@@ -173,7 +176,7 @@ export const OopsView: React.FC<OopsViewProps> = ({
                   </h2>
                   <span
                     className="hidden md:inline-block px-2 py-0.5 rounded-full border-[1.5px] border-[#1E1B24] text-[10px] font-mono font-bold text-[#1E1B24]"
-                    style={{ backgroundColor: tier.pillBg }}
+                    style={{ backgroundColor: themeSurface(tier.pillBg, isDark) }}
                   >
                     {tier.label} · {activeTopic.subTypes.length} sub-types
                   </span>
@@ -224,7 +227,7 @@ export const OopsView: React.FC<OopsViewProps> = ({
             <div className="flex items-start gap-4 flex-1 min-w-0">
               <div
                 className="w-14 h-14 rounded-[16px] border-2 border-[#1E1B24] shadow-[2px_2px_0_#1E1B24] flex items-center justify-center text-3xl shrink-0"
-                style={{ backgroundColor: tier.badgeBg }}
+                style={{ backgroundColor: themeSurface(tier.badgeBg, isDark) }}
               >
                 {activeTopic.badge}
               </div>
@@ -232,7 +235,7 @@ export const OopsView: React.FC<OopsViewProps> = ({
                 <div className="flex items-center gap-2 flex-wrap">
                   <span
                     className="px-2.5 py-0.5 rounded-full border-[1.5px] border-[#1E1B24] text-[10px] font-mono font-bold uppercase text-[#1E1B24]"
-                    style={{ backgroundColor: tier.badgeBg }}
+                    style={{ backgroundColor: themeSurface(tier.badgeBg, isDark) }}
                   >
                     {tier.emoji} {tier.label} · Topic {topicPos + 1}/{OOP_TOPICS.length}
                   </span>
@@ -510,7 +513,7 @@ export const OopsView: React.FC<OopsViewProps> = ({
                 <div className="flex items-center gap-2 flex-wrap">
                   <span
                     className="pill px-3 py-1 text-[11px] font-mono font-bold text-[#1E1B24]"
-                    style={{ backgroundColor: tier.pillBg }}
+                    style={{ backgroundColor: themeSurface(tier.pillBg, isDark) }}
                   >
                     {stripMarkdown(activeSubType.shortLabel)}
                   </span>
@@ -633,14 +636,22 @@ export const OopsView: React.FC<OopsViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setOopLang(lang.id)}
-                                className="w-full px-3 py-2.5 text-left flex items-center justify-between gap-1 text-xs font-bold text-[#1E1B24] hover:bg-[#FFF4C2] transition-colors"
+                                className={`w-full px-3 py-2.5 text-left flex items-center justify-between gap-1 text-xs font-bold text-[#1E1B24] transition-colors ${
+                                  isSelected ? '' : 'hover:bg-[#FFF4C2]'
+                                }`}
                               >
                                 <span className="flex items-center gap-1.5">
                                   <span>{lang.icon}</span>
                                   <span>{lang.label}</span>
                                 </span>
                                 {isSelected && (
-                                  <span className="text-[9px] font-mono bg-white border border-[#1E1B24] rounded-full px-1.5 py-0.5">
+                                  <span
+                                    className={`text-[9px] font-mono border rounded-full px-1.5 py-0.5 ${
+                                      isDark
+                                        ? 'bg-[#0b172a] text-[#f2b84b] border-[#0b172a]'
+                                        : 'bg-white text-[#1E1B24] border-[#1E1B24]'
+                                    }`}
+                                  >
                                     ACTIVE
                                   </span>
                                 )}
@@ -681,7 +692,7 @@ export const OopsView: React.FC<OopsViewProps> = ({
                       <li key={i} className="flex items-start gap-2.5">
                         <span
                           className="w-7 h-7 rounded-[9px] border-[1.5px] border-[#1E1B24] flex items-center justify-center text-sm shrink-0 mt-0.5 shadow-[1.5px_1.5px_0_#1E1B24]"
-                          style={{ backgroundColor: TAKEAWAY_DOODLE_BG[i % TAKEAWAY_DOODLE_BG.length] }}
+                          style={{ backgroundColor: themeSurface(TAKEAWAY_DOODLE_BG[i % TAKEAWAY_DOODLE_BG.length], isDark) }}
                           aria-hidden="true"
                         >
                           {TAKEAWAY_DOODLES[i % TAKEAWAY_DOODLES.length]}
@@ -954,7 +965,7 @@ export const OopsView: React.FC<OopsViewProps> = ({
                 onClick={() => setTierFilter(tier.id)}
                 className="btn btn-sm"
                 style={{
-                  backgroundColor: tierFilter === tier.id ? tier.badgeBg : '#FFFFFF',
+                  backgroundColor: tierFilter === tier.id ? themeSurface(tier.badgeBg, isDark) : themeSurface('#FFFFFF', isDark),
                 }}
               >
                 {tier.emoji} {tier.label}
@@ -980,7 +991,7 @@ export const OopsView: React.FC<OopsViewProps> = ({
                 </div>
                 <span
                   className="pill px-3 py-1 text-xs font-mono font-bold text-[#1E1B24]"
-                  style={{ backgroundColor: tier.pillBg }}
+                  style={{ backgroundColor: themeSurface(tier.pillBg, isDark) }}
                 >
                   {tierTopics.length} topics · {tierTopics.reduce((a, b) => a + b.subTypes.length, 0)} sub-types
                 </span>
@@ -1003,15 +1014,17 @@ export const OopsView: React.FC<OopsViewProps> = ({
                       <div
                         className="relative h-[96px] border-b-2 border-[#1E1B24] overflow-hidden shrink-0"
                         style={{
-                          backgroundColor: tier.pillBg,
-                          backgroundImage: 'radial-gradient(rgba(30,27,36,0.09) 1px, transparent 1px)',
-                          backgroundSize: '14px 14px',
+                          backgroundColor: themeSurface(tier.pillBg, isDark),
+                          backgroundImage: isDark
+                            ? 'linear-gradient(to right, rgba(29,58,99,0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(29,58,99,0.5) 1px, transparent 1px)'
+                            : 'radial-gradient(rgba(30,27,36,0.09) 1px, transparent 1px)',
+                          backgroundSize: isDark ? '16px 16px' : '14px 14px',
                         }}
                       >
                         <OopCardAnimationPreview slug={topic.slug} />
                         <span
                           className="absolute top-2 left-2 w-8 h-8 rounded-[10px] border-[1.8px] border-[#1E1B24] shadow-[1.5px_1.5px_0_#1E1B24] flex items-center justify-center text-base transition-transform group-hover:scale-110 group-hover:-rotate-6"
-                          style={{ backgroundColor: tier.badgeBg }}
+                          style={{ backgroundColor: themeSurface(tier.badgeBg, isDark) }}
                         >
                           {topic.badge}
                         </span>

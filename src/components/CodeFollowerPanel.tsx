@@ -21,6 +21,7 @@ import {
   LANGUAGE_ORDER,
   LanguageKey,
 } from '../types/trace';
+import { useTheme } from '../context/ThemeContext';
 import { TOKEN_COLOR_CLASSES, tokenizeLine } from '../utils/syntaxHighlight';
 import { AdvCodingPanel } from './AdvCodingPanel';
 import { AlgorithmOverviewSection } from './AlgorithmOverviewSection';
@@ -66,6 +67,7 @@ export const CodeFollowerPanel: React.FC<CodeFollowerPanelProps> = ({
   isOpenMobile = false,
   onCloseMobile,
 }) => {
+  const { isDark } = useTheme();
   const [width, setWidth] = useState(448);
   const [copied, setCopied] = useState(false);
   const [tab, setTab] = useState<InspectorTab>('variables');
@@ -146,9 +148,21 @@ export const CodeFollowerPanel: React.FC<CodeFollowerPanelProps> = ({
   const firstActiveLineNum = (frame.lineMap[language] ?? [])[0];
 
   const panelInner = (
-    <div className="h-full w-full flex flex-col bg-[#fffdf7] border-l-[2.5px] border-[#1f1d2b] select-none">
+    <div
+      className={`h-full w-full flex flex-col select-none ${
+        isDark
+          ? 'bg-[#0D1C33]/95 border-l border-[#5A87A8]/70'
+          : 'bg-[#FFFDF8] border-l-2 border-[#1C2129]'
+      }`}
+    >
       {/* Top 5-Language Tabs */}
-      <div className="px-2 py-2 border-b-2 border-[#1f1d2b] bg-[#ece6ff] flex items-center justify-between gap-2 shrink-0">
+      <div
+        className={`px-2 py-2 flex items-center justify-between gap-2 shrink-0 ${
+          isDark
+            ? 'border-b border-[#214069] bg-[#102442]'
+            : 'border-b-2 border-[#1C2129] bg-[#EFE8D9]'
+        }`}
+      >
         <div className="flex items-center gap-1 overflow-x-auto">
           {LANGUAGE_ORDER.map((langKey) => {
             const active = langKey === language;
@@ -157,10 +171,14 @@ export const CodeFollowerPanel: React.FC<CodeFollowerPanelProps> = ({
                 key={langKey}
                 type="button"
                 onClick={() => onLanguageChange(langKey)}
-                className={`px-2.5 py-1 rounded-[9px] text-[11px] font-mono font-bold border-2 transition-all whitespace-nowrap ${
+                className={`px-2.5 py-1 text-[11px] font-mono font-bold transition-all whitespace-nowrap ${
                   active
-                    ? 'bg-[#ffd84d] border-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b] text-[#1f1d2b]'
-                    : 'bg-white border-transparent text-[#4a4760] hover:border-[#1f1d2b]'
+                    ? isDark
+                      ? 'rounded-[4px] bg-[#133154] border border-[#7FD8FF] text-[#7FD8FF] shadow-[0_0_8px_rgba(127,216,255,0.2)]'
+                      : 'rounded-[8px] bg-[#E6A832] border-2 border-[#1C2129] shadow-[1.5px_1.5px_0_#1C2129] text-[#1C2129]'
+                    : isDark
+                    ? 'rounded-[4px] bg-transparent border border-transparent text-[#9FB9D3] hover:text-[#EAF4FF] hover:border-[#5A87A8]/60'
+                    : 'rounded-[8px] bg-[#FFFDF8] border border-transparent text-[#434A54] hover:border-[#1C2129]'
                 }`}
               >
                 {LANGUAGE_LABELS[langKey]}
@@ -209,8 +227,12 @@ export const CodeFollowerPanel: React.FC<CodeFollowerPanelProps> = ({
         </div>
       )}
 
-      {/* Paper Code Viewport */}
-      <div className="flex-1 min-h-[210px] overflow-auto bg-[#fffdf7] py-3 font-mono text-[12px] leading-[1.7] select-text">
+      {/* Code Viewport */}
+      <div
+        className={`flex-1 min-h-[210px] overflow-auto py-3 font-mono text-[12px] leading-[1.7] select-text ${
+          isDark ? 'bg-[#091424]' : 'bg-[#FFFDF8]'
+        }`}
+      >
         {lines.map((line, idx) => {
           const lineNum = idx + 1;
           const isActive = activeLines.has(lineNum);
@@ -223,16 +245,26 @@ export const CodeFollowerPanel: React.FC<CodeFollowerPanelProps> = ({
               ref={isFirstActive ? activeLineRef : undefined}
               className={`relative flex items-start px-3 py-0.5 transition-colors ${
                 isActive
-                  ? 'bg-[#fff4c2] border-l-4 border-[#1f1d2b]'
-                  : 'border-l-4 border-transparent hover:bg-[#ece6ff]/30'
+                  ? isDark
+                    ? 'bg-[#7FD8FF]/[0.15] border-l-4 border-[#7FD8FF]'
+                    : 'watercolor-wash-active border-l-4 border-[#1C2129]'
+                  : isDark
+                  ? 'border-l-4 border-transparent hover:bg-[#7FD8FF]/[0.05]'
+                  : 'border-l-4 border-transparent hover:bg-[#EFE8D9]/55'
               }`}
             >
               <span
-                className={`w-7 pr-3 text-right text-[11px] tabular-nums select-none shrink-0 ${
-                  isActive ? 'text-[#1f1d2b] font-bold' : 'text-[#8f8aa3]'
+                className={`w-7 pr-2 text-right text-[11px] tabular-nums select-none shrink-0 ${
+                  isActive
+                    ? isDark
+                      ? 'text-[#7FD8FF] font-bold'
+                      : 'text-[#1C2129] font-bold'
+                    : isDark
+                    ? 'text-[#527292]'
+                    : 'text-[#727780]'
                 }`}
               >
-                {lineNum}
+                {isActive && isDark && isFirstActive ? '→' : lineNum}
               </span>
               <code className="whitespace-pre flex-1">
                 {tokens.map((tok, tIdx) => (
@@ -241,6 +273,11 @@ export const CodeFollowerPanel: React.FC<CodeFollowerPanelProps> = ({
                   </span>
                 ))}
               </code>
+              {!isDark && isFirstActive && !arenaMode && (
+                <span className="ml-2 shrink-0 text-[10px] font-mono font-bold text-[#1C2129]/75 select-none">
+                  &lt;--
+                </span>
+              )}
               {arenaMode && frame.gameStep && isFirstActive && (
                 <span className="ml-2 shrink-0 px-1.5 py-0.5 rounded bg-[#8fe3a8] border border-[#1f1d2b] text-[9px] font-bold uppercase text-[#1f1d2b]">
                   EXEC
@@ -323,10 +360,31 @@ export const CodeFollowerPanel: React.FC<CodeFollowerPanelProps> = ({
                       const prevVal = prevFrame?.variables[key];
                       const changed = prevFrame !== undefined && String(prevVal) !== String(value);
                       return (
-                        <tr key={key} className={`border-b border-[#e7e4f0] ${changed ? 'bg-[#fff4c2]' : ''}`}>
+                        <tr
+                          key={key}
+                          className={`border-b ${
+                            isDark ? 'border-[#214069]' : 'border-[#DCD3C2]'
+                          } ${
+                            changed
+                              ? isDark
+                                ? 'bg-[#7FD8FF]/15'
+                                : 'bg-[#F7E5BC]'
+                              : ''
+                          }`}
+                        >
                           <td className="py-1.5 pr-3 text-[#4a4760] whitespace-nowrap font-semibold">{key}</td>
-                          <td className={`py-1.5 text-right tabular-nums break-all font-bold ${changed ? 'text-[#8b3fd9]' : 'text-[#1f1d2b]'}`}>
-                            {String(value)}
+                          <td
+                            className={`py-1.5 text-right tabular-nums break-all font-bold ${
+                              changed
+                                ? isDark
+                                  ? 'text-[#7FD8FF]'
+                                  : 'text-[#D16A4C]'
+                                : isDark
+                                ? 'text-[#EAF4FF]'
+                                : 'text-[#1C2129]'
+                            }`}
+                          >
+                            {isDark ? `→ ${String(value)}` : String(value)}
                           </td>
                         </tr>
                       );

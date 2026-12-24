@@ -15,7 +15,7 @@ function renderInlineCodeOnly(text: string, keyPrefix: string): React.ReactNode 
       return (
         <code
           key={`${keyPrefix}-c-${idx}`}
-          className="bg-[#F3F1EC] border border-[#D5D0C5] rounded px-1.5 py-0.5 font-mono text-[0.9em] font-semibold text-[#1E1B24] mx-[1px] inline-block leading-[1.25] align-baseline not-italic"
+          className="bg-[var(--bg-panel-tint)] border border-[var(--line)] rounded px-1.5 py-0.5 font-mono text-[0.9em] font-semibold text-[var(--ink)] mx-[1px] inline-block leading-[1.25] align-baseline not-italic"
         >
           {part.slice(1, -1)}
         </code>
@@ -49,7 +49,7 @@ export function renderRichText(text: string): React.ReactNode {
       return (
         <code
           key={idx}
-          className="bg-[#F3F1EC] border border-[#D5D0C5] rounded px-1.5 py-0.5 font-mono text-[0.9em] font-semibold text-[#1E1B24] mx-[1px] inline-block leading-[1.25] align-baseline not-italic"
+          className="bg-[var(--bg-panel-tint)] border border-[var(--line)] rounded px-1.5 py-0.5 font-mono text-[0.9em] font-semibold text-[var(--ink)] mx-[1px] inline-block leading-[1.25] align-baseline not-italic"
         >
           {inner}
         </code>

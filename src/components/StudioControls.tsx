@@ -10,6 +10,7 @@ import {
   StepBack,
   StepForward,
 } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import { GRAPH_PRESETS, KNAPSACK_PRESETS } from '../engines/registry';
 import {
   AlgorithmEngine,
@@ -73,6 +74,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
   onScrub,
   onSpeedChange,
 }) => {
+  const { isDark } = useTheme();
   const [arrayText, setArrayText] = useState((input.array ?? []).join(', '));
   const [targetText, setTargetText] = useState(String(input.target ?? 68));
   const [strAText, setStrAText] = useState(input.strA ?? 'ABCBD');
@@ -276,7 +278,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
               value={strAText}
               onChange={(e) => setStrAText(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleApply()}
-              className="w-24 px-2 py-1.5 rounded-lg bg-white border-2 border-[#1f1d2b] text-xs font-mono text-amber-200 uppercase focus:border-[#7DD3C0]/60 focus:outline-none"
+              className="w-24 px-2 py-1.5 rounded-lg bg-white border-2 border-[#1f1d2b] text-xs font-mono text-[#1f1d2b] uppercase focus:border-[#7DD3C0]/60 focus:outline-none"
             />
           </label>
           <label className="flex items-center gap-1.5 text-[11px] font-mono text-[#4a4760]">
@@ -399,7 +401,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
               value={numBText}
               onChange={(e) => setNumBText(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleApplyNum()}
-              className="w-20 px-2 py-1.5 rounded-lg bg-white border-2 border-[#1f1d2b] text-xs font-mono text-amber-200 tabular-nums focus:border-[#7DD3C0]/60 focus:outline-none"
+              className="w-20 px-2 py-1.5 rounded-lg bg-white border-2 border-[#1f1d2b] text-xs font-mono text-[#1f1d2b] tabular-nums focus:border-[#7DD3C0]/60 focus:outline-none"
             />
           </label>
           <button
@@ -464,7 +466,13 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
   };
 
   return (
-    <div className="border-t-[2.5px] border-[#1f1d2b] bg-[#fffdf7] px-4 sm:px-6 py-3 space-y-3 shrink-0">
+    <div
+      className={`px-4 sm:px-6 py-3 space-y-3 shrink-0 ${
+        isDark
+          ? 'border-t border-[#5A87A8]/70 bg-[#0D1C33]/95'
+          : 'border-t-2 border-[#1C2129] bg-[#FFFDF8]'
+      }`}
+    >
       {/* Custom Input Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2">{renderInputEditor()}</div>
 
@@ -505,7 +513,11 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
             onClick={onPlayPause}
             title="Play / Pause (Space)"
             aria-label={isPlaying ? 'Pause' : 'Play'}
-            className="px-4 py-2 rounded-[4px] bg-[#ffd84d] hover:bg-[#ffcf26] text-[#1f1d2b] border-2 border-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b] font-mono uppercase tracking-[0.08em] font-semibold text-[11px] inline-flex items-center gap-1.5 transition-colors"
+            className={`px-4 py-2 font-mono uppercase tracking-[0.08em] font-bold text-[11px] inline-flex items-center gap-1.5 transition-all ${
+              isDark
+                ? 'rounded-[4px] bg-[#F2B84B] hover:bg-[#f7c768] text-[#0B172A] border border-[#F2B84B] shadow-[0_0_12px_rgba(242,184,75,0.3)]'
+                : 'rounded-[8px] bg-[#E6A832] hover:bg-[#d99b26] text-[#1C2129] border-2 border-[#1C2129] shadow-[2px_2px_0_#1C2129]'
+            }`}
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
             <span>{isPlaying ? 'Pause' : 'Play'}</span>
@@ -555,9 +567,11 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
               key={opt}
               type="button"
               onClick={() => onSpeedChange(opt)}
-              className={`px-2 py-1 rounded-[2px] text-[10px] font-mono font-medium tabular-nums transition-colors ${
+              className={`px-2 py-1 text-[10px] font-mono font-bold tabular-nums transition-colors ${
                 speed === opt
-                  ? 'bg-[#8fe3a8] text-[#1f1d2b] border-2 border-[#1f1d2b]'
+                  ? isDark
+                    ? 'rounded-[3px] bg-[#133154] text-[#7FD8FF] border border-[#7FD8FF]'
+                    : 'rounded-[4px] bg-[#5B8A8C] text-[#FFFDF8] border border-[#1C2129]'
                   : 'text-[#77738c] hover:text-[#1f1d2b] border border-transparent'
               }`}
             >

@@ -1,6 +1,9 @@
 import React, { useMemo } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { themeSurface } from '../utils/themeColor';
 import { ALGO_LABS } from './AlgoLabView';
+import { BlueprintTapeCorners } from './ThemeDecorations';
 import { DSA_TOPICS, TOPIC_WEEKS } from '../data/dsaQuestContent';
 import { BUILTIN_PLAYGROUND_PROBLEMS } from '../data/playgroundProblems';
 import { MINI_GAMES } from '../games/gameCatalog';
@@ -40,6 +43,7 @@ export const EditorialHomeView: React.FC<EditorialHomeViewProps> = ({
   onOpenArena,
   totalXp,
 }) => {
+  const { isDark } = useTheme();
   const doneSet = useMemo(() => new Set(completedTopics), [completedTopics]);
   const featuredGames = useMemo(() => MINI_GAMES.slice(0, 10), []);
 
@@ -158,7 +162,8 @@ export const EditorialHomeView: React.FC<EditorialHomeViewProps> = ({
 
         {/* ===== DSA PLAYGROUND HYBRID SHOWCASE ===== */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-7 card p-6 sm:p-8 bg-[#dcf8e5] space-y-4">
+          <div className="lg:col-span-7 card relative p-6 sm:p-8 bg-[#dcf8e5] space-y-4">
+            <BlueprintTapeCorners />
             <span className="pill bg-white px-3 py-1 text-xs font-mono">
               💻 DSA PLAYGROUND · {solvedPlaygroundCount}/{BUILTIN_PLAYGROUND_PROBLEMS.length} SOLVED
             </span>
@@ -207,7 +212,7 @@ export const EditorialHomeView: React.FC<EditorialHomeViewProps> = ({
                 type="button"
                 onClick={s.onClick}
                 className="card card-hover p-5 text-left space-y-2"
-                style={{ backgroundColor: s.bg }}
+                style={{ backgroundColor: themeSurface(s.bg, isDark) }}
               >
                 <div className="text-3xl">{s.icon}</div>
                 <h3 className="text-xl font-bold text-[#1f1d2b]">{s.title}</h3>
@@ -234,7 +239,7 @@ export const EditorialHomeView: React.FC<EditorialHomeViewProps> = ({
                 type="button"
                 onClick={() => onOpenLab(lab.slug)}
                 className="card card-hover p-5 text-left space-y-3"
-                style={{ backgroundColor: lab.bg }}
+                style={{ backgroundColor: themeSurface(lab.bg, isDark) }}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-3xl">{lab.icon}</span>

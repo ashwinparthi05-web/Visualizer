@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useTheme } from '../../context/ThemeContext';
 import { HighlightRole } from '../../types/trace';
 import { VisualizerProps } from './ArrayVisualizer';
+import { getRolePalette } from './visualizerTheme';
 
 interface ArrowGeom {
   x1: number;
@@ -10,17 +12,6 @@ interface ArrowGeom {
   label?: string;
 }
 
-const CELL_STYLES: Record<HighlightRole, string> = {
-  active: 'bg-[#8ecbff] border-[#1f1d2b] text-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b]',
-  pivot: 'bg-[#8ecbff] border-[#1f1d2b] text-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b]',
-  compare: 'bg-[#ffd84d] border-[#1f1d2b] text-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b]',
-  swap: 'bg-[#ff8c8c] border-[#1f1d2b] text-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b]',
-  sorted: 'bg-[#8fe3a8] border-[#1f1d2b] text-[#1f1d2b] shadow-[2px_2px_0_#1f1d2b]',
-  visited: 'bg-[#ece6ff] border-[#1f1d2b] text-[#4a4760]',
-  frontier: 'bg-[#ffb37a] border-[#1f1d2b] text-[#1f1d2b]',
-  error: 'bg-[#ff7a7a] border-[#b91c1c] text-[#1f1d2b] animate-shake-error',
-};
-
 export const MatrixVisualizer: React.FC<VisualizerProps> = ({
   frame,
   durationMs,
@@ -28,6 +19,7 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
   errorTargetId = null,
   onTargetClick,
 }) => {
+  const { isDark } = useTheme();
   const matrix = frame.matrixState;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const cellRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
@@ -81,6 +73,8 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
 
   if (!matrix) return null;
 
+  const arrowColor = isDark ? '#7FD8FF' : '#D16A4C';
+
   return (
     <div className="w-full h-full flex items-center justify-center p-4 overflow-auto select-none">
       <div ref={containerRef} className="relative inline-block">
@@ -92,15 +86,8 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
             className="absolute inset-0 pointer-events-none z-20 overflow-visible"
           >
             <defs>
-              <marker
-                id="dp-arrow-head"
-                markerWidth="8"
-                markerHeight="8"
-                refX="6.5"
-                refY="4"
-                orient="auto"
-              >
-                <path d="M0,0 L8,4 L0,8 Z" fill="#2563eb" />
+              <marker id="dp-arrow-head" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill={arrowColor} />
               </marker>
             </defs>
             {arrows.map((a, idx) => {
@@ -113,21 +100,30 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
                     y1={a.y1}
                     x2={a.x2}
                     y2={a.y2}
-                    stroke="#2563eb"
-                    strokeWidth={2.5}
+                    stroke={arrowColor}
+                    strokeWidth={2.2}
                     strokeDasharray="5 3"
                     markerEnd="url(#dp-arrow-head)"
                   />
                   {a.label && (
                     <g transform={`translate(${mx}, ${my})`}>
-                      <rect x={-18} y={-9} width={36} height={18} rx={6} fill="#fff4c2" stroke="#1f1d2b" strokeWidth={1.5} />
+                      <rect
+                        x={-18}
+                        y={-9}
+                        width={36}
+                        height={18}
+                        rx={isDark ? 3 : 6}
+                        fill={isDark ? '#0B172A' : '#F7E5BC'}
+                        stroke={isDark ? '#F2B84B' : '#1C2129'}
+                        strokeWidth={1.3}
+                      />
                       <text
                         textAnchor="middle"
                         dominantBaseline="central"
                         fontSize={10}
                         fontWeight={700}
                         fontFamily="JetBrains Mono, monospace"
-                        fill="#1f1d2b"
+                        fill={isDark ? '#F2B84B' : '#1C2129'}
                       >
                         {a.label}
                       </text>
@@ -142,11 +138,17 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
         <table className="border-separate border-spacing-1.5 relative z-10">
           <thead>
             <tr>
-              <th className="p-2 text-[11px] font-mono text-[#77738c] font-bold">dp</th>
+              <th className={`p-2 text-[11px] font-mono font-bold ${isDark ? 'text-[#7FD8FF]' : 'text-[#727780]'}`}>
+                dp
+              </th>
               {matrix.colHeaders.map((col, j) => (
                 <th
                   key={`${col}-${j}`}
-                  className="min-w-[48px] px-2.5 py-1.5 rounded-lg bg-[#ddf0ff] border-2 border-[#1f1d2b] text-xs font-mono font-bold text-[#1f1d2b] whitespace-nowrap"
+                  className={`min-w-[48px] px-2.5 py-1.5 text-xs font-mono font-bold whitespace-nowrap ${
+                    isDark
+                      ? 'rounded-[4px] bg-[#133154] border border-[#5A87A8] text-[#7FD8FF]'
+                      : 'rounded-[8px] bg-[#D3E3E3] border-2 border-[#1C2129] text-[#1C2129]'
+                  }`}
                 >
                   {col}
                 </th>
@@ -156,18 +158,21 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
           <tbody>
             {matrix.cells.map((row, i) => (
               <tr key={i}>
-                <th className="px-3 py-1.5 rounded-lg bg-[#fff4c2] border-2 border-[#1f1d2b] text-xs font-mono font-bold text-[#1f1d2b] text-right whitespace-nowrap">
+                <th
+                  className={`px-3 py-1.5 text-xs font-mono font-bold text-right whitespace-nowrap ${
+                    isDark
+                      ? 'rounded-[4px] bg-[#132A4A] border border-[#5A87A8] text-[#F2B84B]'
+                      : 'rounded-[8px] bg-[#F7E5BC] border-2 border-[#1C2129] text-[#1C2129]'
+                  }`}
+                >
                   {matrix.rowHeaders[i] ?? i}
                 </th>
                 {row.map((cell, j) => {
                   const key = `${i},${j}`;
                   const isError = errorTargetId === key;
                   const role = isError ? 'error' : highlightMap.get(key);
-                  const cls = role
-                    ? CELL_STYLES[role]
-                    : cell === null
-                    ? 'bg-[#f4f1fa] border-[#d5cfe8] text-[#77738c]'
-                    : 'bg-white border-[#1f1d2b] text-[#1f1d2b]';
+                  const palette = getRolePalette(role, isDark);
+                  const isEmpty = cell === null;
 
                   return (
                     <td key={j} className="p-0">
@@ -179,12 +184,20 @@ export const MatrixVisualizer: React.FC<VisualizerProps> = ({
                         type="button"
                         disabled={!interactive}
                         onClick={() => interactive && onTargetClick?.(key)}
-                        style={{ transition: `all ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)` }}
-                        className={`w-full min-w-[48px] h-[44px] rounded-lg border-2 font-mono text-sm font-bold tabular-nums flex items-center justify-center ${cls} ${
-                          interactive ? 'cursor-pointer hover:bg-[#fff4c2]' : 'cursor-default'
-                        }`}
+                        style={{
+                          backgroundColor: role ? palette.fill : isEmpty ? (isDark ? '#0B172A' : '#EFE8D9') : palette.fill,
+                          borderColor: role ? palette.stroke : isEmpty ? (isDark ? '#214069' : '#CFC4B0') : palette.stroke,
+                          color: role ? palette.text : isEmpty ? (isDark ? '#4F6E90' : '#8F8A7E') : palette.text,
+                          boxShadow: role ? palette.shadow : 'none',
+                          transition: `all ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+                        }}
+                        className={`w-full min-w-[48px] h-[44px] border-2 font-mono text-sm font-bold tabular-nums flex items-center justify-center ${
+                          isDark ? 'rounded-[4px]' : 'rounded-[8px]'
+                        } ${role && isDark ? 'bp-hatch-fill' : ''} ${
+                          isError ? 'animate-shake-error' : ''
+                        } ${interactive ? 'cursor-pointer hover:brightness-95' : 'cursor-default'}`}
                       >
-                        {cell === null ? '·' : cell}
+                        {isEmpty ? '·' : cell}
                       </button>
                     </td>
                   );

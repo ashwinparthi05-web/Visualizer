@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { useTheme } from '../context/ThemeContext';
+import { themeSurface } from '../utils/themeColor';
 import { OOP_LANGUAGES, OopLanguageKey, OopSubType } from '../data/oopTopics';
 import { RichText, stripMarkdown } from './RichText';
 
@@ -34,11 +36,15 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
   language,
   stepIndex,
 }) => {
+  const { isDark } = useTheme();
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const langMeta = OOP_LANGUAGES.find((l) => l.id === language) ?? OOP_LANGUAGES[0];
   const { wireDiagram } = subType;
   const profile = wireDiagram.langProfiles[language];
   const pulseIdx = stepIndex % 4;
+  const wireColors = isDark
+    ? (['#5ce1c6', '#7fd8ff', '#f2b84b', '#c4b5fd'] as const)
+    : WIRE_COLORS;
 
   useEffect(() => {
     setSelectedIdx(null);
@@ -81,16 +87,16 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
           >
             <defs>
               <marker id="exec-w-0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f8a5f" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill={wireColors[0]} />
               </marker>
               <marker id="exec-w-1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2251c7" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill={wireColors[1]} />
               </marker>
               <marker id="exec-w-2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#c2410c" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill={wireColors[2]} />
               </marker>
               <marker id="exec-w-3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#6d28d9" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill={wireColors[3]} />
               </marker>
             </defs>
 
@@ -101,7 +107,7 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
               fontSize="14.5"
               fontWeight="700"
               fontFamily="'Patrick Hand', 'Caveat', cursive"
-              fill="#6d28d9"
+              fill={isDark ? '#9edbff' : '#6d28d9'}
             >
               signal flow ({langMeta.label}) → tap any stage to inspect
             </text>
@@ -119,7 +125,7 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
                   <path
                     d={`M ${fromX} ${y} L ${toX} ${y}`}
                     fill="none"
-                    stroke={WIRE_COLORS[i]}
+                    stroke={wireColors[i]}
                     strokeWidth="2.6"
                     className="oop-wire-signal"
                     markerEnd={`url(#exec-w-${i})`}
@@ -132,8 +138,8 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
                         width={badgeW}
                         height={18}
                         rx={9}
-                        fill="#FFFFFF"
-                        stroke="#1E1B24"
+                        fill={isDark ? '#0e1f38' : '#FFFFFF'}
+                        stroke={isDark ? '#5a87a8' : '#1E1B24'}
                         strokeWidth="1.4"
                       />
                       <text
@@ -143,7 +149,7 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
                         fontSize="8.2"
                         fontWeight="700"
                         fontFamily="JetBrains Mono, monospace"
-                        fill={WIRE_COLORS[i]}
+                        fill={wireColors[i]}
                       >
                         {lbl.length > 18 ? `${lbl.slice(0, 17)}…` : lbl}
                       </text>
@@ -162,7 +168,7 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
                   <path
                     d="M 735 142 L 735 184 Q 735 192 725 192 L 115 192 Q 105 192 105 184 L 105 145"
                     fill="none"
-                    stroke={WIRE_COLORS[3]}
+                    stroke={wireColors[3]}
                     strokeWidth="2.4"
                     className="oop-wire-signal"
                     markerEnd="url(#exec-w-3)"
@@ -175,8 +181,8 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
                         width={badgeW}
                         height={20}
                         rx={10}
-                        fill="#EFEAFF"
-                        stroke="#1E1B24"
+                        fill={isDark ? '#132a4a' : '#EFEAFF'}
+                        stroke={isDark ? '#5a87a8' : '#1E1B24'}
                         strokeWidth="1.5"
                       />
                       <text
@@ -186,7 +192,7 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
                         fontSize="8.6"
                         fontWeight="700"
                         fontFamily="JetBrains Mono, monospace"
-                        fill="#6d28d9"
+                        fill={isDark ? '#c4b5fd' : '#6d28d9'}
                       >
                         {lbl.length > 26 ? `${lbl.slice(0, 25)}…` : lbl}
                       </text>
@@ -220,25 +226,59 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
                       height={c.h + 8}
                       rx={16}
                       fill="none"
-                      stroke={isSelected ? '#6d28d9' : '#0f8a5f'}
+                      stroke={
+                        isSelected
+                          ? isDark ? '#7fd8ff' : '#6d28d9'
+                          : isDark ? '#5ce1c6' : '#0f8a5f'
+                      }
                       strokeWidth="2.3"
                       strokeDasharray={isSelected ? undefined : '6 4'}
                     />
                   )}
 
                   {/* Hard Offset Shadow */}
-                  <rect x={c.x + 3.5} y={c.y + 3.5} width={c.w} height={c.h} rx={12} fill="#1E1B24" />
+                  <rect
+                    x={c.x + 3.5}
+                    y={c.y + 3.5}
+                    width={c.w}
+                    height={c.h}
+                    rx={12}
+                    fill={isDark ? '#040a14' : '#1E1B24'}
+                    opacity={isDark ? 0.65 : 1}
+                  />
                   {/* Main Body */}
-                  <rect x={c.x} y={c.y} width={c.w} height={c.h} rx={12} fill="#FFFFFF" stroke="#1E1B24" strokeWidth="2.2" />
+                  <rect
+                    x={c.x}
+                    y={c.y}
+                    width={c.w}
+                    height={c.h}
+                    rx={12}
+                    fill={isDark ? '#102442' : '#FFFFFF'}
+                    stroke={isDark ? '#5a87a8' : '#1E1B24'}
+                    strokeWidth="2.2"
+                  />
 
                   {/* Pastel Header Band */}
                   <clipPath id={`exec-box-clip-${subType.id}-${idx}`}>
                     <rect x={c.x + 1} y={c.y + 1} width={c.w - 2} height={33} rx={11} />
                   </clipPath>
                   <g clipPath={`url(#exec-box-clip-${subType.id}-${idx})`}>
-                    <rect x={c.x} y={c.y} width={c.w} height={33} fill={box.color} />
+                    <rect
+                      x={c.x}
+                      y={c.y}
+                      width={c.w}
+                      height={33}
+                      fill={isDark ? themeSurface(box.color, true) : box.color}
+                    />
                   </g>
-                  <line x1={c.x} y1={c.y + 33} x2={c.x + c.w} y2={c.y + 33} stroke="#1E1B24" strokeWidth="1.9" />
+                  <line
+                    x1={c.x}
+                    y1={c.y + 33}
+                    x2={c.x + c.w}
+                    y2={c.y + 33}
+                    stroke={isDark ? '#5a87a8' : '#1E1B24'}
+                    strokeWidth="1.9"
+                  />
 
                   {/* Box Title */}
                   <text
@@ -247,7 +287,7 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
                     fontSize="11.2"
                     fontWeight="700"
                     fontFamily="Fredoka, system-ui, sans-serif"
-                    fill="#1E1B24"
+                    fill={isDark ? '#eaf4ff' : '#1E1B24'}
                   >
                     {cleanTitle.length > 14 ? `${cleanTitle.slice(0, 13)}…` : cleanTitle}
                   </text>
@@ -259,8 +299,8 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
                     width={badgeW}
                     height={16}
                     rx={8}
-                    fill="#FFFFFF"
-                    stroke="#1E1B24"
+                    fill={isDark ? '#0b172a' : '#FFFFFF'}
+                    stroke={isDark ? '#5a87a8' : '#1E1B24'}
                     strokeWidth="1.3"
                   />
                   <text
@@ -270,7 +310,7 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
                     fontSize="6.9"
                     fontWeight="700"
                     fontFamily="JetBrains Mono, monospace"
-                    fill="#1E1B24"
+                    fill={isDark ? '#7fd8ff' : '#1E1B24'}
                   >
                     {cleanBadge.length > 10 ? cleanBadge.slice(0, 10) : cleanBadge}
                   </text>
@@ -282,7 +322,7 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
                     fontSize="10"
                     fontWeight="600"
                     fontFamily="JetBrains Mono, monospace"
-                    fill="#1E1B24"
+                    fill={isDark ? '#eaf4ff' : '#1E1B24'}
                   >
                     {line1}
                   </text>
@@ -293,7 +333,7 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
                       fontSize="9.6"
                       fontWeight="500"
                       fontFamily="JetBrains Mono, monospace"
-                      fill="#4a4760"
+                      fill={isDark ? '#9fb9d3' : '#4a4760'}
                     >
                       {line2}
                     </text>
@@ -304,17 +344,17 @@ export const OopExecutionWireDiagram: React.FC<OopExecutionWireDiagramProps> = (
 
             {/* Plug / Socket Terminal Connectors */}
             {[
-              { cx: 192, cy: 91, color: WIRE_COLORS[0] },
-              { cx: 228, cy: 91, color: WIRE_COLORS[0] },
-              { cx: 402, cy: 91, color: WIRE_COLORS[1] },
-              { cx: 438, cy: 91, color: WIRE_COLORS[1] },
-              { cx: 612, cy: 91, color: WIRE_COLORS[2] },
-              { cx: 648, cy: 91, color: WIRE_COLORS[2] },
-              { cx: 735, cy: 142, color: WIRE_COLORS[3] },
-              { cx: 105, cy: 142, color: WIRE_COLORS[3] },
+              { cx: 192, cy: 91, color: wireColors[0] },
+              { cx: 228, cy: 91, color: wireColors[0] },
+              { cx: 402, cy: 91, color: wireColors[1] },
+              { cx: 438, cy: 91, color: wireColors[1] },
+              { cx: 612, cy: 91, color: wireColors[2] },
+              { cx: 648, cy: 91, color: wireColors[2] },
+              { cx: 735, cy: 142, color: wireColors[3] },
+              { cx: 105, cy: 142, color: wireColors[3] },
             ].map((pt, i) => (
               <g key={`plug-${i}`}>
-                <circle cx={pt.cx} cy={pt.cy} r={5.5} fill="#FFFFFF" stroke="#1E1B24" strokeWidth="1.9" />
+                <circle cx={pt.cx} cy={pt.cy} r={5.5} fill={isDark ? '#0b172a' : '#FFFFFF'} stroke={isDark ? '#5a87a8' : '#1E1B24'} strokeWidth="1.9" />
                 <circle cx={pt.cx} cy={pt.cy} r={2.3} fill={pt.color} />
               </g>
             ))}

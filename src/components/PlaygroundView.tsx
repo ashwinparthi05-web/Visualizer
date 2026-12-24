@@ -23,6 +23,8 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { themeSurface } from '../utils/themeColor';
 import { RichText } from './RichText';
 import {
   BUILTIN_PLAYGROUND_PROBLEMS,
@@ -96,6 +98,7 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
   onDeleteCustomProblem,
   onOpenStudio,
 }) => {
+  const { isDark } = useTheme();
   const allProblems = useMemo(
     () => [...saveState.customProblems, ...BUILTIN_PLAYGROUND_PROBLEMS],
     [saveState.customProblems]
@@ -326,13 +329,13 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
               <ArrowLeft className="w-3.5 h-3.5" /> problems
             </button>
             {topic && (
-              <span className="pill px-2.5 py-0.5 text-[11px] font-mono" style={{ backgroundColor: topic.bg }}>
+              <span className="pill px-2.5 py-0.5 text-[11px] font-mono" style={{ backgroundColor: themeSurface(topic.bg, isDark) }}>
                 {topic.icon} {topic.title}
               </span>
             )}
             <span
               className="pill px-2.5 py-0.5 text-[11px] font-mono"
-              style={{ backgroundColor: DIFF_BADGE_BG[activeProblem.difficulty] }}
+              style={{ backgroundColor: themeSurface(DIFF_BADGE_BG[activeProblem.difficulty], isDark) }}
             >
               {activeProblem.difficulty}
             </span>
@@ -484,7 +487,7 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
 
               {leftTab === 'guide' && topic && (
                 <div className="space-y-4">
-                  <div className="card-flat p-4 space-y-1.5" style={{ backgroundColor: topic.bg }}>
+                  <div className="card-flat p-4 space-y-1.5" style={{ backgroundColor: themeSurface(topic.bg, isDark) }}>
                     <div className="text-xs font-mono font-bold uppercase text-[#4a4760]">
                       Topic #{topic.order} Concept Guide
                     </div>
@@ -999,7 +1002,7 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
                         <span
                           key={p.slug}
                           className="h-full rounded-sm flex-1 max-w-[36px] border border-[#1f1d2b]"
-                          style={{ backgroundColor: DIFF_BADGE_BG[p.difficulty] }}
+                          style={{ backgroundColor: themeSurface(DIFF_BADGE_BG[p.difficulty], isDark) }}
                         />
                       ))}
                     </div>
@@ -1015,7 +1018,7 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
               <div className="flex flex-wrap items-center gap-3">
                 {DIFF_ORDER.map((d) => (
                   <span key={d} className="inline-flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded-sm border border-[#1f1d2b]" style={{ backgroundColor: DIFF_BADGE_BG[d] }} />
+                    <span className="w-2.5 h-2.5 rounded-sm border border-[#1f1d2b]" style={{ backgroundColor: themeSurface(DIFF_BADGE_BG[d], isDark) }} />
                     {diffCounts[d]} {d}
                   </span>
                 ))}
@@ -1097,7 +1100,7 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
                 <p className="text-sm text-[#1f1d2b] leading-relaxed">{activeTopic.conceptGuide.intuition}</p>
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {activeTopic.conceptGuide.whenToUse.map((sig) => (
-                    <span key={sig} className="pill px-2.5 py-0.5 text-[10px] font-mono" style={{ backgroundColor: activeTopic.bg }}>
+                    <span key={sig} className="pill px-2.5 py-0.5 text-[10px] font-mono" style={{ backgroundColor: themeSurface(activeTopic.bg, isDark) }}>
                       {sig}
                     </span>
                   ))}
@@ -1124,7 +1127,7 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
                   type="button"
                   onClick={() => handleOpenProblem(p.slug)}
                   className="card card-hover text-left p-5 flex flex-col justify-between gap-3"
-                  style={{ backgroundColor: done ? '#dcf8e5' : (t?.bg ?? '#fffdf7') }}
+                  style={{ backgroundColor: done ? themeSurface('#dcf8e5', isDark) : themeSurface(t?.bg ?? '#fffdf7', isDark) }}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
@@ -1136,7 +1139,7 @@ export const PlaygroundView: React.FC<PlaygroundViewProps> = ({
                       ) : (
                         <span
                           className="pill px-2 py-0.5 text-[10px] font-mono"
-                          style={{ backgroundColor: DIFF_BADGE_BG[p.difficulty] }}
+                          style={{ backgroundColor: themeSurface(DIFF_BADGE_BG[p.difficulty], isDark) }}
                         >
                           {p.difficulty}
                         </span>
