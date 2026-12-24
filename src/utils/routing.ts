@@ -1,8 +1,39 @@
 import { AppMode, AppRoute } from '../types/trace';
 
+// Base path the app is served from (e.g. '/' locally, '/Visualizer/' on GitHub Pages).
+const BASE_PATH = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+
+function stripBase(pathname: string): string {
+  if (BASE_PATH && (pathname === BASE_PATH || pathname.startsWith(`${BASE_PATH}/`))) {
+    return pathname.slice(BASE_PATH.length) || '/';
+  }
+  return pathname;
+}
+
+function withBase(path: string): string {
+  return `${BASE_PATH}${path}` || '/';
+}
+
+/**
+ * GitHub Pages SPA fallback: 404.html redirects deep links to `?p=/studio/...`.
+ * Restore the original path before the app reads the route.
+ */
+function restoreRedirectedPath(): void {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const redirected = params.get('p');
+    if (redirected && redirected.startsWith('/')) {
+      window.history.replaceState(null, '', withBase(redirected));
+    }
+  } catch {
+    // Ignore malformed query strings
+  }
+}
+
 export function readRoute(): AppRoute {
   if (typeof window === 'undefined') return { mode: 'home' };
-  const rawPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  restoreRedirectedPath();
+  const rawPath = stripBase(window.location.pathname).replace(/\/+$/, '') || '/';
   const parts = rawPath.split('/').filter(Boolean).map((p) => decodeURIComponent(p));
 
   if (parts.length === 0) return { mode: 'home' };
@@ -68,7 +99,7 @@ export function pushRoute(route: AppRoute): void {
   if (typeof window === 'undefined') return;
   try {
     if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-      const target = buildRoutePath(route);
+      const target = withBase(buildRoutePath(route));
       if (window.location.pathname !== target) {
         window.history.pushState(route, '', target);
       }
